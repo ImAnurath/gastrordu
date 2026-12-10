@@ -1,4 +1,5 @@
-import type { CollectionConfig, TextFieldSingleValidation } from 'payload'
+import { APIError, type CollectionConfig, type TextFieldSingleValidation } from 'payload'
+import { isSuperAdmin, isSuperAdminField, isSuperAdminOrSelf } from '../access'
 import { validatePassword } from '../validation/password'
 
 // Payload runs a `password` field override's `validate` on create, update
@@ -14,6 +15,46 @@ export const Users: CollectionConfig = {
   admin: {
     useAsTitle: 'name',
     defaultColumns: ['name', 'email', 'role'],
+  },
+  access: {
+    // Anonymous create is allowed only while no user exists (create-first-user screen).
+    create: async ({ req }) => {
+      if (req.user) return req.user.role === 'super-admin'
+      const { totalDocs } = await req.payload.count({ collection: 'users', overrideAccess: true, req })
+      return totalDocs === 0
+    },
+    delete: isSuperAdmin,
+    read: isSuperAdminOrSelf,
+    update: isSuperAdminOrSelf,
+  },
+  hooks: {
+    beforeChange: [
+      // The very first user must be a super admin, whatever was submitted.
+      async ({ data, operation, req }) => {
+        if (operation !== 'create') return data
+        const { totalDocs } = await req.payload.count({ collection: 'users', overrideAccess: true, req })
+        if (totalDocs === 0) data.role = 'super-admin'
+        return data
+      },
+    ],
+    beforeDelete: [
+      // Never leave the system without a super admin. Skipped for system
+      // operations without a user (seeding / maintenance scripts).
+      async ({ id, req }) => {
+        if (!req.user) return
+        const doc = await req.payload.findByID({ collection: 'users', id, depth: 0, overrideAccess: true, req })
+        if (doc.role !== 'super-admin') return
+        const { totalDocs } = await req.payload.count({
+          collection: 'users',
+          where: { role: { equals: 'super-admin' }, id: { not_equals: id } },
+          overrideAccess: true,
+          req,
+        })
+        if (totalDocs === 0) {
+          throw new APIError('Son Süper Yönetici silinemez.', 400, undefined, true)
+        }
+      },
+    ],
   },
   auth: {
     maxLoginAttempts: 5,
@@ -33,6 +74,7 @@ export const Users: CollectionConfig = {
       label: 'Rol',
       required: true,
       defaultValue: 'editor',
+      access: { create: isSuperAdminField, update: isSuperAdminField },
       options: [
         { label: 'Süper Yönetici', value: 'super-admin' },
         { label: 'Editör', value: 'editor' },

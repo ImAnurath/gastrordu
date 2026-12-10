@@ -38,6 +38,11 @@ describe('users collection', () => {
   })
 
   it('defaults role to editor', async () => {
+    // the very first user is forced to super-admin, so seed one first
+    await payload.create({
+      collection: 'users',
+      data: { email: 'root@example.com', password: STRONG, name: 'Root', role: 'super-admin' },
+    })
     const doc = await payload.create({
       collection: 'users',
       // role deliberately omitted to exercise defaultValue (the generated type marks it required)

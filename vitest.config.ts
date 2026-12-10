@@ -11,6 +11,8 @@ export default defineConfig(({ mode }) => {
     test: {
       environment: 'jsdom',
       globals: true,
+      // Int test files share one Postgres DB and wipe tables in beforeEach.
+      fileParallelism: false,
       setupFiles: ['./vitest.setup.ts'],
       env: {
         ...env,
