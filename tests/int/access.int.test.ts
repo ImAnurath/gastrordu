@@ -4,6 +4,7 @@ import { getPayload, type Payload } from 'payload'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 let payload: Payload
+const FORBIDDEN = { name: 'Forbidden' }
 const PW = 'Gastro2026Ordu'
 
 const make = (email: string, role: 'super-admin' | 'editor') =>
@@ -14,7 +15,9 @@ describe('users access control', () => {
     payload = await getPayload({ config })
   })
   beforeEach(async () => {
-    await payload.delete({ collection: 'users', where: { id: { exists: true } } })
+    await payload.delete({ collection: 'users', where: { id: { exists: true } },
+      context: { allowLastSuperAdminDelete: true },
+    })
   })
   afterAll(async () => {
     await payload?.destroy()
@@ -35,7 +38,7 @@ describe('users access control', () => {
         data: { ...data, email: 'second@example.com' },
         overrideAccess: false,
       }),
-    ).rejects.toThrow()
+    ).rejects.toMatchObject(FORBIDDEN)
   })
 
   it('does not force super-admin once users exist', async () => {
@@ -54,7 +57,7 @@ describe('users access control', () => {
         user: { ...editor, collection: 'users' },
         overrideAccess: false,
       }),
-    ).rejects.toThrow()
+    ).rejects.toMatchObject(FORBIDDEN)
   })
 
   it('editor can update own name but not own role', async () => {
@@ -87,10 +90,10 @@ describe('users access control', () => {
     const user = { ...editor, collection: 'users' as const }
     await expect(
       payload.update({ collection: 'users', id: admin.id, data: { name: 'Hack' }, user, overrideAccess: false }),
-    ).rejects.toThrow()
+    ).rejects.toMatchObject(FORBIDDEN)
     await expect(
       payload.delete({ collection: 'users', id: admin.id, user, overrideAccess: false }),
-    ).rejects.toThrow()
+    ).rejects.toMatchObject(FORBIDDEN)
   })
 
   it('super admin can create an editor', async () => {
@@ -108,7 +111,7 @@ describe('users access control', () => {
     await make('admin@example.com', 'super-admin')
     await expect(
       payload.find({ collection: 'users', user: undefined, overrideAccess: false }),
-    ).rejects.toThrow()
+    ).rejects.toMatchObject(FORBIDDEN)
   })
 
   it('cannot delete the last super admin', async () => {
@@ -121,6 +124,50 @@ describe('users access control', () => {
         overrideAccess: false,
       }),
     ).rejects.toThrow(/son süper yönetici/i)
+  })
+
+  it('Local API delete of the last super admin without user or flag is rejected', async () => {
+    const admin = await make('admin@example.com', 'super-admin')
+    await expect(payload.delete({ collection: 'users', id: admin.id })).rejects.toThrow(/son süper yönetici/i)
+  })
+
+  it('sole super admin cannot demote self', async () => {
+    const admin = await make('admin@example.com', 'super-admin')
+    await expect(
+      payload.update({
+        collection: 'users',
+        id: admin.id,
+        data: { role: 'editor' },
+        user: { ...admin, collection: 'users' },
+        overrideAccess: false,
+      }),
+    ).rejects.toThrow(/son süper yönetici/i)
+    const stored = await payload.findByID({ collection: 'users', id: admin.id })
+    expect(stored.role).toBe('super-admin')
+  })
+
+  it('super admin can demote self when another super admin remains', async () => {
+    const a = await make('a@example.com', 'super-admin')
+    await make('b@example.com', 'super-admin')
+    const updated = await payload.update({
+      collection: 'users',
+      id: a.id,
+      data: { role: 'editor' },
+      user: { ...a, collection: 'users' },
+      overrideAccess: false,
+    })
+    expect(updated.role).toBe('editor')
+  })
+
+  it('editor can find users and sees colleagues names', async () => {
+    const admin = await make('admin@example.com', 'super-admin')
+    const editor = await make('ed@example.com', 'editor')
+    const res = await payload.find({
+      collection: 'users',
+      user: { ...editor, collection: 'users' },
+      overrideAccess: false,
+    })
+    expect(res.docs.map((d) => d.name)).toContain(admin.name)
   })
 
   it('can delete a super admin when another remains', async () => {

@@ -21,7 +21,11 @@ describe('users collection', () => {
   })
 
   beforeEach(async () => {
-    await payload.delete({ collection: 'users', where: { id: { exists: true } } })
+    await payload.delete({
+      collection: 'users',
+      where: { id: { exists: true } },
+      context: { allowLastSuperAdminDelete: true },
+    })
   })
 
   afterAll(async () => {

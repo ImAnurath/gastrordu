@@ -1,5 +1,5 @@
-import { APIError, type CollectionConfig, type TextFieldSingleValidation } from 'payload'
-import { isSuperAdmin, isSuperAdminField, isSuperAdminOrSelf } from '../access'
+import { APIError, type CollectionConfig, type PayloadRequest, type TextFieldSingleValidation } from 'payload'
+import { isLoggedIn, isSuperAdmin, isSuperAdminField, isSuperAdminOrSelf } from '../access'
 import { validatePassword } from '../validation/password'
 
 // Payload runs a `password` field override's `validate` on create, update
@@ -8,6 +8,16 @@ import { validatePassword } from '../validation/password'
 // create is Payload's own.
 const passwordPolicy: TextFieldSingleValidation = (value) =>
   value === undefined || value === null || value === '' ? true : validatePassword(value)
+
+const hasOtherSuperAdmin = async (req: PayloadRequest, id: number | string) => {
+  const { totalDocs } = await req.payload.count({
+    collection: 'users',
+    where: { role: { equals: 'super-admin' }, id: { not_equals: id } },
+    overrideAccess: true,
+    req,
+  })
+  return totalDocs > 0
+}
 
 export const Users: CollectionConfig = {
   slug: 'users',
@@ -18,13 +28,17 @@ export const Users: CollectionConfig = {
   },
   access: {
     // Anonymous create is allowed only while no user exists (create-first-user screen).
+    // Accepted risk: the zero-count check here and in the beforeChange hook is not
+    // atomic, so two concurrent anonymous POSTs on a brand-new empty install could
+    // both become super-admin. The developer bootstraps right after deploy; no locking.
     create: async ({ req }) => {
       if (req.user) return req.user.role === 'super-admin'
       const { totalDocs } = await req.payload.count({ collection: 'users', overrideAccess: true, req })
       return totalDocs === 0
     },
     delete: isSuperAdmin,
-    read: isSuperAdminOrSelf,
+    // All logged-in users may read users so "Son düzenleyen" resolves for colleagues.
+    read: isLoggedIn,
     update: isSuperAdminOrSelf,
   },
   hooks: {
@@ -36,21 +50,24 @@ export const Users: CollectionConfig = {
         if (totalDocs === 0) data.role = 'super-admin'
         return data
       },
+      // Demoting a super admin must leave at least one other super admin.
+      async ({ data, operation, originalDoc, req }) => {
+        if (operation !== 'update' || req.context?.allowLastSuperAdminDelete === true) return data
+        if (originalDoc?.role !== 'super-admin' || !data.role || data.role === 'super-admin') return data
+        if (!(await hasOtherSuperAdmin(req, originalDoc.id))) {
+          throw new APIError('Son Süper Yönetici düşürülemez.', 400, undefined, true)
+        }
+        return data
+      },
     ],
     beforeDelete: [
-      // Never leave the system without a super admin. Skipped for system
-      // operations without a user (seeding / maintenance scripts).
+      // Never leave the system without a super admin. Bypass only with the
+      // explicit opt-in req.context.allowLastSuperAdminDelete === true.
       async ({ id, req }) => {
-        if (!req.user) return
+        if (req.context?.allowLastSuperAdminDelete === true) return
         const doc = await req.payload.findByID({ collection: 'users', id, depth: 0, overrideAccess: true, req })
         if (doc.role !== 'super-admin') return
-        const { totalDocs } = await req.payload.count({
-          collection: 'users',
-          where: { role: { equals: 'super-admin' }, id: { not_equals: id } },
-          overrideAccess: true,
-          req,
-        })
-        if (totalDocs === 0) {
+        if (!(await hasOtherSuperAdmin(req, id))) {
           throw new APIError('Son Süper Yönetici silinemez.', 400, undefined, true)
         }
       },
