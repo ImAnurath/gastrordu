@@ -1,10 +1,11 @@
 import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
 import { ProgramView } from '@/blocks/program/View'
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { PageHeader } from '@/components/PageHeader'
-import { getEventBySlug, getGalleryImages, listAllSlugs } from '@/lib/cms'
+import { findRedirect, getEventBySlug, getGalleryImages, listAllSlugs } from '@/lib/cms'
 import { formatDateRangeTR } from '@/lib/format'
+import { docPath } from '@/lib/preview'
 import { isDraftRequest, metadataFor } from '@/lib/route-helpers'
 
 type Props = { params: Promise<{ slug: string }> }
@@ -26,8 +27,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function EventPage({ params }: Props) {
   const { slug } = await params
-  const event = await getEventBySlug(slug, { draft: await isDraftRequest() })
-  if (!event) notFound()
+  const draft = await isDraftRequest()
+  const event = await getEventBySlug(slug, { draft })
+  if (!event) {
+    // An old URL of a renamed doc: 308 to its current one (never in editor previews).
+    const to = draft ? null : await findRedirect(docPath('events', slug))
+    if (to) permanentRedirect(to)
+    notFound()
+  }
 
   const blocks = event.layout ?? []
   const galleryImages = await getGalleryImages(blocks)

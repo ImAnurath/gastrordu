@@ -1,13 +1,21 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { revalidatePath } = vi.hoisted(() => ({ revalidatePath: vi.fn() }))
+const { revalidatePath, findVersions } = vi.hoisted(() => ({ revalidatePath: vi.fn(), findVersions: vi.fn() }))
 vi.mock('next/cache', () => ({ revalidatePath }))
 
 import { pathsFor, revalidateCollection, revalidateGlobal } from '../revalidate'
 
 type AnyArgs = Record<string, unknown>
+const req = { payload: { findVersions } }
 const callChange = (collection: string, args: AnyArgs) =>
-  (revalidateCollection(collection).afterChange as unknown as (a: AnyArgs) => unknown)({ context: {}, ...args })
+  (revalidateCollection(collection).afterChange as unknown as (a: AnyArgs) => Promise<unknown>)({
+    context: {},
+    req,
+    ...args,
+  })
+/** The last published version before the one just written (`latest: true`). */
+const lastPublished = (slug: string) =>
+  findVersions.mockResolvedValue({ docs: [{ latest: false, version: { slug, _status: 'published' } }] })
 const callDelete = (collection: string, args: AnyArgs) =>
   (revalidateCollection(collection).afterDelete as unknown as (a: AnyArgs) => unknown)({ context: {}, ...args })
 
@@ -36,44 +44,60 @@ describe('pathsFor', () => {
 describe('revalidateCollection', () => {
   beforeEach(() => {
     revalidatePath.mockReset()
+    findVersions.mockReset()
+    findVersions.mockResolvedValue({ docs: [] })
   })
 
-  it('revalidates the literal paths of a published page', () => {
-    callChange('pages', { doc: { slug: 'lezzetler', _status: 'published' }, previousDoc: { slug: 'lezzetler', _status: 'published' } })
+  it('revalidates the literal paths of a published page', async () => {
+    await callChange('pages', { doc: { slug: 'lezzetler', _status: 'published' }, previousDoc: { slug: 'lezzetler', _status: 'published' } })
     expect(revalidatePath).toHaveBeenCalledWith('/lezzetler')
   })
 
   // Menu / quick-link labels fall back to the referenced doc's title, and the
   // header + footer live in the root layout of every page.
-  it.each(['pages', 'events', 'news'])('%s: any published change also revalidates the root layout (menu labels)', (c) => {
-    callChange(c, { doc: { slug: 'x', _status: 'published' }, previousDoc: { slug: 'x', _status: 'published' } })
+  it.each(['pages', 'events', 'news'])('%s: any published change also revalidates the root layout (menu labels)', async (c) => {
+    await callChange(c, { doc: { slug: 'x', _status: 'published' }, previousDoc: { slug: 'x', _status: 'published' } })
     expect(revalidatePath).toHaveBeenCalledWith('/', 'layout')
   })
 
-  it.each(['pages', 'events', 'news'])('%s: creation (no previous doc) also revalidates the root layout', (c) => {
-    callChange(c, { doc: { slug: 'yeni', _status: 'published' }, previousDoc: undefined })
+  it.each(['pages', 'events', 'news'])('%s: creation (no previous doc) also revalidates the root layout', async (c) => {
+    await callChange(c, { doc: { slug: 'yeni', _status: 'published' }, previousDoc: undefined })
     expect(revalidatePath).toHaveBeenCalledWith('/', 'layout')
   })
 
-  it('a draft save of a never-published doc still does not touch the layout', () => {
-    callChange('events', { doc: { slug: 'x', _status: 'draft' }, previousDoc: undefined })
+  it('a draft save of a never-published doc still does not touch the layout', async () => {
+    await callChange('events', { doc: { slug: 'x', _status: 'draft' }, previousDoc: undefined })
     expect(revalidatePath).not.toHaveBeenCalled()
   })
 
-  it('also revalidates the previous slug (and every page, for links) when the slug changed', () => {
-    callChange('pages', { doc: { slug: 'yeni', _status: 'published' }, previousDoc: { slug: 'eski', _status: 'published' } })
+  it('also revalidates the last published slug (and every page, for links) when the slug changed', async () => {
+    lastPublished('eski')
+    await callChange('pages', { doc: { id: 1, slug: 'yeni', _status: 'published' }, previousDoc: { slug: 'eski', _status: 'published' } })
+    expect(findVersions).toHaveBeenCalledWith(expect.objectContaining({ collection: 'pages', req }))
     expect(revalidatePath).toHaveBeenCalledWith('/yeni')
     expect(revalidatePath).toHaveBeenCalledWith('/eski')
     expect(revalidatePath).toHaveBeenCalledWith('/', 'layout')
   })
 
-  it('skips draft saves of a never-published doc', () => {
-    callChange('pages', { doc: { slug: 'taslak', _status: 'draft' }, previousDoc: { slug: 'taslak', _status: 'draft' } })
+  // previousDoc is the latest version, which may be a draft with the new slug already.
+  it('compares against the last published slug, not a draft previousDoc', async () => {
+    lastPublished('eski')
+    await callChange('events', { doc: { id: 1, slug: 'yeni', _status: 'published' }, previousDoc: { slug: 'yeni', _status: 'draft' } })
+    expect(revalidatePath).toHaveBeenCalledWith('/etkinlikler/eski')
+  })
+
+  it('non-slug collections never look up versions', async () => {
+    await callChange('media', { doc: { id: 1 }, previousDoc: {} })
+    expect(findVersions).not.toHaveBeenCalled()
+  })
+
+  it('skips draft saves of a never-published doc', async () => {
+    await callChange('pages', { doc: { slug: 'taslak', _status: 'draft' }, previousDoc: { slug: 'taslak', _status: 'draft' } })
     expect(revalidatePath).not.toHaveBeenCalled()
   })
 
-  it('skips everything when context.disableRevalidate is set (seed)', () => {
-    callChange('pages', {
+  it('skips everything when context.disableRevalidate is set (seed)', async () => {
+    await callChange('pages', {
       doc: { slug: 'home', _status: 'published' },
       previousDoc: {},
       context: { disableRevalidate: true },
@@ -82,15 +106,15 @@ describe('revalidateCollection', () => {
     expect(revalidatePath).not.toHaveBeenCalled()
   })
 
-  it('block-data collections revalidate all pages with layout type, using route-file patterns', () => {
-    callChange('media', { doc: { id: 1 }, previousDoc: {} })
+  it('block-data collections revalidate all pages with layout type, using route-file patterns', async () => {
+    await callChange('media', { doc: { id: 1 }, previousDoc: {} })
     expect(revalidatePath).toHaveBeenCalledWith('/', 'layout')
     expect(revalidatePath).toHaveBeenCalledWith('/(site)/[slug]', 'layout')
     expect(revalidatePath).toHaveBeenCalledWith('/(site)/etkinlikler/[slug]', 'layout')
   })
 
-  it('events also refresh pages that can host event list / program blocks', () => {
-    callChange('events', { doc: { slug: 'e', _status: 'published' }, previousDoc: { slug: 'e', _status: 'published' } })
+  it('events also refresh pages that can host event list / program blocks', async () => {
+    await callChange('events', { doc: { slug: 'e', _status: 'published' }, previousDoc: { slug: 'e', _status: 'published' } })
     expect(revalidatePath).toHaveBeenCalledWith('/etkinlikler/e')
     expect(revalidatePath).toHaveBeenCalledWith('/(site)/[slug]', 'layout')
     expect(revalidatePath).toHaveBeenCalledWith('/(site)/etkinlikler/[slug]', 'layout')
@@ -102,11 +126,11 @@ describe('revalidateCollection', () => {
     expect(revalidatePath).toHaveBeenCalledWith('/', 'layout')
   })
 
-  it('never throws when called outside a Next request (scripts, int tests)', () => {
+  it('never throws when called outside a Next request (scripts, int tests)', async () => {
     revalidatePath.mockImplementation(() => {
       throw new Error('Invariant: static generation store missing in revalidatePath("/x")')
     })
-    expect(() => callChange('pages', { doc: { slug: 'x', _status: 'published' }, previousDoc: {} })).not.toThrow()
+    await expect(callChange('pages', { doc: { slug: 'x', _status: 'published' }, previousDoc: {} })).resolves.toBeDefined()
   })
 })
 

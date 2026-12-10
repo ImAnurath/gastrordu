@@ -6,6 +6,7 @@ import { getPayload, type Payload, type Where } from 'payload'
 import { cache } from 'react'
 import { isAnnouncementActive } from '@/lib/announcements'
 import { isPastEvent } from '@/lib/events'
+import { isSafeRedirectPath } from '@/lib/preview'
 import type { Announcement, Event, GiProduct, Media, News, Page, SiteSetting } from '@/payload-types'
 
 /**
@@ -65,6 +66,23 @@ const findBySlug = cache(async (collection: SlugCollection, slug: string, draft:
     ...access(draft),
   })
   return res.docs[0] ?? null
+})
+
+/**
+ * Target of the redirect whose `from` is `path` (an old slug URL), or null. The slug
+ * routes call this on a miss, before `notFound()`. Public read; same-site targets only.
+ */
+export const findRedirect = cache(async (path: string): Promise<string | null> => {
+  const payload = await getPayloadClient()
+  const res = await payload.find({
+    collection: 'redirects',
+    where: { from: { equals: path } },
+    limit: 1,
+    depth: 0,
+    overrideAccess: false,
+  })
+  const to = res.docs[0]?.to
+  return isSafeRedirectPath(to) && to !== path ? to : null
 })
 
 export async function getSiteSettings(): Promise<SiteSetting> {

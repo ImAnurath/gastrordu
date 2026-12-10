@@ -1,13 +1,14 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
 import { CmsLink } from '@/blocks/CmsLink'
 import { ImageLightbox } from '@/components/ImageLightbox'
 import { PageHeader } from '@/components/PageHeader'
 import { RichText } from '@/components/RichText'
-import { getNewsBySlug, listAllSlugs } from '@/lib/cms'
+import { findRedirect, getNewsBySlug, listAllSlugs } from '@/lib/cms'
 import { formatDateTR } from '@/lib/format'
 import { mediaAlt, mediaUrl } from '@/lib/media'
+import { docPath } from '@/lib/preview'
 import { isDraftRequest, metadataFor } from '@/lib/route-helpers'
 import type { LinkValue } from '@/payload/fields/link'
 
@@ -35,8 +36,14 @@ const SECONDARY =
 
 export default async function NewsArticle({ params }: Props) {
   const { slug } = await params
-  const item = await getNewsBySlug(slug, { draft: await isDraftRequest() })
-  if (!item) notFound()
+  const draft = await isDraftRequest()
+  const item = await getNewsBySlug(slug, { draft })
+  if (!item) {
+    // An old URL of a renamed doc: 308 to its current one (never in editor previews).
+    const to = draft ? null : await findRedirect(docPath('news', slug))
+    if (to) permanentRedirect(to)
+    notFound()
+  }
 
   const cover = mediaUrl(item.coverImage, 'card')
   const attachment = typeof item.attachment === 'object' && item.attachment?.url ? item.attachment : null

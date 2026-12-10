@@ -12,6 +12,7 @@ const cms = vi.hoisted(() => ({
   listAllSlugs: vi.fn(),
   getGalleryImages: vi.fn(),
   getSiteSettings: vi.fn(),
+  findRedirect: vi.fn(),
 }))
 vi.mock('@/lib/cms', () => cms)
 
@@ -19,10 +20,14 @@ const nav = vi.hoisted(() => ({
   notFound: vi.fn(() => {
     throw new Error('NEXT_NOT_FOUND')
   }),
+  permanentRedirect: vi.fn((to: string) => {
+    throw new Error(`NEXT_REDIRECT ${to}`)
+  }),
 }))
 vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
   notFound: nav.notFound,
+  permanentRedirect: nav.permanentRedirect,
 }))
 
 const headers = vi.hoisted(() => ({ draftMode: vi.fn(async () => ({ isEnabled: false })) }))
@@ -79,6 +84,7 @@ beforeEach(() => {
   cms.getGalleryImages.mockResolvedValue({})
   cms.getSiteSettings.mockResolvedValue({ siteName: 'Ordu Gastronomi Festivali' })
   headers.draftMode.mockResolvedValue({ isEnabled: false })
+  cms.findRedirect.mockResolvedValue(null)
 })
 
 describe('home (/)', () => {
@@ -219,5 +225,30 @@ describe('/haberler/[slug]', () => {
   it('calls notFound for an unknown slug', async () => {
     cms.getNewsBySlug.mockResolvedValue(null)
     await expect(NewsPage(params('yok'))).rejects.toThrow('NEXT_NOT_FOUND')
+  })
+})
+
+describe('old slug URLs (redirects collection)', () => {
+  const routes = [
+    { name: '/[slug]', page: SlugPage, find: cms.getPageBySlug, path: '/eski' },
+    { name: '/etkinlikler/[slug]', page: EventPage, find: cms.getEventBySlug, path: '/etkinlikler/eski' },
+    { name: '/haberler/[slug]', page: NewsPage, find: cms.getNewsBySlug, path: '/haberler/eski' },
+  ]
+
+  it.each(routes)('$name: a miss with a redirect issues a permanent redirect', async ({ page, find, path }) => {
+    find.mockResolvedValue(null)
+    cms.findRedirect.mockResolvedValue('/yeni-adres')
+    await expect(page(params('eski'))).rejects.toThrow('NEXT_REDIRECT /yeni-adres')
+    expect(cms.findRedirect).toHaveBeenCalledWith(path)
+    expect(nav.permanentRedirect).toHaveBeenCalledWith('/yeni-adres')
+    expect(nav.notFound).not.toHaveBeenCalled()
+  })
+
+  it.each(routes)('$name: editor previews never follow redirects', async ({ page, find }) => {
+    headers.draftMode.mockResolvedValue({ isEnabled: true })
+    find.mockResolvedValue(null)
+    cms.findRedirect.mockResolvedValue('/yeni-adres')
+    await expect(page(params('eski'))).rejects.toThrow('NEXT_NOT_FOUND')
+    expect(cms.findRedirect).not.toHaveBeenCalled()
   })
 })

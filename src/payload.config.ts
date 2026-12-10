@@ -13,6 +13,7 @@ import { Events } from './payload/collections/Events'
 import { GiProducts } from './payload/collections/GiProducts'
 import { News } from './payload/collections/News'
 import { Pages } from './payload/collections/Pages'
+import { Redirects } from './payload/collections/Redirects'
 import { SiteSettings } from './payload/globals/SiteSettings'
 import { Media } from './payload/collections/Media'
 import { Users } from './payload/collections/Users'
@@ -54,7 +55,7 @@ export default buildConfig({
   graphQL: { disable: true },
   csrf: serverOrigins,
   cors: serverOrigins,
-  collections: [Pages, Events, News, Announcements, GiProducts, Media, Documents, Users],
+  collections: [Pages, Events, News, Announcements, GiProducts, Media, Documents, Users, Redirects],
   globals: [SiteSettings],
   plugins: [
     s3Storage({

@@ -1,5 +1,6 @@
 import { revalidatePath } from 'next/cache'
 import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, GlobalAfterChangeHook } from 'payload'
+import { isSlugCollection, lastPublishedSlug } from './publishedSlug'
 
 /**
  * Next tags every rendered page with its route *file* path, route group included
@@ -35,7 +36,7 @@ export const pathsFor = (collection: string, doc: SlugDoc): string[] => {
 const isPattern = (path: string) => path.includes('[')
 
 /** revalidatePath only works inside a Next request; scripts and int tests have none. */
-const safeRevalidate = (path: string, type?: 'layout' | 'page') => {
+export const safeRevalidate = (path: string, type?: 'layout' | 'page') => {
   try {
     if (type) revalidatePath(path, type)
     else revalidatePath(path)
@@ -67,15 +68,20 @@ const revalidateDoc = (collection: string, doc: SlugDoc) => {
 export const revalidateCollection = (
   collection: string,
 ): { afterChange: CollectionAfterChangeHook; afterDelete: CollectionAfterDeleteHook } => ({
-  afterChange: ({ doc, previousDoc, context }) => {
+  afterChange: async ({ doc, previousDoc, context, req }) => {
     if (context?.disableRevalidate) return doc
-    const current = doc as SlugDoc
+    const current = doc as SlugDoc & { id: number | string }
     const previous = (previousDoc ?? {}) as SlugDoc
     // A draft save of a never-published doc changes nothing public.
     if (current._status === 'draft' && previous._status !== 'published') return doc
 
     revalidateDoc(collection, current)
-    if (previous.slug && previous.slug !== current.slug) revalidateDoc(collection, previous)
+    // `previousDoc` is the latest version (maybe a draft): the public old path is the
+    // last *published* slug.
+    if (isSlugCollection(collection)) {
+      const oldSlug = await lastPublishedSlug(req.payload, collection, current.id, req)
+      if (oldSlug && oldSlug !== current.slug) revalidateDoc(collection, { slug: oldSlug })
+    }
     // Header menu / footer quick links (root layout of every page) take their label
     // from the referenced doc's title and their href from its slug.
     if (LINK_TARGETS.has(collection)) revalidateAll()

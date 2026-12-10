@@ -1,8 +1,9 @@
 import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { PageHeader } from '@/components/PageHeader'
-import { getGalleryImages, getPageBySlug, listAllSlugs } from '@/lib/cms'
+import { findRedirect, getGalleryImages, getPageBySlug, listAllSlugs } from '@/lib/cms'
+import { docPath } from '@/lib/preview'
 import { isDraftRequest, metadataFor } from '@/lib/route-helpers'
 
 type Props = { params: Promise<{ slug: string }> }
@@ -31,8 +32,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function CmsPage({ params }: Props) {
   const { slug } = await params
   if (slug === HOME) notFound()
-  const page = await getPageBySlug(slug, { draft: await isDraftRequest() })
-  if (!page) notFound()
+  const draft = await isDraftRequest()
+  const page = await getPageBySlug(slug, { draft })
+  if (!page) {
+    // An old URL of a renamed doc: 308 to its current one (never in editor previews).
+    const to = draft ? null : await findRedirect(docPath('pages', slug))
+    if (to) permanentRedirect(to)
+    notFound()
+  }
 
   const blocks = page.layout ?? []
   // A page that opens with a hero already has its own title band.
