@@ -1,7 +1,7 @@
 import 'server-only'
 
 import config from '@payload-config'
-import { draftMode } from 'next/headers'
+import { draftMode, headers } from 'next/headers'
 import { getPayload, type Payload, type Where } from 'payload'
 import { cache } from 'react'
 import { isAnnouncementActive } from '@/lib/announcements'
@@ -14,9 +14,9 @@ import type { Announcement, Event, GiProduct, Media, News, Page, SiteSetting } f
  * Public reads run with `overrideAccess: false` and no user, so the collections'
  * access rules (published-only for anonymous readers) apply and `draft: false`
  * reads the published document. Drafts are only read when the caller asks AND
- * Next draft mode is on; draft mode can only be enabled by `/next/preview`, which
- * authenticates a Payload user first — that is why `overrideAccess: true` is
- * acceptable on that path.
+ * Next draft mode is on (only `/next/preview` enables it, after authenticating)
+ * AND the request still carries a logged-in Payload user — that is why
+ * `overrideAccess: true` is acceptable on that path.
  */
 
 const DEPTH = 2 // populates media, documents and link references (resolveLinkHref needs >= 1)
@@ -32,7 +32,22 @@ const isDraftModeOn = async (): Promise<boolean> => {
   }
 }
 
-const wantsDraft = async (opts?: { draft?: boolean }): Promise<boolean> => (opts?.draft ? isDraftModeOn() : false)
+/**
+ * The draft-mode cookie outlives the admin session (logout, shared office machines),
+ * so draft reads additionally require a currently logged-in Payload user. Cached per request.
+ */
+const hasEditorSession = cache(async (): Promise<boolean> => {
+  try {
+    const payload = await getPayloadClient()
+    const { user } = await payload.auth({ headers: await headers() })
+    return !!user
+  } catch {
+    return false
+  }
+})
+
+const wantsDraft = async (opts?: { draft?: boolean }): Promise<boolean> =>
+  !!opts?.draft && (await isDraftModeOn()) && (await hasEditorSession())
 
 const access = (draft: boolean) =>
   draft ? ({ draft: true, overrideAccess: true } as const) : ({ draft: false, overrideAccess: false } as const)

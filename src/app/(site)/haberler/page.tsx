@@ -8,6 +8,9 @@ export const metadata: Metadata = {
   description: 'Duyurular, başvuru çağrıları ve program haberleri.',
 }
 
+// Hourly backstop; publishes revalidate immediately.
+export const revalidate = 3600
+
 export default async function NewsList() {
   const news = await listNews()
   return (

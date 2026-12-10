@@ -13,6 +13,8 @@ import type { LinkValue } from '@/payload/fields/link'
 
 type Props = { params: Promise<{ slug: string }> }
 
+// Hourly backstop (e.g. a related event renamed); publishes revalidate immediately.
+export const revalidate = 3600
 export const dynamicParams = true
 
 export async function generateStaticParams() {

@@ -41,7 +41,23 @@ describe('revalidateCollection', () => {
   it('revalidates the literal paths of a published page', () => {
     callChange('pages', { doc: { slug: 'lezzetler', _status: 'published' }, previousDoc: { slug: 'lezzetler', _status: 'published' } })
     expect(revalidatePath).toHaveBeenCalledWith('/lezzetler')
-    expect(revalidatePath).not.toHaveBeenCalledWith('/', 'layout')
+  })
+
+  // Menu / quick-link labels fall back to the referenced doc's title, and the
+  // header + footer live in the root layout of every page.
+  it.each(['pages', 'events', 'news'])('%s: any published change also revalidates the root layout (menu labels)', (c) => {
+    callChange(c, { doc: { slug: 'x', _status: 'published' }, previousDoc: { slug: 'x', _status: 'published' } })
+    expect(revalidatePath).toHaveBeenCalledWith('/', 'layout')
+  })
+
+  it.each(['pages', 'events', 'news'])('%s: creation (no previous doc) also revalidates the root layout', (c) => {
+    callChange(c, { doc: { slug: 'yeni', _status: 'published' }, previousDoc: undefined })
+    expect(revalidatePath).toHaveBeenCalledWith('/', 'layout')
+  })
+
+  it('a draft save of a never-published doc still does not touch the layout', () => {
+    callChange('events', { doc: { slug: 'x', _status: 'draft' }, previousDoc: undefined })
+    expect(revalidatePath).not.toHaveBeenCalled()
   })
 
   it('also revalidates the previous slug (and every page, for links) when the slug changed', () => {

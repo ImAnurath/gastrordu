@@ -11,6 +11,8 @@ const ROUTE_GROUP = '/(site)'
 /** Collections rendered inside arbitrary blocks: every page that can host blocks. */
 const BLOCK_DATA = new Set(['announcements', 'gi-products', 'media', 'documents'])
 const BLOCK_HOSTS = ['/', '/[slug]', '/etkinlikler/[slug]']
+/** Collections an internal link (menu, quick links, buttons) can point to. */
+const LINK_TARGETS = new Set(['pages', 'events', 'news'])
 
 type SlugDoc = { slug?: string | null; _status?: string | null }
 
@@ -73,10 +75,10 @@ export const revalidateCollection = (
     if (current._status === 'draft' && previous._status !== 'published') return doc
 
     revalidateDoc(collection, current)
-    if (previous.slug && previous.slug !== current.slug) {
-      revalidateDoc(collection, previous)
-      revalidateAll() // links to the old URL may sit on any page (menus, buttons)
-    }
+    if (previous.slug && previous.slug !== current.slug) revalidateDoc(collection, previous)
+    // Header menu / footer quick links (root layout of every page) take their label
+    // from the referenced doc's title and their href from its slug.
+    if (LINK_TARGETS.has(collection)) revalidateAll()
     return doc
   },
   afterDelete: ({ doc, context }) => {

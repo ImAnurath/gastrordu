@@ -28,11 +28,22 @@ vi.mock('next/navigation', async (importOriginal) => ({
 const headers = vi.hoisted(() => ({ draftMode: vi.fn(async () => ({ isEnabled: false })) }))
 vi.mock('next/headers', () => headers)
 
-import Home from '../page'
-import SlugPage, { dynamicParams, generateMetadata, generateStaticParams } from '../[slug]/page'
-import EventPage from '../etkinlikler/[slug]/page'
-import NewsListPage from '../haberler/page'
-import NewsPage from '../haberler/[slug]/page'
+import Home, * as homeRoute from '../page'
+import SlugPage, * as slugRoute from '../[slug]/page'
+import * as eventsRoute from '../etkinlikler/page'
+import EventPage, * as eventRoute from '../etkinlikler/[slug]/page'
+import NewsListPage, * as newsListRoute from '../haberler/page'
+import NewsPage, * as newsRoute from '../haberler/[slug]/page'
+
+const { dynamicParams, generateMetadata, generateStaticParams } = slugRoute
+
+describe('route segment config', () => {
+  it('every public route has the hourly time-based revalidation backstop', () => {
+    for (const route of [homeRoute, slugRoute, eventsRoute, eventRoute, newsListRoute, newsRoute]) {
+      expect((route as { revalidate?: number }).revalidate).toBe(3600)
+    }
+  })
+})
 
 const lexical = (text: string) => ({
   root: {

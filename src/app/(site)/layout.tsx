@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Archivo, Dancing_Script, Source_Serif_4 } from 'next/font/google'
 import { draftMode } from 'next/headers'
+import { ExitPreviewForm } from '@/components/ExitPreviewForm'
 import { Footer } from '@/components/Footer'
 import { Header } from '@/components/Header'
 import { getSiteSettings } from '@/lib/cms'
@@ -26,12 +27,7 @@ function PreviewBanner() {
   return (
     <div className="sticky bottom-0 z-[90] bg-coral px-7 py-3 text-center font-heading text-[14px] font-bold text-[#F7F4EA]">
       Önizleme modu: yayınlanmamış taslaklar gösteriliyor.{' '}
-      {/* a GET form, not <Link>: a prefetch would hit the exit route and end preview */}
-      <form method="GET" action="/next/exit-preview" className="inline">
-        <button type="submit" className="cursor-pointer border-none bg-transparent p-0 font-bold text-inherit underline">
-          Önizlemeden çık
-        </button>
-      </form>
+      <ExitPreviewForm />
     </div>
   )
 }
