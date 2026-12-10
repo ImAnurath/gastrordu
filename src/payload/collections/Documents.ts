@@ -6,7 +6,7 @@ import { DOC_MIME, enforceFileSize } from '../validation/uploads'
 export const Documents: CollectionConfig = {
   slug: 'documents',
   labels: { singular: 'Belge', plural: 'Belgeler' },
-  admin: { useAsTitle: 'title', defaultColumns: ['title', 'filename', 'updatedAt'] },
+  admin: { group: 'Medya', useAsTitle: 'title', defaultColumns: ['title', 'filename', 'updatedAt'] },
   access: {
     read: () => true,
     create: isLoggedIn,

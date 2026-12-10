@@ -7,7 +7,13 @@ import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 
 import { s3Storage } from '@payloadcms/storage-s3'
+import { Announcements } from './payload/collections/Announcements'
 import { Documents } from './payload/collections/Documents'
+import { Events } from './payload/collections/Events'
+import { GiProducts } from './payload/collections/GiProducts'
+import { News } from './payload/collections/News'
+import { Pages } from './payload/collections/Pages'
+import { SiteSettings } from './payload/globals/SiteSettings'
 import { Media } from './payload/collections/Media'
 import { Users } from './payload/collections/Users'
 import { requireEnv } from './payload/env'
@@ -28,7 +34,8 @@ export default buildConfig({
       titleSuffix: ' · GastroOrdu Yönetim',
     },
   },
-  collections: [Users, Media, Documents],
+  collections: [Pages, Events, News, Announcements, GiProducts, Media, Documents, Users],
+  globals: [SiteSettings],
   plugins: [
     s3Storage({
       enabled: Boolean(process.env.R2_BUCKET),

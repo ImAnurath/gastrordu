@@ -23,6 +23,7 @@ export const Users: CollectionConfig = {
   slug: 'users',
   labels: { singular: 'Kullanıcı', plural: 'Kullanıcılar' },
   admin: {
+    group: 'Yönetim',
     useAsTitle: 'name',
     defaultColumns: ['name', 'email', 'role'],
   },
