@@ -21,7 +21,10 @@ import { requireEnv } from './payload/env'
 const generateFileURL = ({ filename, prefix }: { filename: string; prefix?: string }) =>
   `${process.env.R2_PUBLIC_URL}/${prefix ? `${prefix}/` : ''}${filename}`
 
-const filename = fileURLToPath(import.meta.url)
+// Same-site only; local dev (no NEXT_PUBLIC_SERVER_URL) still allows localhost.
+const serverOrigins = [process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000']
+
+const filename =fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
 export default buildConfig({
@@ -32,8 +35,12 @@ export default buildConfig({
     },
     meta: {
       titleSuffix: ' · GastroOrdu Yönetim',
+      robots: 'noindex, nofollow',
     },
   },
+  graphQL: { disable: true },
+  csrf: serverOrigins,
+  cors: serverOrigins,
   collections: [Pages, Events, News, Announcements, GiProducts, Media, Documents, Users],
   globals: [SiteSettings],
   plugins: [

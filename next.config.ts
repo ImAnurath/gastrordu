@@ -6,7 +6,46 @@ const r2Public = process.env.R2_PUBLIC_URL ? new URL(process.env.R2_PUBLIC_URL) 
 // The pre-CMS festival routes now live on the 2026 event page.
 const EVENT_2026 = '/etkinlikler/2026-gastro-ordu-festivali'
 
+const baseSecurityHeaders = [
+  { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+]
+
+// Read env at call time; unset values are omitted rather than emitted as "undefined".
+function buildCsp(): string {
+  const r2Origin = process.env.R2_PUBLIC_URL ? new URL(process.env.R2_PUBLIC_URL).origin : ''
+  const withR2 = (...sources: string[]) => [...sources, ...(r2Origin ? [r2Origin] : [])].join(' ')
+  return [
+    "default-src 'self'",
+    `img-src ${withR2("'self'", 'data:', 'blob:')}`,
+    `media-src ${withR2("'self'")}`,
+    'frame-src https://www.google.com https://www.youtube-nocookie.com https://player.vimeo.com',
+    // Next injects inline bootstrap scripts; nonces would force fully dynamic rendering.
+    "script-src 'self' 'unsafe-inline'",
+    "style-src 'self' 'unsafe-inline'",
+    "font-src 'self' data:",
+    "connect-src 'self'",
+    "frame-ancestors 'self'",
+    "base-uri 'self'",
+    "form-action 'self'",
+  ].join('; ')
+}
+
 const nextConfig: NextConfig = {
+  async headers() {
+    return [
+      { source: '/:path*', headers: baseSecurityHeaders },
+      // CSP only for public pages: the Payload admin (client uploads to R2, inline
+      // scripts/styles) and the REST API are deliberately excluded.
+      {
+        source: '/((?!admin(?:/|$)|api(?:/|$)).*)',
+        headers: [{ key: 'Content-Security-Policy', value: buildCsp() }],
+      },
+    ]
+  },
   async redirects() {
     return [
       { source: '/festival', destination: EVENT_2026, permanent: true },

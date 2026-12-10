@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import config from '../../next.config'
 
 const EVENT = '/etkinlikler/2026-gastro-ordu-festivali'
@@ -20,5 +20,56 @@ describe('next.config redirects', () => {
     const sources = (await config.redirects!()).map((r) => r.source)
     expect(sources).not.toContain('/lezzetler')
     expect(sources).not.toContain('/iletisim')
+  })
+})
+
+type Rule = { source: string; headers: { key: string; value: string }[] }
+const cspValue = (rules: Rule[]) =>
+  rules.flatMap((r) => r.headers).find((h) => h.key === 'Content-Security-Policy')!.value
+
+describe('next.config security headers', () => {
+  it('sets the baseline security headers on every path', async () => {
+    expect(typeof config.headers).toBe('function')
+    const rules = await config.headers!()
+    const base = rules.find((r) => r.source === '/:path*')!
+    const map = Object.fromEntries(base.headers.map((h) => [h.key, h.value]))
+    expect(map['Strict-Transport-Security']).toBe('max-age=63072000; includeSubDomains; preload')
+    expect(map['X-Content-Type-Options']).toBe('nosniff')
+    expect(map['Referrer-Policy']).toBe('strict-origin-when-cross-origin')
+    expect(map['X-Frame-Options']).toBe('SAMEORIGIN')
+    expect(map['Permissions-Policy']).toBe('camera=(), microphone=(), geolocation=()')
+    expect(map['Content-Security-Policy']).toBeUndefined()
+  })
+
+  it('applies CSP to public paths only, never /admin or /api', async () => {
+    const rules = await config.headers!()
+    const csp = rules.find((r) => r.headers.some((h) => h.key === 'Content-Security-Policy'))!
+    const re = new RegExp(`^${csp.source}$`)
+    expect(re.test('/')).toBe(true)
+    expect(re.test('/etkinlikler/x')).toBe(true)
+    expect(re.test('/administrasyon')).toBe(true)
+    expect(re.test('/admin')).toBe(false)
+    expect(re.test('/admin/collections/pages')).toBe(false)
+    expect(re.test('/api/users/login')).toBe(false)
+  })
+
+  it('CSP frame-src allows exactly maps, youtube-nocookie and vimeo', async () => {
+    const value = cspValue(await config.headers!())
+    const dir = Object.fromEntries(value.split('; ').map((d) => [d.split(' ')[0], d.split(' ').slice(1)]))
+    expect(dir['frame-src']).toEqual([
+      'https://www.google.com',
+      'https://www.youtube-nocookie.com',
+      'https://player.vimeo.com',
+    ])
+    expect(dir['frame-ancestors']).toEqual(["'self'"])
+    expect(value).not.toContain('undefined')
+  })
+
+  it('includes the R2 public origin in img-src and media-src when configured', async () => {
+    vi.stubEnv('R2_PUBLIC_URL', 'https://cdn.example.com/bucket')
+    const value = cspValue(await config.headers!())
+    vi.unstubAllEnvs()
+    expect(value).toContain("img-src 'self' data: blob: https://cdn.example.com;")
+    expect(value).toContain("media-src 'self' https://cdn.example.com;")
   })
 })
