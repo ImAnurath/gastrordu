@@ -1,17 +1,29 @@
 import { defineConfig } from 'vitest/config'
 import { loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
-import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-export default defineConfig(({ mode }) => ({
-  plugins: [react()],
-  test: {
-    environment: 'jsdom',
-    globals: true,
-    setupFiles: ['./vitest.setup.ts'],
-    // Load .env (all keys, no prefix filter). Harmless for the static site;
-    // kept so any future env-dependent test sees the same vars as the app.
-    env: loadEnv(mode, process.cwd(), ''),
-  },
-  resolve: { alias: { '@': path.resolve(__dirname, './src') } },
-}))
+export default defineConfig(({ mode }) => {
+  // Load .env (all keys, no prefix filter) so tests see the same vars as the app.
+  const env = loadEnv(mode, process.cwd(), '')
+  return {
+    plugins: [react()],
+    test: {
+      environment: 'jsdom',
+      globals: true,
+      setupFiles: ['./vitest.setup.ts'],
+      env: {
+        ...env,
+        // Tests never touch the dev database: DB (integration) tests run against
+        // DATABASE_URL_TEST. Without it, DATABASE_URL is blanked so they fail fast.
+        DATABASE_URL: env.DATABASE_URL_TEST ?? '',
+      },
+    },
+    resolve: {
+      alias: {
+        '@payload-config': fileURLToPath(new URL('./src/payload.config.ts', import.meta.url)),
+        '@': fileURLToPath(new URL('./src', import.meta.url)),
+      },
+    },
+  }
+})
