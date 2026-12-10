@@ -84,7 +84,7 @@ export default function Home() {
 
       <Countdown />
 
-      <CollageStrip images={gallery.map((g) => g.image)} labels={ACTIVITIES.map((a) => a.t)} />
+      <CollageStrip images={gallery.map((g) => g.image)} labels={ACTIVITIES.map((a) => a.t)} cta={{ href: '/festival', label: 'Tüm Etkinlikleri Gör →' }} />
 
       {/* ABOUT TEASER */}
       <section className="border-b border-[#DED6C0] bg-[#ECE6D6]">

@@ -1,4 +1,5 @@
 import type { CollectionConfig, DateFieldValidation } from 'payload'
+import { layoutBlocks } from '../../blocks'
 import { seoGroup } from '../fields/seo'
 import { slugField } from '../fields/slug'
 import { updatedByField } from '../hooks/setUpdatedBy'
@@ -70,7 +71,7 @@ export const Events: CollectionConfig = {
         { name: 'location', type: 'text', label: 'Konum' },
       ],
     },
-    // TODO(Task 5): add `layout` blocks field (events + pages).
+    { name: 'layout', type: 'blocks', label: 'Sayfa bölümleri', labels: { singular: 'Bölüm', plural: 'Bölümler' }, blocks: layoutBlocks },
     seoGroup,
     updatedByField,
   ],

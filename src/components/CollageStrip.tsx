@@ -1,11 +1,21 @@
 import Link from 'next/link'
 
-export function CollageStrip({ images, labels }: { images: string[]; labels: string[] }) {
+export function CollageStrip({
+  images,
+  labels,
+  title = 'Festivalde Neler Var?',
+  cta,
+}: {
+  images: string[]
+  labels: string[]
+  title?: string
+  cta?: { href: string; label: string }
+}) {
   const row1 = [...images, ...images]
   const row2 = [...labels, ...labels]
 
   return (
-    <section
+    <div
       className="overflow-hidden py-[60px]"
       style={{ background: 'radial-gradient(120% 140% at 50% -20%, #1E3A52 0%, #16263F 46%, #101B2E 100%)' }}
     >
@@ -13,13 +23,13 @@ export function CollageStrip({ images, labels }: { images: string[]; labels: str
       <div className="mx-auto mb-8 flex max-w-[1440px] items-center gap-4 px-7">
         <span className="h-px flex-1 bg-[rgba(244,240,229,.26)]" />
         <h2 className="font-heading text-[clamp(22px,3vw,32px)] font-extrabold text-coral">
-          Festivalde Neler Var?
+          {title}
         </h2>
         <span className="h-px flex-1 bg-[rgba(244,240,229,.26)]" />
       </div>
 
       {/* ROW 1 — image cards scrolling left, 46s */}
-      <div className="relative w-full overflow-hidden" style={{ maskImage: 'linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)', WebkitMaskImage: 'linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)' }}>
+      {images.length > 0 && <div className="relative w-full overflow-hidden" style={{ maskImage: 'linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)', WebkitMaskImage: 'linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)' }}>
         <div
           className="collageTrack flex w-max gap-[18px] px-[9px]"
           style={{ animation: 'marquee 46s linear infinite' }}
@@ -39,10 +49,10 @@ export function CollageStrip({ images, labels }: { images: string[]; labels: str
             </div>
           ))}
         </div>
-      </div>
+      </div>}
 
       {/* ROW 2 — label pills scrolling right (reverse), 52s */}
-      <div className="relative mt-[20px] w-full overflow-hidden" style={{ maskImage: 'linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)', WebkitMaskImage: 'linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)' }}>
+      {labels.length > 0 && <div className="relative mt-[20px] w-full overflow-hidden" style={{ maskImage: 'linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)', WebkitMaskImage: 'linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)' }}>
         <div
           className="collageTrack flex w-max gap-[14px] px-[9px]"
           style={{ animation: 'marqueeRev 52s linear infinite' }}
@@ -61,17 +71,19 @@ export function CollageStrip({ images, labels }: { images: string[]; labels: str
             </div>
           ))}
         </div>
-      </div>
+      </div>}
 
       {/* CTA */}
-      <div className="mt-[30px] flex justify-center">
-        <Link
-          href="/festival"
-          className="inline-flex items-center gap-[9px] rounded-full bg-coral px-7 py-[13px] font-heading text-[15px] font-bold text-cream no-underline shadow-[0_10px_22px_-12px_rgba(0,0,0,.55)] transition-transform hover:-translate-y-[2px]"
-        >
-          Tüm Etkinlikleri Gör →
-        </Link>
-      </div>
-    </section>
+      {cta && (
+        <div className="mt-[30px] flex justify-center">
+          <Link
+            href={cta.href}
+            className="inline-flex items-center gap-[9px] rounded-full bg-coral px-7 py-[13px] font-heading text-[15px] font-bold text-cream no-underline shadow-[0_10px_22px_-12px_rgba(0,0,0,.55)] transition-transform hover:-translate-y-[2px]"
+          >
+            {cta.label}
+          </Link>
+        </div>
+      )}
+    </div>
   )
 }

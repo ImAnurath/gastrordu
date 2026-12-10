@@ -146,6 +146,334 @@ export interface Page {
   slug: string;
   subtitle?: string | null;
   headerImage?: (number | null) | Media;
+  layout?:
+    | (
+        | {
+            variant: 'split' | 'background';
+            /**
+             * Başlığın üstündeki küçük büyük harfli yazı.
+             */
+            eyebrow?: string | null;
+            title: string;
+            /**
+             * İsteğe bağlı. Başlığın altında el yazısı yazı tipiyle görünür (örn. Festivali).
+             */
+            scriptTitle?: string | null;
+            text?: string | null;
+            media?: (number | null) | Media;
+            /**
+             * İsteğe bağlı. Görselin köşesinde görünen yuvarlak rozet.
+             */
+            badge?: {
+              /**
+               * Örn. 30–31
+               */
+              line1?: string | null;
+              /**
+               * Örn. TEMMUZ
+               */
+              line2?: string | null;
+              /**
+               * Örn. 2026
+               */
+              line3?: string | null;
+            };
+            buttons?:
+              | {
+                  link?: {
+                    type?: ('internal' | 'external') | null;
+                    reference?:
+                      | ({
+                          relationTo: 'pages';
+                          value: number | Page;
+                        } | null)
+                      | ({
+                          relationTo: 'events';
+                          value: number | Event;
+                        } | null)
+                      | ({
+                          relationTo: 'news';
+                          value: number | News;
+                        } | null);
+                    /**
+                     * https:// ile başlayan tam adres.
+                     */
+                    url?: string | null;
+                    label?: string | null;
+                  };
+                  id?: string | null;
+                }[]
+              | null;
+            /**
+             * İsteğe bağlı. Bu bölüme doğrudan bağlantı vermek için kısa bir ad yazın (örn. program). Yalnızca küçük harf (a-z), rakam ve tire.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'hero';
+          }
+        | {
+            content: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            };
+            width?: ('narrow' | 'wide') | null;
+            /**
+             * İsteğe bağlı. Bu bölüme doğrudan bağlantı vermek için kısa bir ad yazın (örn. program). Yalnızca küçük harf (a-z), rakam ve tire.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'richText';
+          }
+        | {
+            eyebrow?: string | null;
+            title?: string | null;
+            content?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            image?: (number | null) | Media;
+            imagePosition?: ('left' | 'right') | null;
+            link?: {
+              type?: ('internal' | 'external') | null;
+              reference?:
+                | ({
+                    relationTo: 'pages';
+                    value: number | Page;
+                  } | null)
+                | ({
+                    relationTo: 'events';
+                    value: number | Event;
+                  } | null)
+                | ({
+                    relationTo: 'news';
+                    value: number | News;
+                  } | null);
+              /**
+               * https:// ile başlayan tam adres.
+               */
+              url?: string | null;
+              label?: string | null;
+            };
+            background?: ('cream' | 'sand') | null;
+            /**
+             * İsteğe bağlı. Bu bölüme doğrudan bağlantı vermek için kısa bir ad yazın (örn. program). Yalnızca küçük harf (a-z), rakam ve tire.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'imageText';
+          }
+        | {
+            /**
+             * En fazla 6 rakam ekleyebilirsiniz.
+             */
+            items?:
+              | {
+                  /**
+                   * Örn. 50+
+                   */
+                  value: string;
+                  /**
+                   * Örn. Stant & Üretici
+                   */
+                  label: string;
+                  id?: string | null;
+                }[]
+              | null;
+            /**
+             * İsteğe bağlı. Bu bölüme doğrudan bağlantı vermek için kısa bir ad yazın (örn. program). Yalnızca küçük harf (a-z), rakam ve tire.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'stats';
+          }
+        | {
+            eyebrow?: string | null;
+            title?: string | null;
+            intro?: string | null;
+            style?: ('numbered' | 'image') | null;
+            cards?:
+              | {
+                  title: string;
+                  text?: string | null;
+                  /**
+                   * Yalnızca "Görselli kartlar" stilinde kullanılır.
+                   */
+                  image?: (number | null) | Media;
+                  /**
+                   * Görselin köşesinde görünen kısa etiket (görselli kartlar).
+                   */
+                  tag?: string | null;
+                  link?: {
+                    type?: ('internal' | 'external') | null;
+                    reference?:
+                      | ({
+                          relationTo: 'pages';
+                          value: number | Page;
+                        } | null)
+                      | ({
+                          relationTo: 'events';
+                          value: number | Event;
+                        } | null)
+                      | ({
+                          relationTo: 'news';
+                          value: number | News;
+                        } | null);
+                    /**
+                     * https:// ile başlayan tam adres.
+                     */
+                    url?: string | null;
+                    label?: string | null;
+                  };
+                  id?: string | null;
+                }[]
+              | null;
+            footerLink?: {
+              type?: ('internal' | 'external') | null;
+              reference?:
+                | ({
+                    relationTo: 'pages';
+                    value: number | Page;
+                  } | null)
+                | ({
+                    relationTo: 'events';
+                    value: number | Event;
+                  } | null)
+                | ({
+                    relationTo: 'news';
+                    value: number | News;
+                  } | null);
+              /**
+               * https:// ile başlayan tam adres.
+               */
+              url?: string | null;
+              label?: string | null;
+            };
+            /**
+             * İsteğe bağlı. Bu bölüme doğrudan bağlantı vermek için kısa bir ad yazın (örn. program). Yalnızca küçük harf (a-z), rakam ve tire.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'cardGrid';
+          }
+        | {
+            title?: string | null;
+            source?: ('selected' | 'category') | null;
+            images?: (number | Media)[] | null;
+            category?: ('food' | 'scenic' | 'poster' | 'event' | 'other') | null;
+            limit?: number | null;
+            /**
+             * İsteğe bağlı. Bu bölüme doğrudan bağlantı vermek için kısa bir ad yazın (örn. program). Yalnızca küçük harf (a-z), rakam ve tire.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'gallery';
+          }
+        | {
+            title?: string | null;
+            /**
+             * Yatay kayan görsel şeridi.
+             */
+            images?: (number | Media)[] | null;
+            /**
+             * Görsellerin altında kayan kısa yazılar (örn. etkinlik adları).
+             */
+            labels?:
+              | {
+                  label: string;
+                  id?: string | null;
+                }[]
+              | null;
+            /**
+             * İsteğe bağlı. Bu bölüme doğrudan bağlantı vermek için kısa bir ad yazın (örn. program). Yalnızca küçük harf (a-z), rakam ve tire.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'collage';
+          }
+        | {
+            title?: string | null;
+            source?: ('link' | 'upload') | null;
+            file?: (number | null) | Media;
+            /**
+             * YouTube veya Vimeo video adresini yapıştırın.
+             */
+            url?: string | null;
+            /**
+             * Yüklenen videolarda oynatmadan önce görünen görsel.
+             */
+            poster?: (number | null) | Media;
+            /**
+             * İsteğe bağlı. Bu bölüme doğrudan bağlantı vermek için kısa bir ad yazın (örn. program). Yalnızca küçük harf (a-z), rakam ve tire.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'video';
+          }
+        | {
+            title: string;
+            text?: string | null;
+            button?: {
+              type?: ('internal' | 'external') | null;
+              reference?:
+                | ({
+                    relationTo: 'pages';
+                    value: number | Page;
+                  } | null)
+                | ({
+                    relationTo: 'events';
+                    value: number | Event;
+                  } | null)
+                | ({
+                    relationTo: 'news';
+                    value: number | News;
+                  } | null);
+              /**
+               * https:// ile başlayan tam adres.
+               */
+              url?: string | null;
+              label?: string | null;
+            };
+            background?: ('navy' | 'coral') | null;
+            /**
+             * İsteğe bağlı. Bu bölüme doğrudan bağlantı vermek için kısa bir ad yazın (örn. program). Yalnızca küçük harf (a-z), rakam ve tire.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'cta';
+          }
+      )[]
+    | null;
   /**
    * İsteğe bağlı. Google ve sosyal medyada görünen başlık, açıklama ve görsel.
    */
@@ -281,6 +609,334 @@ export interface Event {
         location?: string | null;
         id?: string | null;
       }[]
+    | null;
+  layout?:
+    | (
+        | {
+            variant: 'split' | 'background';
+            /**
+             * Başlığın üstündeki küçük büyük harfli yazı.
+             */
+            eyebrow?: string | null;
+            title: string;
+            /**
+             * İsteğe bağlı. Başlığın altında el yazısı yazı tipiyle görünür (örn. Festivali).
+             */
+            scriptTitle?: string | null;
+            text?: string | null;
+            media?: (number | null) | Media;
+            /**
+             * İsteğe bağlı. Görselin köşesinde görünen yuvarlak rozet.
+             */
+            badge?: {
+              /**
+               * Örn. 30–31
+               */
+              line1?: string | null;
+              /**
+               * Örn. TEMMUZ
+               */
+              line2?: string | null;
+              /**
+               * Örn. 2026
+               */
+              line3?: string | null;
+            };
+            buttons?:
+              | {
+                  link?: {
+                    type?: ('internal' | 'external') | null;
+                    reference?:
+                      | ({
+                          relationTo: 'pages';
+                          value: number | Page;
+                        } | null)
+                      | ({
+                          relationTo: 'events';
+                          value: number | Event;
+                        } | null)
+                      | ({
+                          relationTo: 'news';
+                          value: number | News;
+                        } | null);
+                    /**
+                     * https:// ile başlayan tam adres.
+                     */
+                    url?: string | null;
+                    label?: string | null;
+                  };
+                  id?: string | null;
+                }[]
+              | null;
+            /**
+             * İsteğe bağlı. Bu bölüme doğrudan bağlantı vermek için kısa bir ad yazın (örn. program). Yalnızca küçük harf (a-z), rakam ve tire.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'hero';
+          }
+        | {
+            content: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            };
+            width?: ('narrow' | 'wide') | null;
+            /**
+             * İsteğe bağlı. Bu bölüme doğrudan bağlantı vermek için kısa bir ad yazın (örn. program). Yalnızca küçük harf (a-z), rakam ve tire.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'richText';
+          }
+        | {
+            eyebrow?: string | null;
+            title?: string | null;
+            content?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            image?: (number | null) | Media;
+            imagePosition?: ('left' | 'right') | null;
+            link?: {
+              type?: ('internal' | 'external') | null;
+              reference?:
+                | ({
+                    relationTo: 'pages';
+                    value: number | Page;
+                  } | null)
+                | ({
+                    relationTo: 'events';
+                    value: number | Event;
+                  } | null)
+                | ({
+                    relationTo: 'news';
+                    value: number | News;
+                  } | null);
+              /**
+               * https:// ile başlayan tam adres.
+               */
+              url?: string | null;
+              label?: string | null;
+            };
+            background?: ('cream' | 'sand') | null;
+            /**
+             * İsteğe bağlı. Bu bölüme doğrudan bağlantı vermek için kısa bir ad yazın (örn. program). Yalnızca küçük harf (a-z), rakam ve tire.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'imageText';
+          }
+        | {
+            /**
+             * En fazla 6 rakam ekleyebilirsiniz.
+             */
+            items?:
+              | {
+                  /**
+                   * Örn. 50+
+                   */
+                  value: string;
+                  /**
+                   * Örn. Stant & Üretici
+                   */
+                  label: string;
+                  id?: string | null;
+                }[]
+              | null;
+            /**
+             * İsteğe bağlı. Bu bölüme doğrudan bağlantı vermek için kısa bir ad yazın (örn. program). Yalnızca küçük harf (a-z), rakam ve tire.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'stats';
+          }
+        | {
+            eyebrow?: string | null;
+            title?: string | null;
+            intro?: string | null;
+            style?: ('numbered' | 'image') | null;
+            cards?:
+              | {
+                  title: string;
+                  text?: string | null;
+                  /**
+                   * Yalnızca "Görselli kartlar" stilinde kullanılır.
+                   */
+                  image?: (number | null) | Media;
+                  /**
+                   * Görselin köşesinde görünen kısa etiket (görselli kartlar).
+                   */
+                  tag?: string | null;
+                  link?: {
+                    type?: ('internal' | 'external') | null;
+                    reference?:
+                      | ({
+                          relationTo: 'pages';
+                          value: number | Page;
+                        } | null)
+                      | ({
+                          relationTo: 'events';
+                          value: number | Event;
+                        } | null)
+                      | ({
+                          relationTo: 'news';
+                          value: number | News;
+                        } | null);
+                    /**
+                     * https:// ile başlayan tam adres.
+                     */
+                    url?: string | null;
+                    label?: string | null;
+                  };
+                  id?: string | null;
+                }[]
+              | null;
+            footerLink?: {
+              type?: ('internal' | 'external') | null;
+              reference?:
+                | ({
+                    relationTo: 'pages';
+                    value: number | Page;
+                  } | null)
+                | ({
+                    relationTo: 'events';
+                    value: number | Event;
+                  } | null)
+                | ({
+                    relationTo: 'news';
+                    value: number | News;
+                  } | null);
+              /**
+               * https:// ile başlayan tam adres.
+               */
+              url?: string | null;
+              label?: string | null;
+            };
+            /**
+             * İsteğe bağlı. Bu bölüme doğrudan bağlantı vermek için kısa bir ad yazın (örn. program). Yalnızca küçük harf (a-z), rakam ve tire.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'cardGrid';
+          }
+        | {
+            title?: string | null;
+            source?: ('selected' | 'category') | null;
+            images?: (number | Media)[] | null;
+            category?: ('food' | 'scenic' | 'poster' | 'event' | 'other') | null;
+            limit?: number | null;
+            /**
+             * İsteğe bağlı. Bu bölüme doğrudan bağlantı vermek için kısa bir ad yazın (örn. program). Yalnızca küçük harf (a-z), rakam ve tire.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'gallery';
+          }
+        | {
+            title?: string | null;
+            /**
+             * Yatay kayan görsel şeridi.
+             */
+            images?: (number | Media)[] | null;
+            /**
+             * Görsellerin altında kayan kısa yazılar (örn. etkinlik adları).
+             */
+            labels?:
+              | {
+                  label: string;
+                  id?: string | null;
+                }[]
+              | null;
+            /**
+             * İsteğe bağlı. Bu bölüme doğrudan bağlantı vermek için kısa bir ad yazın (örn. program). Yalnızca küçük harf (a-z), rakam ve tire.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'collage';
+          }
+        | {
+            title?: string | null;
+            source?: ('link' | 'upload') | null;
+            file?: (number | null) | Media;
+            /**
+             * YouTube veya Vimeo video adresini yapıştırın.
+             */
+            url?: string | null;
+            /**
+             * Yüklenen videolarda oynatmadan önce görünen görsel.
+             */
+            poster?: (number | null) | Media;
+            /**
+             * İsteğe bağlı. Bu bölüme doğrudan bağlantı vermek için kısa bir ad yazın (örn. program). Yalnızca küçük harf (a-z), rakam ve tire.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'video';
+          }
+        | {
+            title: string;
+            text?: string | null;
+            button?: {
+              type?: ('internal' | 'external') | null;
+              reference?:
+                | ({
+                    relationTo: 'pages';
+                    value: number | Page;
+                  } | null)
+                | ({
+                    relationTo: 'events';
+                    value: number | Event;
+                  } | null)
+                | ({
+                    relationTo: 'news';
+                    value: number | News;
+                  } | null);
+              /**
+               * https:// ile başlayan tam adres.
+               */
+              url?: string | null;
+              label?: string | null;
+            };
+            background?: ('navy' | 'coral') | null;
+            /**
+             * İsteğe bağlı. Bu bölüme doğrudan bağlantı vermek için kısa bir ad yazın (örn. program). Yalnızca küçük harf (a-z), rakam ve tire.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'cta';
+          }
+      )[]
     | null;
   /**
    * İsteğe bağlı. Google ve sosyal medyada görünen başlık, açıklama ve görsel.
@@ -560,6 +1216,180 @@ export interface PagesSelect<T extends boolean = true> {
   slug?: T;
   subtitle?: T;
   headerImage?: T;
+  layout?:
+    | T
+    | {
+        hero?:
+          | T
+          | {
+              variant?: T;
+              eyebrow?: T;
+              title?: T;
+              scriptTitle?: T;
+              text?: T;
+              media?: T;
+              badge?:
+                | T
+                | {
+                    line1?: T;
+                    line2?: T;
+                    line3?: T;
+                  };
+              buttons?:
+                | T
+                | {
+                    link?:
+                      | T
+                      | {
+                          type?: T;
+                          reference?: T;
+                          url?: T;
+                          label?: T;
+                        };
+                    id?: T;
+                  };
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
+        richText?:
+          | T
+          | {
+              content?: T;
+              width?: T;
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
+        imageText?:
+          | T
+          | {
+              eyebrow?: T;
+              title?: T;
+              content?: T;
+              image?: T;
+              imagePosition?: T;
+              link?:
+                | T
+                | {
+                    type?: T;
+                    reference?: T;
+                    url?: T;
+                    label?: T;
+                  };
+              background?: T;
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
+        stats?:
+          | T
+          | {
+              items?:
+                | T
+                | {
+                    value?: T;
+                    label?: T;
+                    id?: T;
+                  };
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
+        cardGrid?:
+          | T
+          | {
+              eyebrow?: T;
+              title?: T;
+              intro?: T;
+              style?: T;
+              cards?:
+                | T
+                | {
+                    title?: T;
+                    text?: T;
+                    image?: T;
+                    tag?: T;
+                    link?:
+                      | T
+                      | {
+                          type?: T;
+                          reference?: T;
+                          url?: T;
+                          label?: T;
+                        };
+                    id?: T;
+                  };
+              footerLink?:
+                | T
+                | {
+                    type?: T;
+                    reference?: T;
+                    url?: T;
+                    label?: T;
+                  };
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
+        gallery?:
+          | T
+          | {
+              title?: T;
+              source?: T;
+              images?: T;
+              category?: T;
+              limit?: T;
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
+        collage?:
+          | T
+          | {
+              title?: T;
+              images?: T;
+              labels?:
+                | T
+                | {
+                    label?: T;
+                    id?: T;
+                  };
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
+        video?:
+          | T
+          | {
+              title?: T;
+              source?: T;
+              file?: T;
+              url?: T;
+              poster?: T;
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
+        cta?:
+          | T
+          | {
+              title?: T;
+              text?: T;
+              button?:
+                | T
+                | {
+                    type?: T;
+                    reference?: T;
+                    url?: T;
+                    label?: T;
+                  };
+              background?: T;
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
+      };
   seo?:
     | T
     | {
@@ -596,6 +1426,180 @@ export interface EventsSelect<T extends boolean = true> {
         description?: T;
         location?: T;
         id?: T;
+      };
+  layout?:
+    | T
+    | {
+        hero?:
+          | T
+          | {
+              variant?: T;
+              eyebrow?: T;
+              title?: T;
+              scriptTitle?: T;
+              text?: T;
+              media?: T;
+              badge?:
+                | T
+                | {
+                    line1?: T;
+                    line2?: T;
+                    line3?: T;
+                  };
+              buttons?:
+                | T
+                | {
+                    link?:
+                      | T
+                      | {
+                          type?: T;
+                          reference?: T;
+                          url?: T;
+                          label?: T;
+                        };
+                    id?: T;
+                  };
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
+        richText?:
+          | T
+          | {
+              content?: T;
+              width?: T;
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
+        imageText?:
+          | T
+          | {
+              eyebrow?: T;
+              title?: T;
+              content?: T;
+              image?: T;
+              imagePosition?: T;
+              link?:
+                | T
+                | {
+                    type?: T;
+                    reference?: T;
+                    url?: T;
+                    label?: T;
+                  };
+              background?: T;
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
+        stats?:
+          | T
+          | {
+              items?:
+                | T
+                | {
+                    value?: T;
+                    label?: T;
+                    id?: T;
+                  };
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
+        cardGrid?:
+          | T
+          | {
+              eyebrow?: T;
+              title?: T;
+              intro?: T;
+              style?: T;
+              cards?:
+                | T
+                | {
+                    title?: T;
+                    text?: T;
+                    image?: T;
+                    tag?: T;
+                    link?:
+                      | T
+                      | {
+                          type?: T;
+                          reference?: T;
+                          url?: T;
+                          label?: T;
+                        };
+                    id?: T;
+                  };
+              footerLink?:
+                | T
+                | {
+                    type?: T;
+                    reference?: T;
+                    url?: T;
+                    label?: T;
+                  };
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
+        gallery?:
+          | T
+          | {
+              title?: T;
+              source?: T;
+              images?: T;
+              category?: T;
+              limit?: T;
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
+        collage?:
+          | T
+          | {
+              title?: T;
+              images?: T;
+              labels?:
+                | T
+                | {
+                    label?: T;
+                    id?: T;
+                  };
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
+        video?:
+          | T
+          | {
+              title?: T;
+              source?: T;
+              file?: T;
+              url?: T;
+              poster?: T;
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
+        cta?:
+          | T
+          | {
+              title?: T;
+              text?: T;
+              button?:
+                | T
+                | {
+                    type?: T;
+                    reference?: T;
+                    url?: T;
+                    label?: T;
+                  };
+              background?: T;
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
       };
   seo?:
     | T

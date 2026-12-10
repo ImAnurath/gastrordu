@@ -1,22 +1,32 @@
 'use client'
 
 import { useState } from 'react'
-import type { GalleryItem, GalleryCategory } from '@/content/types'
 
-const CATEGORY_LABELS: Record<GalleryCategory, string> = {
+export type GalleryEntry = {
+  id: string | number
+  image: string
+  caption: string
+  category?: string
+  tag?: string
+}
+
+const CATEGORY_LABELS: Record<string, string> = {
   food: 'Lezzetler',
   scenic: 'Manzara',
   poster: 'Afişler',
+  event: 'Etkinlik',
+  other: 'Diğer',
 }
+const labelOf = (c: string) => CATEGORY_LABELS[c] ?? c
 
-type Filter = GalleryCategory | 'all'
+type Filter = string
 
-export function Gallery({ items }: { items: GalleryItem[] }) {
+export function Gallery({ items }: { items: GalleryEntry[] }) {
   const [filter, setFilter] = useState<Filter>('all')
 
   // Distinct categories present, in first-seen order, for the filter chips.
-  const categories = items.reduce<GalleryCategory[]>((acc, i) => {
-    if (!acc.includes(i.category)) acc.push(i.category)
+  const categories = items.reduce<string[]>((acc, i) => {
+    if (i.category && !acc.includes(i.category)) acc.push(i.category)
     return acc
   }, [])
 
@@ -36,7 +46,7 @@ export function Gallery({ items }: { items: GalleryItem[] }) {
           </button>
           {categories.map((c) => (
             <button key={c} type="button" onClick={() => setFilter(c)} className={chip(filter === c)}>
-              {CATEGORY_LABELS[c]}
+              {labelOf(c)}
             </button>
           ))}
         </div>
@@ -50,9 +60,11 @@ export function Gallery({ items }: { items: GalleryItem[] }) {
           >
             <div className="relative aspect-[4/3] w-full">
               <img src={item.image} alt={item.caption} loading="lazy" className="h-full w-full object-cover" />
-              <span className="absolute left-3 top-3 rounded-full bg-coral px-[11px] py-[6px] font-heading text-[11px] font-bold tracking-[0.06em] text-[#F7F4EA]">
-                {item.tag ?? CATEGORY_LABELS[item.category]}
-              </span>
+              {(item.tag || item.category) && (
+                <span className="absolute left-3 top-3 rounded-full bg-coral px-[11px] py-[6px] font-heading text-[11px] font-bold tracking-[0.06em] text-[#F7F4EA]">
+                  {item.tag ?? labelOf(item.category as string)}
+                </span>
+              )}
             </div>
             <figcaption className="px-[22px] pb-6 pt-5 font-heading text-[20px] font-[800] text-navy">
               {item.caption}

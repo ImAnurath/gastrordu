@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { layoutBlocks } from '../../blocks'
 import { seoGroup } from '../fields/seo'
 import { RESERVED_SLUGS, slugField } from '../fields/slug'
 import { updatedByField } from '../hooks/setUpdatedBy'
@@ -21,7 +22,7 @@ export const Pages: CollectionConfig = {
     slugField({ reserved: RESERVED_SLUGS.filter((s) => s !== 'home') }),
     { name: 'subtitle', type: 'text', label: 'Alt başlık' },
     { name: 'headerImage', type: 'upload', relationTo: 'media', label: 'Üst görsel' },
-    // TODO(Task 5): add `layout` blocks field.
+    { name: 'layout', type: 'blocks', label: 'Sayfa bölümleri', labels: { singular: 'Bölüm', plural: 'Bölümler' }, blocks: layoutBlocks },
     seoGroup,
     updatedByField,
   ],
