@@ -17,7 +17,7 @@ const converters: JSXConvertersFunction = ({ defaultConverters }) => {
     const href =
       n.fields.linkType === 'internal'
         ? resolveLinkHref({ type: 'internal', reference: n.fields.doc })
-        : n.fields.url && isSafeUrl(n.fields.url, { allowMailTel: true })
+        : n.fields.url && isSafeUrl(n.fields.url, { allowMailTel: true, allowRelative: true })
           ? n.fields.url
           : null
     if (!href) return <>{children}</>

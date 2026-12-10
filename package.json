@@ -11,7 +11,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest run --exclude '**/*.int.test.ts'",
+    "test": "vitest run --exclude \"**/*.int.test.ts\"",
     "test:watch": "vitest",
     "test:int": "vitest run tests/int",
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",

@@ -85,6 +85,10 @@ describe('media uploads', () => {
     expect(doc.mimeType).toBe('image/png')
   })
 
+  it('sets a server-side upload ceiling (signed R2 URLs only carry Content-Length when set)', () => {
+    expect(payload.config.upload.limits?.fileSize).toBe(500 * MB)
+  })
+
   it('requires alt for images', async () => {
     await expect(
       payload.create({

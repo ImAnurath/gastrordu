@@ -1,5 +1,5 @@
 import type { GlobalConfig } from 'payload'
-import { isLoggedIn } from '../access'
+import { isLoggedIn, publishedOrLoggedIn } from '../access'
 import { linkGroup } from '../fields/link'
 import { revalidateGlobal } from '../hooks/revalidate'
 import { updatedByField } from '../hooks/setUpdatedBy'
@@ -9,7 +9,7 @@ export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
   label: 'Site Ayarları',
   admin: { group: 'Yönetim' },
-  access: { read: () => true, update: isLoggedIn },
+  access: { read: publishedOrLoggedIn, update: isLoggedIn },
   versions: { drafts: true, max: 50 },
   hooks: {
     beforeChange: [

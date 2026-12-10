@@ -16,13 +16,23 @@ import { Pages } from './payload/collections/Pages'
 import { SiteSettings } from './payload/globals/SiteSettings'
 import { Media } from './payload/collections/Media'
 import { Users } from './payload/collections/Users'
-import { requireEnv } from './payload/env'
+import { requireEnv, shouldPushSchema } from './payload/env'
+import { MAX_BYTES } from './payload/validation/uploads'
 
 const generateFileURL = ({ filename, prefix }: { filename: string; prefix?: string }) =>
   `${process.env.R2_PUBLIC_URL}/${prefix ? `${prefix}/` : ''}${filename}`
 
-// Same-site only; local dev (no NEXT_PUBLIC_SERVER_URL) still allows localhost.
-const serverOrigins = [new URL(process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').origin]
+const isProd = process.env.NODE_ENV === 'production'
+
+// Same-site only. Production must know its origin (CSRF/CORS depend on it); only local
+// dev/test falls back to localhost.
+const serverUrl = isProd ? requireEnv('NEXT_PUBLIC_SERVER_URL') : process.env.NEXT_PUBLIC_SERVER_URL
+const serverOrigins = [new URL(serverUrl || 'http://localhost:3000').origin]
+
+// Not fatal at build time, but uploads would go to ephemeral local disk: make it loud.
+if (isProd && !process.env.R2_BUCKET) {
+  console.warn('[payload] R2_BUCKET is not set: uploads will use local disk, which is not persistent in production.')
+}
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -70,7 +80,7 @@ export default buildConfig({
   db: postgresAdapter({
     // Schema changes ship as committed migrations (src/migrations), applied by `npm run ci`
     // during the Vercel build. Never auto-push the schema outside local dev.
-    push: process.env.NODE_ENV !== 'production',
+    push: shouldPushSchema(process.env),
     migrationDir: path.resolve(dirname, 'migrations'),
     pool: {
       connectionString: requireEnv('DATABASE_URL'),
@@ -83,6 +93,10 @@ export default buildConfig({
     fallbackLanguage: 'tr',
   },
   sharp,
+  // Server-side ceiling for every upload path. Also read by @payloadcms/storage-s3's
+  // generateSignedURL, which only signs Content-Length for R2 client uploads when set.
+  // Equals the largest per-type cap (video); smaller caps stay in validation/uploads.ts.
+  upload: { limits: { fileSize: MAX_BYTES.video } },
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
