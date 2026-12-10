@@ -9,6 +9,7 @@ import { fileURLToPath } from 'url'
 import { s3Storage } from '@payloadcms/storage-s3'
 import { Announcements } from './payload/collections/Announcements'
 import { Documents } from './payload/collections/Documents'
+import { ErrorReports } from './payload/collections/ErrorReports'
 import { Events } from './payload/collections/Events'
 import { GiProducts } from './payload/collections/GiProducts'
 import { News } from './payload/collections/News'
@@ -55,7 +56,7 @@ export default buildConfig({
   graphQL: { disable: true },
   csrf: serverOrigins,
   cors: serverOrigins,
-  collections: [Pages, Events, News, Announcements, GiProducts, Media, Documents, Users, Redirects],
+  collections: [Pages, Events, News, Announcements, GiProducts, Media, Documents, Users, Redirects, ErrorReports],
   globals: [SiteSettings],
   plugins: [
     s3Storage({

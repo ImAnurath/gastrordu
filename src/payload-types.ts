@@ -76,6 +76,7 @@ export interface Config {
     documents: Document;
     users: User;
     redirects: Redirect;
+    'error-reports': ErrorReport;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -92,6 +93,7 @@ export interface Config {
     documents: DocumentsSelect<false> | DocumentsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
+    'error-reports': ErrorReportsSelect<false> | ErrorReportsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -1520,6 +1522,30 @@ export interface Redirect {
   createdAt: string;
 }
 /**
+ * Sitede ziyaretçilerin karşılaştığı hatalar. Otomatik kaydedilir; ziyaretçi not eklediyse burada görünür.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "error-reports".
+ */
+export interface ErrorReport {
+  id: number;
+  status: 'yeni' | 'inceleniyor' | 'cozuldu';
+  path: string;
+  digest: string;
+  kind: 'server' | 'client';
+  count?: number | null;
+  firstSeen?: string | null;
+  lastSeen?: string | null;
+  note?: string | null;
+  /**
+   * Yalnızca burada görünür; ziyaretçiye gösterilmez.
+   */
+  message?: string | null;
+  userAgent?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -1578,6 +1604,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'redirects';
         value: number | Redirect;
+      } | null)
+    | ({
+        relationTo: 'error-reports';
+        value: number | ErrorReport;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -2432,6 +2462,24 @@ export interface RedirectsSelect<T extends boolean = true> {
   from?: T;
   to?: T;
   reason?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "error-reports_select".
+ */
+export interface ErrorReportsSelect<T extends boolean = true> {
+  status?: T;
+  path?: T;
+  digest?: T;
+  kind?: T;
+  count?: T;
+  firstSeen?: T;
+  lastSeen?: T;
+  note?: T;
+  message?: T;
+  userAgent?: T;
   updatedAt?: T;
   createdAt?: T;
 }

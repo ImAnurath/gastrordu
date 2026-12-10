@@ -1,0 +1,72 @@
+import type { Payload } from 'payload'
+import { NOTE_SEPARATOR, REPORT_LIMITS, type ReportInput } from '@/lib/error-reports'
+
+/** At most this many new report rows per rolling hour; past it, only known rows change. */
+export const NEW_REPORTS_PER_HOUR = 200
+const HOUR_MS = 60 * 60 * 1000
+
+export type RecordResult = 'created' | 'updated' | 'noted' | 'dropped'
+
+/**
+ * Server-only upsert of a visitor error report, keyed on `digest + path` (unique by
+ * this function, not by a DB constraint). A repeat bumps `count`; a repeat carrying a
+ * note only attaches the note. Writes bypass access (create is closed to everyone).
+ * Never throws: reporting must not turn one failure into two.
+ */
+export async function recordErrorReport(
+  payload: Payload,
+  input: ReportInput,
+  now: Date = new Date(),
+): Promise<RecordResult> {
+  try {
+    const {
+      docs: [row],
+    } = await payload.find({
+      collection: 'error-reports',
+      where: { and: [{ digest: { equals: input.digest } }, { path: { equals: input.path } }] },
+      limit: 1,
+      depth: 0,
+      overrideAccess: true,
+    })
+
+    if (row) {
+      if (input.note) {
+        const note = (row.note ? `${row.note}${NOTE_SEPARATOR}${input.note}` : input.note).slice(0, REPORT_LIMITS.note)
+        await payload.update({ collection: 'error-reports', id: row.id, data: { note }, depth: 0, overrideAccess: true })
+        return 'noted'
+      }
+      await payload.update({
+        collection: 'error-reports',
+        id: row.id,
+        data: { count: (row.count ?? 1) + 1, lastSeen: now.toISOString() },
+        depth: 0,
+        overrideAccess: true,
+      })
+      return 'updated'
+    }
+
+    const { totalDocs } = await payload.count({
+      collection: 'error-reports',
+      where: { createdAt: { greater_than: new Date(now.getTime() - HOUR_MS).toISOString() } },
+      overrideAccess: true,
+    })
+    if (totalDocs >= NEW_REPORTS_PER_HOUR) return 'dropped'
+
+    await payload.create({
+      collection: 'error-reports',
+      data: {
+        ...input,
+        count: 1,
+        firstSeen: now.toISOString(),
+        lastSeen: now.toISOString(),
+        status: 'yeni',
+      },
+      depth: 0,
+      overrideAccess: true,
+    })
+    return 'created'
+  } catch (err) {
+    console.error('[hata-bildirimi] Hata bildirimi kaydedilemedi:', err)
+    return 'dropped'
+  }
+}
