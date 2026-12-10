@@ -5,7 +5,7 @@ import { enforceFileSize, IMAGE_MIME, VIDEO_MIME } from '../validation/uploads'
 
 export const Media: CollectionConfig = {
   slug: 'media',
-  labels: { singular: 'Medya', plural: 'Medya' },
+  labels: { singular: 'Medya', plural: 'Medya Dosyaları' },
   admin: { useAsTitle: 'filename', defaultColumns: ['filename', 'alt', 'category', 'updatedAt'] },
   access: {
     read: () => true,

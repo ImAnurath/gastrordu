@@ -17,6 +17,19 @@ describe('checkFileSize', () => {
   it('rejects documents over 25 MB', () => {
     expect(checkFileSize('application/pdf', 26 * MB)).toContain('25 MB')
   })
+  it('accepts docx and xlsx documents', () => {
+    expect(
+      checkFileSize('application/vnd.openxmlformats-officedocument.wordprocessingml.document', MB),
+    ).toBe(true)
+    expect(
+      checkFileSize('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', MB),
+    ).toBe(true)
+  })
+  it('rejects quicktime with a helpful message', () => {
+    const r = checkFileSize('video/quicktime', MB)
+    expect(r).toContain('MP4')
+    expect(r).toContain('YouTube')
+  })
   it('rejects disallowed types such as SVG', () => {
     expect(typeof checkFileSize('image/svg+xml', 1000)).toBe('string')
   })

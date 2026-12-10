@@ -1,8 +1,12 @@
 import { ValidationError, type CollectionBeforeValidateHook } from 'payload'
 
 export const IMAGE_MIME: readonly string[] = ['image/jpeg', 'image/png', 'image/webp', 'image/avif']
-export const VIDEO_MIME: readonly string[] = ['video/mp4', 'video/webm', 'video/quicktime']
-export const DOC_MIME: readonly string[] = ['application/pdf']
+export const VIDEO_MIME: readonly string[] = ['video/mp4', 'video/webm']
+export const DOC_MIME: readonly string[] = [
+  'application/pdf',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+]
 
 const MB = 1024 * 1024
 export const MAX_BYTES = {
@@ -21,25 +25,35 @@ export const checkFileSize = (mimeType: string, filesize: number): true | string
       : DOC_MIME.includes(mimeType)
         ? 'document'
         : null
-  if (!kind) return `Bu dosya türüne izin verilmiyor (${mimeType || 'bilinmeyen'}).`
+  if (!kind) {
+    if (mimeType.startsWith('video/')) {
+      return 'Bu video biçimi desteklenmiyor. Videoyu MP4 biçimine dönüştürüp yükleyin ya da videoyu YouTube bağlantısı olarak ekleyin.'
+    }
+    return `Bu dosya türüne izin verilmiyor (${mimeType || 'bilinmeyen'}).`
+  }
   if (filesize > MAX_BYTES[kind]) {
     return `Dosya çok büyük. Bu türdeki dosyalar en fazla ${LIMIT_LABEL[kind]} olabilir.`
   }
   return true
 }
 
+const fail = (message: string, req: Parameters<CollectionBeforeValidateHook>[0]['req']): never => {
+  throw new ValidationError({ errors: [{ message, path: 'file' }], req })
+}
+
 // Works for client uploads too: the server then only sees metadata
 // (`mimeType`, `filesize`) in `data`, not the file itself.
-export const enforceFileSize: CollectionBeforeValidateHook = ({ data, req }) => {
+// Create: metadata is mandatory (fails closed). Update: only checked when the
+// file is being replaced; partial updates (e.g. alt text) pass.
+export const enforceFileSize: CollectionBeforeValidateHook = ({ data, operation, req }) => {
   const mimeType = data?.mimeType ?? req.file?.mimetype
   const filesize = data?.filesize ?? req.file?.size
-  if (!mimeType || typeof filesize !== 'number') return data
-  const result = checkFileSize(mimeType, filesize)
-  if (result !== true) {
-    throw new ValidationError({
-      errors: [{ message: result, path: 'file' }],
-      req,
-    })
+  const hasFile = Boolean(mimeType) || typeof filesize === 'number'
+  if (!hasFile && operation !== 'create') return data
+  if (!mimeType || typeof filesize !== 'number') {
+    return fail('Dosya bilgisi eksik. Lütfen dosyayı yeniden yükleyin.', req)
   }
+  const result = checkFileSize(mimeType, filesize)
+  if (result !== true) fail(result, req)
   return data
 }
