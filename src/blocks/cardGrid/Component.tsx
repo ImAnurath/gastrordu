@@ -1,6 +1,6 @@
 import { mediaAlt, mediaUrl } from '@/lib/media'
 import type { BlockOf } from '../types'
-import { CmsLink } from '../CmsLink'
+import { CmsLink, hasLink } from '../CmsLink'
 
 const CARD =
   'overflow-hidden rounded-2xl border border-[#E4DDC9] bg-[#FCFBF6] transition hover:-translate-y-[5px] hover:shadow-[0_18px_34px_-22px_rgba(22,38,63,.45)]'
@@ -80,12 +80,14 @@ export function CardGridBlockComponent({ block }: { block: BlockOf<'cardGrid'> }
         })}
       </div>
 
-      <div className="mt-[42px] text-center">
-        <CmsLink
-          link={block.footerLink}
-          className="border-b-2 border-coral pb-[3px] font-heading text-[15px] font-bold text-coral-deep no-underline"
-        />
-      </div>
+      {hasLink(block.footerLink) && (
+        <div className="mt-[42px] text-center">
+          <CmsLink
+            link={block.footerLink}
+            className="border-b-2 border-coral pb-[3px] font-heading text-[15px] font-bold text-coral-deep no-underline"
+          />
+        </div>
+      )}
     </div>
   )
 }

@@ -21,4 +21,10 @@ describe('toEmbedUrl', () => {
     expect(toEmbedUrl('not a url')).toBeNull()
     expect(toEmbedUrl('https://www.youtube.com/watch')).toBeNull()
   })
+  it('rejects injected ids and non-numeric vimeo paths', () => {
+    expect(toEmbedUrl('https://www.youtube.com/watch?v=abc?autoplay=1')).toBeNull()
+    expect(toEmbedUrl('https://www.youtube.com/watch?v=a/../b')).toBeNull()
+    expect(toEmbedUrl('https://vimeo.com/channels/staffpicks')).toBeNull()
+    expect(toEmbedUrl('https://vimeo.com/abc')).toBeNull()
+  })
 })

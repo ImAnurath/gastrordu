@@ -154,6 +154,9 @@ export interface Page {
              * Başlığın üstündeki küçük büyük harfli yazı.
              */
             eyebrow?: string | null;
+            /**
+             * Yeni satıra geçmek için Enter tuşuna basın.
+             */
             title: string;
             /**
              * İsteğe bağlı. Başlığın altında el yazısı yazı tipiyle görünür (örn. Festivali).
@@ -618,6 +621,9 @@ export interface Event {
              * Başlığın üstündeki küçük büyük harfli yazı.
              */
             eyebrow?: string | null;
+            /**
+             * Yeni satıra geçmek için Enter tuşuna basın.
+             */
             title: string;
             /**
              * İsteğe bağlı. Başlığın altında el yazısı yazı tipiyle görünür (örn. Festivali).

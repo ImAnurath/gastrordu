@@ -66,9 +66,11 @@ export function Gallery({ items }: { items: GalleryEntry[] }) {
                 </span>
               )}
             </div>
-            <figcaption className="px-[22px] pb-6 pt-5 font-heading text-[20px] font-[800] text-navy">
-              {item.caption}
-            </figcaption>
+            {item.caption && (
+              <figcaption className="px-[22px] pb-6 pt-5 font-heading text-[20px] font-[800] text-navy">
+                {item.caption}
+              </figcaption>
+            )}
           </figure>
         ))}
       </div>

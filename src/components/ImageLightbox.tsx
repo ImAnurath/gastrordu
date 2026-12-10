@@ -39,7 +39,7 @@ export function ImageLightbox({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label={`${alt} — büyütmek için tıklayın`}
+        aria-label={alt ? `${alt} — büyütmek için tıklayın` : 'Görseli büyüt'}
         className={triggerClassName}
       >
         <img src={src} alt={alt} className={imgClassName} />

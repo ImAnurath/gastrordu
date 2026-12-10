@@ -62,6 +62,13 @@ describe('imageText', () => {
   })
 })
 
+describe('gallery data', () => {
+  it('category source with no resolved images renders nothing', () => {
+    const block = { ...fx.galleryEmpty, source: 'category', category: 'food' } as never
+    expect(render(<GalleryBlockComponent block={block} />).container).toBeEmptyDOMElement()
+  })
+})
+
 describe('video', () => {
   it('link source renders a nocookie iframe', () => {
     const { container } = render(<VideoBlockComponent block={fx.videoLink} />)
@@ -89,6 +96,11 @@ describe('RenderBlocks', () => {
   it('wraps blocks in a section with id from anchor', () => {
     const { container } = render(<RenderBlocks blocks={[{ ...fx.stats, anchor: 'rakamlar' }]} />)
     expect(container.querySelector('section#rakamlar')).not.toBeNull()
+  })
+  it('passes galleryImages through to a gallery block', () => {
+    const block = { ...fx.galleryEmpty, id: 'g1', source: 'category', category: 'food' } as never
+    const { container } = render(<RenderBlocks blocks={[block]} galleryImages={{ g1: [fx.image(5, 'Hamsi')] }} />)
+    expect(container.querySelector('img')).toHaveAttribute('src', '/media/img-5-card.webp')
   })
   it('omits id when there is no anchor', () => {
     const { container } = render(<RenderBlocks blocks={[fx.stats]} />)

@@ -18,7 +18,13 @@ export const HeroBlock: Block = {
       ],
     },
     { name: 'eyebrow', type: 'text', label: 'Üst yazı', admin: { description: 'Başlığın üstündeki küçük büyük harfli yazı.' } },
-    { name: 'title', type: 'text', label: 'Başlık', required: true },
+    {
+      name: 'title',
+      type: 'textarea',
+      label: 'Başlık',
+      required: true,
+      admin: { description: 'Yeni satıra geçmek için Enter tuşuna basın.' },
+    },
     {
       name: 'scriptTitle',
       type: 'text',
