@@ -15,6 +15,14 @@ describe('isPastEvent', () => {
   })
 })
 
+describe('isPastEvent invalid input', () => {
+  it('returns false for missing or invalid endDate', () => {
+    expect(isPastEvent({ endDate: undefined as unknown as string })).toBe(false)
+    expect(isPastEvent({ endDate: null as unknown as string })).toBe(false)
+    expect(isPastEvent({ endDate: 'not a date' })).toBe(false)
+  })
+})
+
 describe('groupProgramByDay', () => {
   it('groups by day, sorts by date then time, labels in Turkish', () => {
     const groups = groupProgramByDay([

@@ -1,4 +1,5 @@
 import type { Field } from 'payload'
+import { isSafeUrl, validateUrl } from '../validation/url'
 
 export type LinkValue = {
   type?: 'internal' | 'external' | null
@@ -36,6 +37,7 @@ export const linkGroup = (name = 'link', label = 'Bağlantı'): Field => ({
       name: 'url',
       type: 'text',
       label: 'Web adresi (URL)',
+      validate: validateUrl({ allowMailTel: true }),
       admin: {
         description: 'https:// ile başlayan tam adres.',
         condition: (_, sibling) => sibling?.type === 'external',
@@ -49,7 +51,9 @@ const PREFIX = { events: '/etkinlikler', news: '/haberler' } as const
 
 export const resolveLinkHref = (link: LinkValue | null | undefined): string | null => {
   if (!link) return null
-  if (link.type === 'external') return link.url || null
+  if (link.type === 'external') {
+    return link.url && isSafeUrl(link.url, { allowMailTel: true }) ? link.url : null
+  }
   const ref = link.reference
   if (!ref || typeof ref.value !== 'object' || !ref.value?.slug) return null
   const slug = ref.value.slug

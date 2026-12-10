@@ -18,8 +18,10 @@ const labelFmt = new Intl.DateTimeFormat('tr-TR', {
 /** Calendar day (YYYY-MM-DD) of an instant or ISO string, in Istanbul. */
 const istanbulDay = (value: string | Date): string => dayFmt.format(new Date(value))
 
-export const isPastEvent = (event: { endDate: string }, now: Date = new Date()): boolean =>
-  istanbulDay(now) > istanbulDay(event.endDate)
+export const isPastEvent = (event: { endDate: string }, now: Date = new Date()): boolean => {
+  if (!event.endDate || Number.isNaN(new Date(event.endDate).getTime())) return false
+  return istanbulDay(now) > istanbulDay(event.endDate)
+}
 
 export const groupProgramByDay = <T extends { date: string; time?: string | null }>(
   items: T[],

@@ -1,4 +1,4 @@
-import type { Field, TextFieldSingleValidation } from 'payload'
+import type { CollectionSlug, Field, PayloadRequest, TextFieldSingleValidation } from 'payload'
 
 export const RESERVED_SLUGS: readonly string[] = [
   'home',
@@ -50,16 +50,33 @@ export const slugField = (opts: { reserved?: readonly string[]; from?: string } 
     },
     hooks: {
       beforeValidate: [
-        ({ value, siblingData }) => {
+        ({ value, siblingData, originalDoc }) => {
           if (typeof value === 'string' && value.trim()) return value.trim()
+          // Never regenerate an existing slug (partial updates leave value undefined).
+          const existing = (originalDoc as { slug?: string } | undefined)?.slug
+          if (existing) return existing
           const source = (siblingData as Record<string, unknown> | undefined)?.[from]
           return typeof source === 'string' ? slugify(source) : value
         },
       ],
     },
-    validate: ((value: string | null | undefined) => {
+    validate: (async (
+      value: string | null | undefined,
+      { req, id, collectionSlug }: { req: PayloadRequest; id?: number | string; collectionSlug?: string },
+    ) => {
       if (!value) return 'Web adresi zorunludur.'
-      return validateSlug(value, reserved)
-    }) as TextFieldSingleValidation,
+      const shape = validateSlug(value, reserved)
+      if (shape !== true) return shape
+      if (collectionSlug) {
+        const { totalDocs } = await req.payload.count({
+          collection: collectionSlug as CollectionSlug,
+          where: { slug: { equals: value }, ...(id ? { id: { not_equals: id } } : {}) },
+          overrideAccess: true,
+          req,
+        })
+        if (totalDocs > 0) return 'Bu web adresi başka bir kayıtta kullanılıyor.'
+      }
+      return true
+    }) as unknown as TextFieldSingleValidation,
   }
 }

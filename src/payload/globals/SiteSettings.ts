@@ -2,6 +2,7 @@ import type { GlobalConfig } from 'payload'
 import { isLoggedIn } from '../access'
 import { linkGroup } from '../fields/link'
 import { updatedByField } from '../hooks/setUpdatedBy'
+import { validateUrl } from '../validation/url'
 
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
@@ -45,7 +46,7 @@ export const SiteSettings: GlobalConfig = {
         { name: 'address', type: 'textarea', label: 'Adres' },
         { name: 'phone', type: 'text', label: 'Telefon' },
         { name: 'email', type: 'email', label: 'E-posta' },
-        { name: 'web', type: 'text', label: 'Web sitesi' },
+        { name: 'web', type: 'text', label: 'Web sitesi', validate: validateUrl() },
       ],
     },
     {
@@ -65,7 +66,7 @@ export const SiteSettings: GlobalConfig = {
             { label: 'YouTube', value: 'youtube' },
           ],
         },
-        { name: 'url', type: 'text', label: 'Adres', required: true },
+        { name: 'url', type: 'text', label: 'Adres', required: true, validate: validateUrl() },
       ],
     },
     {
