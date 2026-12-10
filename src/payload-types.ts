@@ -693,6 +693,7 @@ export interface Media {
   alt?: string | null;
   caption?: string | null;
   category?: ('food' | 'scenic' | 'poster' | 'event' | 'other') | null;
+  blurDataURL?: string | null;
   updatedBy?: (number | null) | User;
   updatedAt: string;
   createdAt: string;
@@ -2362,6 +2363,7 @@ export interface MediaSelect<T extends boolean = true> {
   alt?: T;
   caption?: T;
   category?: T;
+  blurDataURL?: T;
   updatedBy?: T;
   updatedAt?: T;
   createdAt?: T;

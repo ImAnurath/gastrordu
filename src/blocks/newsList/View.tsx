@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import type { News } from '@/payload-types'
 import { formatDateTR } from '@/lib/format'
-import { mediaAlt, mediaUrl } from '@/lib/media'
+import { BlurImage } from '@/components/BlurImage'
+import { mediaAlt, mediaBlur, mediaUrl } from '@/lib/media'
 
 /** `limit` 0/empty = all. Cards without a cover simply omit the image. */
 export function NewsListView({
@@ -32,10 +33,13 @@ export function NewsListView({
               className="overflow-hidden rounded-2xl border border-[#E4DDC9] bg-[#FCFBF6] transition hover:-translate-y-[3px] hover:shadow-[0_18px_34px_-22px_rgba(22,38,63,.45)]"
             >
               {src && (
-                <div className="aspect-[16/10] w-full">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={src} alt={mediaAlt(n.coverImage)} loading="lazy" className="h-full w-full object-cover" />
-                </div>
+                <BlurImage
+                  src={src}
+                  alt={mediaAlt(n.coverImage)}
+                  blur={mediaBlur(n.coverImage)}
+                  className="aspect-[16/10] w-full"
+                  imgClassName="h-full w-full object-cover"
+                />
               )}
               <div className="px-[26px] py-[24px]">
                 <div className="mb-2 font-heading text-[13px] font-bold uppercase tracking-[0.1em] text-blue-deep">

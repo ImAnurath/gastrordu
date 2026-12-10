@@ -18,6 +18,7 @@ export function GalleryBlockComponent({ block, images }: { block: BlockOf<'galle
       image: src,
       caption: m.caption || mediaAlt(m),
       category: m.category ?? undefined,
+      blur: m.blurDataURL ?? undefined,
     })
   }
   if (items.length === 0) return null

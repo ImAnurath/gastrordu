@@ -1,5 +1,6 @@
 import type { CollectionConfig, TextFieldSingleValidation } from 'payload'
 import { isLoggedIn } from '../access'
+import { generateBlur } from '../hooks/blur'
 import { checkUploadType } from '../hooks/checkUploadType'
 import { revalidateCollection } from '../hooks/revalidate'
 import { setUpdatedBy, updatedByField } from '../hooks/setUpdatedBy'
@@ -31,7 +32,7 @@ export const Media: CollectionConfig = {
   hooks: {
     beforeOperation: [checkUploadType([...IMAGE_MIME, ...VIDEO_MIME])],
     beforeValidate: [enforceFileSize],
-    beforeChange: [setUpdatedBy],
+    beforeChange: [setUpdatedBy, generateBlur],
     afterChange: [revalidate.afterChange],
     afterDelete: [revalidate.afterDelete],
   },
@@ -60,6 +61,12 @@ export const Media: CollectionConfig = {
         { label: 'Etkinlik', value: 'event' },
         { label: 'Diğer', value: 'other' },
       ],
+    },
+    {
+      name: 'blurDataURL',
+      type: 'text',
+      admin: { hidden: true },
+      access: { update: () => false },
     },
     updatedByField,
   ],

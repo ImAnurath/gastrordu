@@ -85,6 +85,33 @@ describe('media uploads', () => {
     expect(doc.mimeType).toBe('image/png')
   })
 
+  it('stores a blur placeholder for images, and leaves documents alone', async () => {
+    const sharp = (await import('sharp')).default
+    const png = await sharp({ create: { width: 64, height: 64, channels: 3, background: '#c85028' } })
+      .png()
+      .toBuffer()
+    const doc = await payload.create({
+      collection: 'media',
+      data: { alt: 'Blur' },
+      file: { data: png, mimetype: 'image/png', name: 'blur-test.png', size: png.length },
+    })
+    ids.push(doc.id)
+    expect((doc as { blurDataURL?: string }).blurDataURL).toMatch(/^data:image\/webp;base64,/)
+
+    const word = await payload.create({
+      collection: 'documents',
+      data: { title: 'Blur doc' },
+      file: {
+        data: DOCX,
+        mimetype: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        name: 'blur.docx',
+        size: DOCX.length,
+      },
+    })
+    docIds.push(word.id)
+    expect((word as unknown as { blurDataURL?: string }).blurDataURL).toBeUndefined()
+  })
+
   it('sets a server-side upload ceiling (signed R2 URLs only carry Content-Length when set)', () => {
     expect(payload.config.upload.limits?.fileSize).toBe(500 * MB)
   })

@@ -14,4 +14,6 @@ export const mediaUrl = (m: MediaRef, size?: MediaSize): string | null => {
 
 export const mediaAlt = (m: MediaRef): string => (isMedia(m) ? (m.alt ?? '') : '')
 
+export const mediaBlur = (m: MediaRef): string | undefined => (isMedia(m) ? (m.blurDataURL ?? undefined) : undefined)
+
 export const isVideoMedia = (m: MediaRef): boolean => isMedia(m) && !!m.mimeType?.startsWith('video/')

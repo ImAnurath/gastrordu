@@ -17,6 +17,7 @@ npm install
 cp .env.example .env      # fill in DATABASE_URL, PAYLOAD_SECRET, NEXT_PUBLIC_SERVER_URL
 npm run dev               # http://localhost:3000, admin at /admin
 npm run seed              # optional: load the initial site content into an empty DB
+npx cross-env NODE_OPTIONS=--no-deprecation payload run scripts/backfill-blur.ts  # blurred placeholders for images uploaded before they existed (safe to repeat)
 ```
 
 In development Payload pushes schema changes to the database automatically. When you change a collection, global or block, generate a migration and commit it:

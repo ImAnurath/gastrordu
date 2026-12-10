@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { BlurImage } from './BlurImage'
 
 export type GalleryEntry = {
   id: string | number
@@ -8,6 +9,7 @@ export type GalleryEntry = {
   caption: string
   category?: string
   tag?: string
+  blur?: string
 }
 
 const CATEGORY_LABELS: Record<string, string> = {
@@ -59,7 +61,13 @@ export function Gallery({ items }: { items: GalleryEntry[] }) {
             className="m-0 overflow-hidden rounded-2xl border border-[#E4DDC9] bg-[#FCFBF6] transition hover:-translate-y-[5px] hover:shadow-[0_18px_34px_-22px_rgba(22,38,63,.45)]"
           >
             <div className="relative aspect-[4/3] w-full">
-              <img src={item.image} alt={item.caption} loading="lazy" className="h-full w-full object-cover" />
+              <BlurImage
+                src={item.image}
+                alt={item.caption}
+                blur={item.blur}
+                className="h-full w-full"
+                imgClassName="h-full w-full object-cover"
+              />
               {(item.tag || item.category) && (
                 <span className="absolute left-3 top-3 rounded-full bg-coral px-[11px] py-[6px] font-heading text-[11px] font-bold tracking-[0.06em] text-[#F7F4EA]">
                   {item.tag ?? labelOf(item.category as string)}

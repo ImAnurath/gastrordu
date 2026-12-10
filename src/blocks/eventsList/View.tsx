@@ -2,7 +2,8 @@ import Link from 'next/link'
 import type { Event } from '@/payload-types'
 import { isPastEvent } from '@/lib/events'
 import { formatDateRangeTR } from '@/lib/format'
-import { mediaAlt, mediaUrl } from '@/lib/media'
+import { BlurImage } from '@/components/BlurImage'
+import { mediaAlt, mediaBlur, mediaUrl } from '@/lib/media'
 
 export type EventsMode = 'upcoming' | 'past' | 'featured' | 'all'
 
@@ -14,10 +15,13 @@ function EventCard({ event }: { event: Event }) {
   return (
     <article className={CARD}>
       {src && (
-        <div className="aspect-[4/3] w-full">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={src} alt={mediaAlt(event.coverImage)} loading="lazy" className="h-full w-full object-cover" />
-        </div>
+        <BlurImage
+          src={src}
+          alt={mediaAlt(event.coverImage)}
+          blur={mediaBlur(event.coverImage)}
+          className="aspect-[4/3] w-full"
+          imgClassName="h-full w-full object-cover"
+        />
       )}
       <div className="px-5 pb-[22px] pt-[18px]">
         <div className="mb-2 font-heading text-[13px] font-bold uppercase tracking-[0.1em] text-blue-deep">
