@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect } from 'react'
+import { ReportProblem } from '@/components/ReportProblem'
 
 /**
  * Fallback for unexpected errors inside a page of the public site. Shows no error
@@ -36,7 +37,7 @@ export default function SiteError({ error, retry }: { error: unknown; retry: () 
           Ana sayfaya dön
         </Link>
       </div>
-      {digest && <p className="mt-8 font-body text-[13px] text-[#8A96A8]">Hata kodu: {digest}</p>}
+      <ReportProblem digest={digest} />
     </section>
   )
 }
