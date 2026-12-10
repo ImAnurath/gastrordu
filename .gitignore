@@ -28,3 +28,9 @@ tsconfig.tsbuildinfo
 Docs/plan*-session-prompt.md
 Docs/post-plan*-handoff-checklist.md
 .superpowers/
+
+# Process docs (specs/plans) and client source material: local only, not needed to run the site
+docs/superpowers/
+Docs/New Info/
+Docs/proje-belgesi/
+proje-belgesi-*.pdf
