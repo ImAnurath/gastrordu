@@ -1,0 +1,58 @@
+import type { CollectionConfig, TextFieldSingleValidation } from 'payload'
+import { isLoggedIn } from '../access'
+import { setUpdatedBy, updatedByField } from '../hooks/setUpdatedBy'
+import { enforceFileSize, IMAGE_MIME, VIDEO_MIME } from '../validation/uploads'
+
+export const Media: CollectionConfig = {
+  slug: 'media',
+  labels: { singular: 'Medya', plural: 'Medya' },
+  admin: { useAsTitle: 'filename', defaultColumns: ['filename', 'alt', 'category', 'updatedAt'] },
+  access: {
+    read: () => true,
+    create: isLoggedIn,
+    update: isLoggedIn,
+    delete: isLoggedIn,
+  },
+  upload: {
+    staticDir: '.uploads/media',
+    mimeTypes: [...IMAGE_MIME, ...VIDEO_MIME],
+    imageSizes: [
+      { name: 'thumbnail', width: 400, formatOptions: { format: 'webp' } },
+      { name: 'card', width: 800, formatOptions: { format: 'webp' } },
+      { name: 'hero', width: 1920, formatOptions: { format: 'webp' } },
+    ],
+    adminThumbnail: 'thumbnail',
+  },
+  hooks: {
+    beforeValidate: [enforceFileSize],
+    beforeChange: [setUpdatedBy],
+  },
+  fields: [
+    {
+      name: 'alt',
+      type: 'text',
+      label: 'Alternatif metin',
+      admin: { description: 'Görseli görmeyenler için kısa açıklama. Fotoğraflar için zorunludur.' },
+      validate: ((value: string | null | undefined, { siblingData }: { siblingData: unknown }) => {
+        const mime = (siblingData as { mimeType?: string })?.mimeType
+        if (mime?.startsWith('image/') && !value) return 'Görseller için alternatif metin zorunludur.'
+        return true
+      }) as TextFieldSingleValidation,
+    },
+    { name: 'caption', type: 'text', label: 'Açıklama' },
+    {
+      name: 'category',
+      type: 'select',
+      label: 'Kategori',
+      defaultValue: 'other',
+      options: [
+        { label: 'Lezzetler', value: 'food' },
+        { label: 'Manzara', value: 'scenic' },
+        { label: 'Afişler', value: 'poster' },
+        { label: 'Etkinlik', value: 'event' },
+        { label: 'Diğer', value: 'other' },
+      ],
+    },
+    updatedByField,
+  ],
+}

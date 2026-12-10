@@ -13,6 +13,9 @@ build/
 # case-insensitive on Windows/macOS and would otherwise ignore it).
 /Images/
 
+# Local Payload uploads (used when R2 is not configured)
+/.uploads/
+
 # OS / editor
 .DS_Store
 *.log
