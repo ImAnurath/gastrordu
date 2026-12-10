@@ -8,6 +8,7 @@ export const GiProducts: CollectionConfig = {
   labels: { singular: 'Coğrafi İşaret Ürünü', plural: 'Coğrafi İşaretli Ürünler' },
   admin: {
     group: 'İçerik',
+    description: 'Coğrafi işaretli ürünler. Sıra numarası küçük olan önce gösterilir.',
     useAsTitle: 'name',
     defaultColumns: ['name', 'group', 'type', 'status', 'order'],
   },

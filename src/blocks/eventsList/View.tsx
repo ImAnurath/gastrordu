@@ -28,7 +28,10 @@ function EventCard({ event }: { event: Event }) {
             {event.title}
           </Link>
         </h3>
-        {event.venue && <div className="mt-[6px] font-body text-[14px] text-[#5A6B7E]">📍 {event.venue}</div>}
+        {event.venue && <div className="mt-[6px] font-body text-[14px] text-[#5A6B7E]">
+            <span aria-hidden="true">📍 </span>
+            {event.venue}
+          </div>}
         {event.summary && <p className="mb-0 mt-[9px] font-body text-[14.5px] leading-[1.5] text-[#5A6B7E]">{event.summary}</p>}
       </div>
     </article>

@@ -14,7 +14,7 @@ const clean = async () => {
   }
   await payload.updateGlobal({
     slug: 'site-settings',
-    data: { logo: null, menu: [], footer: { quickLinks: [] }, sponsors: [], socials: [] } as never,
+    data: { siteName: 'GastroOrdu', logo: null, menu: [], footer: { quickLinks: [] }, contact: { address: null, phone: null, email: null, web: null }, sponsors: [], socials: [] } as never,
     context: { disableRevalidate: true },
   })
 }
@@ -101,5 +101,17 @@ describe('seed', () => {
     await seed(payload)
     const after = await payload.findByID({ collection: 'pages', id: home!.id })
     expect(after.title).toBe('Düzenlenmiş başlık')
+  })
+
+  it('leaves site settings alone when only contact is filled in', async () => {
+    await payload.updateGlobal({
+      slug: 'site-settings',
+      data: { logo: null, menu: [], footer: { quickLinks: [] }, sponsors: [], socials: [], contact: { address: null, phone: '0 452 000 00 00', email: null, web: null } } as never,
+      context: { disableRevalidate: true },
+    })
+    await seed(payload)
+    const after = await payload.findGlobal({ slug: 'site-settings', depth: 0, draft: true })
+    expect(after.contact?.phone).toBe('0 452 000 00 00')
+    expect(after.menu ?? []).toHaveLength(0)
   })
 })

@@ -26,7 +26,10 @@ export function ProgramView({ title, program }: { title?: string | null; program
                   <div className="flex-1 basis-[240px]">
                     <div className="font-heading text-[17px] font-bold text-navy">{item.title}</div>
                     {item.description && <div className="mt-1 font-body text-[15px] leading-snug text-[#5A6B7E]">{item.description}</div>}
-                    {item.location && <div className="mt-1 font-body text-[14px] text-blue-deep">📍 {item.location}</div>}
+                    {item.location && <div className="mt-1 font-body text-[14px] text-blue-deep">
+                        <span aria-hidden="true">📍 </span>
+                        {item.location}
+                      </div>}
                   </div>
                 </li>
               ))}

@@ -11,6 +11,7 @@ export const News: CollectionConfig = {
   labels: { singular: 'Haber', plural: 'Haberler' },
   admin: {
     group: 'İçerik',
+    description: 'Haberler sayfasında ve ana sayfadaki haber listesinde görünen yazılar.',
     useAsTitle: 'title',
     defaultColumns: ['title', 'date', '_status'],
     preview: (doc) => previewUrl('news', doc?.slug as string | undefined),

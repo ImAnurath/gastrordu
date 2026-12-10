@@ -24,6 +24,7 @@ export const Users: CollectionConfig = {
   labels: { singular: 'Kullanıcı', plural: 'Kullanıcılar' },
   admin: {
     group: 'Yönetim',
+    description: 'Yönetim paneli kullanıcıları. Yeni hesabı yalnızca Süper Yönetici açabilir.',
     useAsTitle: 'name',
     defaultColumns: ['name', 'email', 'role'],
   },

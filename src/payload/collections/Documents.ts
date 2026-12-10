@@ -9,7 +9,8 @@ const revalidate = revalidateCollection('documents')
 export const Documents: CollectionConfig = {
   slug: 'documents',
   labels: { singular: 'Belge', plural: 'Belgeler' },
-  admin: { group: 'Medya', useAsTitle: 'title', defaultColumns: ['title', 'filename', 'updatedAt'] },
+  admin: { group: 'Medya',
+    description: 'İndirilebilir PDF ve belgeler (şartname, başvuru formu vb.).', useAsTitle: 'title', defaultColumns: ['title', 'filename', 'updatedAt'] },
   access: {
     read: () => true,
     create: isLoggedIn,

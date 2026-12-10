@@ -134,6 +134,8 @@ export interface UserAuthOperations {
   };
 }
 /**
+ * Sitedeki sayfalar. Ana sayfa için "home" adresli sayfayı düzenleyin; değişiklikler Yayınla ile görünür olur.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages".
  */
@@ -199,7 +201,7 @@ export interface Page {
                           value: number | News;
                         } | null);
                     /**
-                     * https:// ile başlayan tam adres (ya da /etkinlikler gibi site içi yol).
+                     * https:// ile başlayan tam adres veya sitedeki bir sayfa için / ile başlayan yol (örn. /etkinlikler).
                      */
                     url?: string | null;
                     label?: string | null;
@@ -276,7 +278,7 @@ export interface Page {
                     value: number | News;
                   } | null);
               /**
-               * https:// ile başlayan tam adres (ya da /etkinlikler gibi site içi yol).
+               * https:// ile başlayan tam adres veya sitedeki bir sayfa için / ile başlayan yol (örn. /etkinlikler).
                */
               url?: string | null;
               label?: string | null;
@@ -348,7 +350,7 @@ export interface Page {
                           value: number | News;
                         } | null);
                     /**
-                     * https:// ile başlayan tam adres (ya da /etkinlikler gibi site içi yol).
+                     * https:// ile başlayan tam adres veya sitedeki bir sayfa için / ile başlayan yol (örn. /etkinlikler).
                      */
                     url?: string | null;
                     label?: string | null;
@@ -372,7 +374,7 @@ export interface Page {
                     value: number | News;
                   } | null);
               /**
-               * https:// ile başlayan tam adres (ya da /etkinlikler gibi site içi yol).
+               * https:// ile başlayan tam adres veya sitedeki bir sayfa için / ile başlayan yol (örn. /etkinlikler).
                */
               url?: string | null;
               label?: string | null;
@@ -461,7 +463,7 @@ export interface Page {
                     value: number | News;
                   } | null);
               /**
-               * https:// ile başlayan tam adres (ya da /etkinlikler gibi site içi yol).
+               * https:// ile başlayan tam adres veya sitedeki bir sayfa için / ile başlayan yol (örn. /etkinlikler).
                */
               url?: string | null;
               label?: string | null;
@@ -674,6 +676,8 @@ export interface Page {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Görseller ve videolar. Her görsele kısa bir açıklama (alt metin) yazın.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */
@@ -725,6 +729,8 @@ export interface Media {
   };
 }
 /**
+ * Yönetim paneli kullanıcıları. Yeni hesabı yalnızca Süper Yönetici açabilir.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
@@ -756,6 +762,8 @@ export interface User {
   collection: 'users';
 }
 /**
+ * Festival ve etkinlikler. Bitiş tarihi geçen etkinlik otomatik olarak "Geçmiş Etkinlikler" bölümüne taşınır.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "events".
  */
@@ -849,7 +857,7 @@ export interface Event {
                           value: number | News;
                         } | null);
                     /**
-                     * https:// ile başlayan tam adres (ya da /etkinlikler gibi site içi yol).
+                     * https:// ile başlayan tam adres veya sitedeki bir sayfa için / ile başlayan yol (örn. /etkinlikler).
                      */
                     url?: string | null;
                     label?: string | null;
@@ -926,7 +934,7 @@ export interface Event {
                     value: number | News;
                   } | null);
               /**
-               * https:// ile başlayan tam adres (ya da /etkinlikler gibi site içi yol).
+               * https:// ile başlayan tam adres veya sitedeki bir sayfa için / ile başlayan yol (örn. /etkinlikler).
                */
               url?: string | null;
               label?: string | null;
@@ -998,7 +1006,7 @@ export interface Event {
                           value: number | News;
                         } | null);
                     /**
-                     * https:// ile başlayan tam adres (ya da /etkinlikler gibi site içi yol).
+                     * https:// ile başlayan tam adres veya sitedeki bir sayfa için / ile başlayan yol (örn. /etkinlikler).
                      */
                     url?: string | null;
                     label?: string | null;
@@ -1022,7 +1030,7 @@ export interface Event {
                     value: number | News;
                   } | null);
               /**
-               * https:// ile başlayan tam adres (ya da /etkinlikler gibi site içi yol).
+               * https:// ile başlayan tam adres veya sitedeki bir sayfa için / ile başlayan yol (örn. /etkinlikler).
                */
               url?: string | null;
               label?: string | null;
@@ -1111,7 +1119,7 @@ export interface Event {
                     value: number | News;
                   } | null);
               /**
-               * https:// ile başlayan tam adres (ya da /etkinlikler gibi site içi yol).
+               * https:// ile başlayan tam adres veya sitedeki bir sayfa için / ile başlayan yol (örn. /etkinlikler).
                */
               url?: string | null;
               label?: string | null;
@@ -1324,6 +1332,8 @@ export interface Event {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Haberler sayfasında ve ana sayfadaki haber listesinde görünen yazılar.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "news".
  */
@@ -1368,7 +1378,7 @@ export interface News {
           value: number | News;
         } | null);
     /**
-     * https:// ile başlayan tam adres (ya da /etkinlikler gibi site içi yol).
+     * https:// ile başlayan tam adres veya sitedeki bir sayfa için / ile başlayan yol (örn. /etkinlikler).
      */
     url?: string | null;
     label?: string | null;
@@ -1392,6 +1402,8 @@ export interface News {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * İndirilebilir PDF ve belgeler (şartname, başvuru formu vb.).
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "documents".
  */
@@ -1412,6 +1424,8 @@ export interface Document {
   focalY?: number | null;
 }
 /**
+ * Ana sayfadaki duyuru şeridinde görünen kısa duyurular. Son tarihi geçen duyuru otomatik olarak "sona erdi" olur.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "announcements".
  */
@@ -1447,7 +1461,7 @@ export interface Announcement {
           value: number | News;
         } | null);
     /**
-     * https:// ile başlayan tam adres (ya da /etkinlikler gibi site içi yol).
+     * https:// ile başlayan tam adres veya sitedeki bir sayfa için / ile başlayan yol (örn. /etkinlikler).
      */
     url?: string | null;
     label?: string | null;
@@ -1459,6 +1473,8 @@ export interface Announcement {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Coğrafi işaretli ürünler. Sıra numarası küçük olan önce gösterilir.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "gi-products".
  */
@@ -2448,7 +2464,7 @@ export interface SiteSetting {
                 value: number | News;
               } | null);
           /**
-           * https:// ile başlayan tam adres (ya da /etkinlikler gibi site içi yol).
+           * https:// ile başlayan tam adres veya sitedeki bir sayfa için / ile başlayan yol (örn. /etkinlikler).
            */
           url?: string | null;
           label?: string | null;
@@ -2476,7 +2492,7 @@ export interface SiteSetting {
                   value: number | News;
                 } | null);
             /**
-             * https:// ile başlayan tam adres (ya da /etkinlikler gibi site içi yol).
+             * https:// ile başlayan tam adres veya sitedeki bir sayfa için / ile başlayan yol (örn. /etkinlikler).
              */
             url?: string | null;
             label?: string | null;

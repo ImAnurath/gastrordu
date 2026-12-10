@@ -29,11 +29,11 @@ export function CompetitionView({ block }: { block: BlockOf<'competition'> }) {
   const prizes = block.prizes ?? []
   const rules = block.rules ?? []
   const meta = [
-    block.dateLabel && `📅 ${block.dateLabel}`,
-    block.time && `🕚 ${block.time}`,
-    block.venue && `📍 ${block.venue}`,
-    block.resultsLabel && `🏆 ${block.resultsLabel}`,
-  ].filter(Boolean) as string[]
+    block.dateLabel && { icon: '📅', text: block.dateLabel },
+    block.time && { icon: '🕚', text: block.time },
+    block.venue && { icon: '📍', text: block.venue },
+    block.resultsLabel && { icon: '🏆', text: block.resultsLabel },
+  ].filter(Boolean) as { icon: string; text: string }[]
   const officialSource = app?.officialSource && isSafeUrl(app.officialSource) ? app.officialSource : null
   const hasApplication =
     !!app &&
@@ -52,7 +52,10 @@ export function CompetitionView({ block }: { block: BlockOf<'competition'> }) {
           {meta.length > 0 && (
             <div className="mt-6 flex flex-wrap gap-x-8 gap-y-2 font-heading text-[15px] font-semibold text-[#B8C2D4]">
               {meta.map((m) => (
-                <span key={m}>{m}</span>
+                <span key={m.text}>
+                  <span aria-hidden="true">{m.icon} </span>
+                  {m.text}
+                </span>
               ))}
             </div>
           )}
@@ -159,7 +162,7 @@ export function CompetitionView({ block }: { block: BlockOf<'competition'> }) {
                   {prizes.map((p, i) => (
                     <div key={p.id ?? i} className="flex items-center justify-between rounded-2xl border border-[#E4DDC9] bg-[#FCFBF6] px-6 py-5">
                       <span className="font-heading text-[15px] font-bold uppercase tracking-[0.06em] text-[#5A6B7E]">
-                        {MEDALS[i] ? `${MEDALS[i]} ` : ''}
+                        {MEDALS[i] ? <span aria-hidden="true">{MEDALS[i]} </span> : null}
                         {p.rank}
                       </span>
                       <span className="font-heading text-[19px] font-extrabold text-coral-deep">{p.prize}</span>

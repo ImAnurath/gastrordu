@@ -13,6 +13,7 @@ export const Events: CollectionConfig = {
   labels: { singular: 'Etkinlik', plural: 'Etkinlikler' },
   admin: {
     group: 'İçerik',
+    description: 'Festival ve etkinlikler. Bitiş tarihi geçen etkinlik otomatik olarak "Geçmiş Etkinlikler" bölümüne taşınır.',
     useAsTitle: 'title',
     defaultColumns: ['title', 'startDate', 'endDate', 'featured', '_status'],
     preview: (doc) => previewUrl('events', doc?.slug as string | undefined),

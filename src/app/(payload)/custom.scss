@@ -1,0 +1,65 @@
+.gastro-dashboard {
+  margin-bottom: calc(var(--base) * 1.5);
+
+  &__title {
+    margin: 0 0 calc(var(--base) * 0.25);
+  }
+
+  &__lead {
+    margin: 0 0 var(--base);
+    color: var(--theme-elevation-600);
+  }
+
+  &__shortcuts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--base);
+    margin: 0 0 var(--base);
+    padding: 0;
+    list-style: none;
+  }
+
+  &__shortcut {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-height: 88px;
+    justify-content: center;
+    padding: var(--base);
+    border: 1px solid var(--theme-elevation-150);
+    border-radius: var(--style-radius-m);
+    background: var(--theme-elevation-50);
+    color: var(--theme-text);
+    text-decoration: none;
+
+    strong {
+      font-size: 1.25rem;
+    }
+
+    span {
+      color: var(--theme-elevation-600);
+    }
+
+    &:hover,
+    &:focus-visible {
+      border-color: var(--theme-elevation-800);
+      background: var(--theme-elevation-100);
+    }
+  }
+
+  &__help {
+    padding: var(--base);
+    border-radius: var(--style-radius-m);
+    background: var(--theme-elevation-50);
+
+    h3 {
+      margin: 0 0 calc(var(--base) * 0.5);
+    }
+
+    ol {
+      margin: 0;
+      padding-left: calc(var(--base) * 1.25);
+      line-height: 1.7;
+    }
+  }
+}

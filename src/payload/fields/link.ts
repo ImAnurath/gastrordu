@@ -26,7 +26,7 @@ export const linkGroup = (name = 'link', label = 'Bağlantı'): Field => ({
       defaultValue: 'internal',
       options: [
         { label: 'Site içi sayfa', value: 'internal' },
-        { label: 'Dış bağlantı', value: 'external' },
+        { label: 'Dış bağlantı / site yolu', value: 'external' },
       ],
     },
     {
@@ -45,7 +45,7 @@ export const linkGroup = (name = 'link', label = 'Bağlantı'): Field => ({
         requiredWhen: (sibling) => (sibling as { type?: string } | undefined)?.type === 'external',
       }),
       admin: {
-        description: 'https:// ile başlayan tam adres (ya da /etkinlikler gibi site içi yol).',
+        description: 'https:// ile başlayan tam adres veya sitedeki bir sayfa için / ile başlayan yol (örn. /etkinlikler).',
         condition: (_, sibling) => sibling?.type === 'external',
       },
     },

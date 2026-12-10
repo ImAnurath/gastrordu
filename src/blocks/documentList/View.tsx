@@ -24,7 +24,7 @@ export function DocumentListView({ title, documents }: { title?: string | null; 
               className="flex items-center justify-between gap-4 rounded-2xl border border-[#E4DDC9] bg-[#FCFBF6] px-6 py-5 font-heading text-[16px] font-bold text-navy no-underline transition hover:-translate-y-[3px]"
             >
               <span>{d.title}</span>
-              <span className="text-coral-deep">↓</span>
+              <span className="text-coral-deep" aria-hidden="true">↓</span>
             </a>
           </li>
         ))}

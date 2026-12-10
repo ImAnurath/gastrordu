@@ -15,7 +15,7 @@ export function Announcements({ items }: { items: AnnouncementView[] }) {
   if (items.length === 0) return null
 
   return (
-    <section className="border-y border-[#DED6C0] bg-navy">
+    <section aria-label="Duyurular" className="border-y border-[#DED6C0] bg-navy">
       <div className="mx-auto flex max-w-[1440px] flex-wrap gap-x-12 gap-y-4 px-7 py-[22px]">
         <div className="flex items-center font-heading text-[13px] font-bold tracking-[0.24em] text-blue">DUYURULAR</div>
         {items.map((a) => {

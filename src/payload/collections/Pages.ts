@@ -11,6 +11,7 @@ export const Pages: CollectionConfig = {
   labels: { singular: 'Sayfa', plural: 'Sayfalar' },
   admin: {
     group: 'İçerik',
+    description: 'Sitedeki sayfalar. Ana sayfa için "home" adresli sayfayı düzenleyin; değişiklikler Yayınla ile görünür olur.',
     useAsTitle: 'title',
     defaultColumns: ['title', 'slug', '_status', 'updatedAt'],
     preview: (doc) => previewUrl('pages', doc?.slug as string | undefined),

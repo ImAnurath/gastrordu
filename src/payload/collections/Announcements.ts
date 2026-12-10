@@ -6,7 +6,8 @@ import { contentAccess, contentHooks, contentVersions } from './_shared'
 export const Announcements: CollectionConfig = {
   slug: 'announcements',
   labels: { singular: 'Duyuru', plural: 'Duyurular' },
-  admin: { group: 'İçerik', useAsTitle: 'title', defaultColumns: ['title', 'deadline', '_status'] },
+  admin: { group: 'İçerik',
+    description: 'Ana sayfadaki duyuru şeridinde görünen kısa duyurular. Son tarihi geçen duyuru otomatik olarak "sona erdi" olur.', useAsTitle: 'title', defaultColumns: ['title', 'deadline', '_status'] },
   access: contentAccess,
   versions: contentVersions,
   hooks: contentHooks('announcements'),

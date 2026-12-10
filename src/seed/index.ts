@@ -52,13 +52,27 @@ const categoryFor = (filename: string): 'food' | 'scenic' | 'poster' | 'event' |
   return 'other'
 }
 
+/** Curated Turkish alt texts for images that have no gallery/news/competition text. */
+export const CURATED_ALT: Record<string, string> = {
+  'event-chef-officials-spread.jpeg': 'Protokol üyeleri ve bir şef, meze ve zeytinyağlı yemeklerle dolu büfeyi inceliyor',
+  'event-chef-team.jpeg': 'Altı aşçı, yöresel yemeklerle dolu masaların önünde birlikte poz veriyor',
+  'event-festival-backdrop.jpeg': 'Yedaş Ordu Gastronomi Festivali tanıtım afişi ve karşılama bannerları',
+  'event-governor-podium.jpeg': 'Vali, basın mikrofonlarının bulunduğu kürsüde konuşma yapıyor',
+  'event-group-photo.jpeg': 'Şefler, davetliler ve protokol üyeleri festival afişinin önünde toplu fotoğraf çektiriyor',
+  'event-launch-podium-wide.jpeg': 'Tanıtım toplantısında vali kürsüden konuşuyor, salondaki davetliler dinliyor',
+  'event-meze-table-scale.jpeg': 'Protokol üyeleri ve şefler, onlarca çeşit yöresel mezenin dizildiği masayı geziyor',
+  'poster-festival-2026.jpeg': 'Yedaş Ordu Gastronomi Festivali afişi: 30 Temmuz 2026, Tayfun Gürsoy Parkı Etkinlik Alanı',
+  'poster-stant-basvuru-banner.jpeg': 'Stant başvuruları başladı: son başvuru tarihi 17 Temmuz 2026 duyuru görseli',
+}
+
 const mediaText = (filename: string): { alt: string; caption?: string } => {
   const g = gallery.find((x) => path.basename(x.image) === filename)
   if (g) return { alt: g.caption, caption: g.caption }
   if (filename === 'poster-yemek-yarismasi.jpeg') return { alt: yarisma.poster.alt }
   const n = newsData.find((x) => x.image && path.basename(x.image.src) === filename)
   if (n?.image) return { alt: n.image.alt }
-  return { alt: altFromFilename(filename) }
+  const curated = CURATED_ALT[filename]
+  return { alt: curated ?? altFromFilename(filename) }
 }
 
 const DOCUMENTS: { file: string; title: string }[] = [
@@ -73,6 +87,28 @@ const internal = (relationTo: 'pages' | 'events' | 'news', value: Id, label: str
   reference: { relationTo, value },
   label,
 })
+
+const DEFAULT_SITE_NAME = 'GastroOrdu' // the field's defaultValue, so it alone does not mean "edited"
+
+/** Create-only rule: any editor-entered value means the global is already in use and must not be overwritten. */
+export const isSettingsEmpty = (s: {
+  siteName?: string | null
+  logo?: unknown
+  menu?: unknown[] | null
+  footer?: { quickLinks?: unknown[] | null } | null
+  sponsors?: unknown[] | null
+  contact?: Record<string, unknown> | null
+  socials?: unknown[] | null
+}): boolean =>
+  !(
+    (s.siteName && s.siteName !== DEFAULT_SITE_NAME) ||
+    s.logo ||
+    s.menu?.length ||
+    s.footer?.quickLinks?.length ||
+    s.sponsors?.length ||
+    s.socials?.length ||
+    (s.contact && Object.values(s.contact).some(Boolean))
+  )
 
 /**
  * Create-only migration of the former static content into Payload.
@@ -405,7 +441,7 @@ export async function seed(payload: Payload, opts: SeedOptions = {}): Promise<Se
 
   // --- site settings (global: seeded only while still empty) ----------------------
   const current = await payload.findGlobal({ slug: 'site-settings', depth: 0, draft: true })
-  const settingsEmpty = !(current.menu?.length || current.logo || current.footer?.quickLinks?.length || current.sponsors?.length)
+  const settingsEmpty = isSettingsEmpty(current)
   if (settingsEmpty) {
     await payload.updateGlobal({
       slug: 'site-settings',

@@ -33,6 +33,9 @@ export default buildConfig({
     importMap: {
       baseDir: path.resolve(dirname),
     },
+    components: {
+      beforeDashboard: ['/payload/components/Dashboard#Dashboard'],
+    },
     meta: {
       titleSuffix: ' · GastroOrdu Yönetim',
       robots: 'noindex, nofollow',
