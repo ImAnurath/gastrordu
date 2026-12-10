@@ -50,8 +50,14 @@ export async function Dashboard({ payload }: { payload: Payload }) {
           <li>Düzenlediğiniz sayfayı veya içeriği açın.</li>
           <li>Üstteki Sürümler sekmesine tıklayın.</li>
           <li>Dönmek istediğiniz eski sürümü seçin.</li>
-          <li>Geri yükle düğmesine basın.</li>
-          <li>Değişikliğin sitede görünmesi için Yayınla düğmesine basın.</li>
+          <li>
+            <strong>Bu sürüme geri döndür</strong> düğmesine basın ve onaylayın. Seçtiğiniz sürüm hemen sitede
+            yayınlanır.
+          </li>
+          <li>
+            Önce kontrol etmek isterseniz düğmenin yanındaki oka tıklayıp <strong>Taslak olarak geri yükle</strong>
+            seçeneğini kullanın; kontrol ettikten sonra Yayınla düğmesine basın.
+          </li>
         </ol>
       </div>
     </section>

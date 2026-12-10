@@ -1,16 +1,12 @@
 import type { Metadata } from 'next'
-import { Archivo, Dancing_Script, Source_Serif_4 } from 'next/font/google'
 import { draftMode } from 'next/headers'
 import { ExitPreviewForm } from '@/components/ExitPreviewForm'
 import { Footer } from '@/components/Footer'
 import { Header } from '@/components/Header'
 import { getSiteSettings } from '@/lib/cms'
 import { toShell } from '@/lib/site'
+import { fontVariables } from '../fonts'
 import '../globals.css'
-
-const archivo = Archivo({ subsets: ['latin-ext'], weight: ['400','500','600','700','800','900'], variable: '--font-archivo' })
-const dancing = Dancing_Script({ subsets: ['latin-ext'], weight: ['600','700'], variable: '--font-dancing' })
-const sourceSerif = Source_Serif_4({ subsets: ['latin-ext'], weight: ['400','500','600'], variable: '--font-source-serif' })
 
 export async function generateMetadata(): Promise<Metadata> {
   const { header } = toShell(await getSiteSettings())
@@ -37,7 +33,7 @@ function PreviewBanner() {
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const [{ header, footer }, draft] = await Promise.all([getSiteSettings().then(toShell), draftMode()])
   return (
-    <html lang="tr" className={`${archivo.variable} ${dancing.variable} ${sourceSerif.variable}`}>
+    <html lang="tr" className={fontVariables}>
       <body className="font-body bg-cream text-navy">
         <Header {...header} />
         <main>{children}</main>

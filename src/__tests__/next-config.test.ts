@@ -65,6 +65,20 @@ describe('next.config security headers', () => {
     expect(value).not.toContain('undefined')
   })
 
+  it("allows 'unsafe-eval' only in development (React dev tooling), never otherwise", async () => {
+    const scriptSrc = (v: string) => v.split('; ').find((d) => d.startsWith('script-src '))!
+    vi.stubEnv('NODE_ENV', 'development')
+    const dev = cspValue(await config.headers!())
+    vi.stubEnv('NODE_ENV', 'production')
+    const prod = cspValue(await config.headers!())
+    vi.stubEnv('NODE_ENV', 'test')
+    const test = cspValue(await config.headers!())
+    vi.unstubAllEnvs()
+    expect(scriptSrc(dev)).toBe("script-src 'self' 'unsafe-inline' 'unsafe-eval'")
+    expect(scriptSrc(prod)).toBe("script-src 'self' 'unsafe-inline'")
+    expect(scriptSrc(test)).toBe("script-src 'self' 'unsafe-inline'")
+  })
+
   it('includes the R2 public origin in img-src and media-src when configured', async () => {
     vi.stubEnv('R2_PUBLIC_URL', 'https://cdn.example.com/bucket')
     const value = cspValue(await config.headers!())

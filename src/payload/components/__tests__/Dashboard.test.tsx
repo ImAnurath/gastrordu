@@ -31,6 +31,8 @@ describe('Dashboard', () => {
     render(await Dashboard({ payload: payloadWith([{ id: 1 }]) }))
     expect(screen.getByText(/Hata yaptım, nasıl geri alırım\?/)).toBeInTheDocument()
     expect(screen.getByText(/Sürümler/)).toBeInTheDocument()
-    expect(screen.getByText(/Geri yükle/)).toBeInTheDocument()
+    // Must match Payload's real restore controls (Turkish UI), not a generic "Geri yükle".
+    expect(screen.getByText(/Bu sürüme geri döndür/)).toBeInTheDocument()
+    expect(screen.getByText(/Taslak olarak geri yükle/)).toBeInTheDocument()
   })
 })

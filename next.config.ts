@@ -24,7 +24,8 @@ function buildCsp(): string {
     `media-src ${withR2("'self'")}`,
     'frame-src https://www.google.com https://www.youtube-nocookie.com https://player.vimeo.com',
     // Next injects inline bootstrap scripts; nonces would force fully dynamic rendering.
-    "script-src 'self' 'unsafe-inline'",
+    // React's dev tooling needs eval(); production and test builds never get 'unsafe-eval'.
+    `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''}`,
     "style-src 'self' 'unsafe-inline'",
     "font-src 'self' data:",
     "connect-src 'self'",
@@ -35,6 +36,9 @@ function buildCsp(): string {
 }
 
 const nextConfig: NextConfig = {
+  // Two root layouts ((site) and (payload)) leave no layout for unmatched URLs;
+  // app/global-not-found.tsx gives them the styled Turkish 404 instead of Next's default.
+  experimental: { globalNotFound: true },
   async headers() {
     return [
       { source: '/:path*', headers: baseSecurityHeaders },
