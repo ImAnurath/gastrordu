@@ -140,6 +140,23 @@ describe('media uploads', () => {
     expect(xlsx.mimeType).toContain('spreadsheetml')
   })
 
+  it('rejects HEIC with the Turkish message, not Payload\'s English one', async () => {
+    const heic = Buffer.from('not really heic')
+    const err = await payload
+      .create({
+        collection: 'media',
+        data: { alt: 'x' },
+        file: { data: heic, mimetype: 'image/heic', name: 'x.heic', size: heic.length },
+      })
+      .then(
+        () => null,
+        (e: unknown) => e as { name: string; data?: { errors: { message: string }[] }; message: string },
+      )
+    expect(err).not.toBeNull()
+    expect(JSON.stringify(err!.data ?? err!.message)).toMatch(/HEIC/)
+    expect(JSON.stringify(err!.data ?? err!.message)).not.toMatch(/Invalid/)
+  })
+
   it('rejects SVG', async () => {
     const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>')
     await expect(

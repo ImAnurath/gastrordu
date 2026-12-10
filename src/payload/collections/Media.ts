@@ -1,5 +1,6 @@
 import type { CollectionConfig, TextFieldSingleValidation } from 'payload'
 import { isLoggedIn } from '../access'
+import { checkUploadType } from '../hooks/checkUploadType'
 import { revalidateCollection } from '../hooks/revalidate'
 import { setUpdatedBy, updatedByField } from '../hooks/setUpdatedBy'
 import { enforceFileSize, IMAGE_MIME, uploadDir, VIDEO_MIME } from '../validation/uploads'
@@ -28,6 +29,7 @@ export const Media: CollectionConfig = {
     adminThumbnail: 'thumbnail',
   },
   hooks: {
+    beforeOperation: [checkUploadType([...IMAGE_MIME, ...VIDEO_MIME])],
     beforeValidate: [enforceFileSize],
     beforeChange: [setUpdatedBy],
     afterChange: [revalidate.afterChange],

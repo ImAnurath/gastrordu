@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { isLoggedIn } from '../access'
+import { checkUploadType } from '../hooks/checkUploadType'
 import { revalidateCollection } from '../hooks/revalidate'
 import { setUpdatedBy, updatedByField } from '../hooks/setUpdatedBy'
 import { DOC_MIME, enforceFileSize, uploadDir } from '../validation/uploads'
@@ -22,6 +23,7 @@ export const Documents: CollectionConfig = {
     mimeTypes: [...DOC_MIME],
   },
   hooks: {
+    beforeOperation: [checkUploadType(DOC_MIME)],
     beforeValidate: [enforceFileSize],
     beforeChange: [setUpdatedBy],
     afterChange: [revalidate.afterChange],

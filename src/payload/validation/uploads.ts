@@ -19,6 +19,17 @@ export const MAX_BYTES = {
   document: 25 * MB,
 }
 
+export const uploadTypeMessage = (mimeType: string, allowed: readonly string[]): true | string => {
+  if (allowed.includes(mimeType)) return true
+  if (mimeType === 'image/heic' || mimeType === 'image/heif') {
+    return "iPhone fotoğrafları (HEIC) desteklenmiyor. Fotoğrafı JPEG olarak kaydedin ya da iPhone'da Ayarlar > Kamera > Biçimler > En Uyumlu seçeneğini açın."
+  }
+  if (mimeType.startsWith('video/')) {
+    return 'Bu video biçimi desteklenmiyor. Videoyu MP4 biçimine dönüştürüp yükleyin ya da videoyu YouTube bağlantısı olarak ekleyin.'
+  }
+  return `Bu dosya türüne izin verilmiyor (${mimeType || 'bilinmeyen'}).`
+}
+
 const LIMIT_LABEL = { image: '15 MB', video: '500 MB', document: '25 MB' } as const
 
 export const checkFileSize = (mimeType: string, filesize: number): true | string => {
@@ -29,12 +40,7 @@ export const checkFileSize = (mimeType: string, filesize: number): true | string
       : DOC_MIME.includes(mimeType)
         ? 'document'
         : null
-  if (!kind) {
-    if (mimeType.startsWith('video/')) {
-      return 'Bu video biçimi desteklenmiyor. Videoyu MP4 biçimine dönüştürüp yükleyin ya da videoyu YouTube bağlantısı olarak ekleyin.'
-    }
-    return `Bu dosya türüne izin verilmiyor (${mimeType || 'bilinmeyen'}).`
-  }
+  if (!kind) return uploadTypeMessage(mimeType, [])
   if (filesize > MAX_BYTES[kind]) {
     return `Dosya çok büyük. Bu türdeki dosyalar en fazla ${LIMIT_LABEL[kind]} olabilir.`
   }

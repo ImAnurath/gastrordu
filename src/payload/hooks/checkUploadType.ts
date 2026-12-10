@@ -1,0 +1,21 @@
+import { ValidationError, type CollectionBeforeOperationHook } from 'payload'
+import { uploadTypeMessage } from '../validation/uploads'
+
+// Payload's own English "Invalid MIME type" check runs in generateFileData,
+// BEFORE collection beforeValidate hooks, so this must be a beforeOperation hook
+// to get the Turkish message out first.
+export const checkUploadType =
+  (allowed: readonly string[]): CollectionBeforeOperationHook =>
+  (args) => {
+    if (args.operation !== 'create' && args.operation !== 'update') return args.args
+    const opArgs = args.args as {
+      data?: { mimeType?: string }
+      req: Parameters<CollectionBeforeOperationHook>[0]['req']
+    }
+    const req = opArgs.req
+    const mimeType = req.file?.mimetype ?? opArgs.data?.mimeType
+    if (!mimeType) return args.args
+    const result = uploadTypeMessage(mimeType, allowed)
+    if (result !== true) throw new ValidationError({ errors: [{ message: result, path: 'file' }], req })
+    return args.args
+  }
