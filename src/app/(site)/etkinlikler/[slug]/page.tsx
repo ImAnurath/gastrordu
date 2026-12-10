@@ -57,7 +57,11 @@ export default async function EventPage({ params }: Props) {
       <RenderBlocks blocks={blocks.slice(0, 1)} galleryImages={galleryImages} currentEvent={event} />
       {showProgram && (
         <section id="program" aria-label="Program" className="scroll-mt-[120px]">
-          <ProgramView title="Program" program={event.program} />
+          <ProgramView
+            title="Program"
+            program={event.program}
+            event={{ slug: event.slug, title: event.title, venue: event.venue }}
+          />
         </section>
       )}
       <RenderBlocks blocks={blocks.slice(1)} galleryImages={galleryImages} currentEvent={event} />

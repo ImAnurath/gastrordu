@@ -8,5 +8,11 @@ import { ProgramView } from './View'
  */
 export function ProgramBlockComponent({ block, currentEvent }: { block: BlockOf<'program'>; currentEvent?: Event | null }) {
   const chosen = typeof block.event === 'object' && block.event !== null ? block.event : currentEvent
-  return <ProgramView title={block.title} program={chosen?.program} />
+  return (
+    <ProgramView
+      title={block.title}
+      program={chosen?.program}
+      event={chosen ? { slug: chosen.slug, title: chosen.title, venue: chosen.venue } : undefined}
+    />
+  )
 }
