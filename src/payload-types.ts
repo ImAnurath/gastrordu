@@ -475,6 +475,189 @@ export interface Page {
             blockName?: string | null;
             blockType: 'cta';
           }
+        | {
+            title?: string | null;
+            mode: 'upcoming' | 'past' | 'featured' | 'all';
+            /**
+             * Listede gösterilecek en fazla etkinlik sayısı.
+             */
+            limit?: number | null;
+            /**
+             * İsteğe bağlı. Bu bölüme doğrudan bağlantı vermek için kısa bir ad yazın (örn. program). Yalnızca küçük harf (a-z), rakam ve tire.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'eventsList';
+          }
+        | {
+            title?: string | null;
+            /**
+             * En yeni haberler gösterilir. Hepsini göstermek için 0 yazın.
+             */
+            limit?: number | null;
+            showMoreLink?: boolean | null;
+            /**
+             * İsteğe bağlı. Bu bölüme doğrudan bağlantı vermek için kısa bir ad yazın (örn. program). Yalnızca küçük harf (a-z), rakam ve tire.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'newsList';
+          }
+        | {
+            /**
+             * Otomatik: son tarihi gelmemiş veya en fazla 30 gün önce sona ermiş duyurular gösterilir.
+             */
+            mode: 'active' | 'selected';
+            items?: (number | Announcement)[] | null;
+            /**
+             * İsteğe bağlı. Bu bölüme doğrudan bağlantı vermek için kısa bir ad yazın (örn. program). Yalnızca küçük harf (a-z), rakam ve tire.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'announcements';
+          }
+        | {
+            title?: string | null;
+            /**
+             * Programı gösterilecek etkinlik. Etkinlik sayfasında boş bırakırsanız o etkinliğin programı gösterilir; diğer sayfalarda boş bırakırsanız hiçbir şey gösterilmez.
+             */
+            event?: (number | null) | Event;
+            /**
+             * İsteğe bağlı. Bu bölüme doğrudan bağlantı vermek için kısa bir ad yazın (örn. program). Yalnızca küçük harf (a-z), rakam ve tire.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'program';
+          }
+        | {
+            title?: string | null;
+            /**
+             * Ürünler "Coğrafi İşaretli Ürünler" kaydından gruplanarak otomatik listelenir.
+             */
+            intro?: string | null;
+            /**
+             * İsteğe bağlı. Bu bölüme doğrudan bağlantı vermek için kısa bir ad yazın (örn. program). Yalnızca küçük harf (a-z), rakam ve tire.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'giProducts';
+          }
+        | {
+            title: string;
+            motto?: string | null;
+            /**
+             * Örn. 31 Temmuz 2026 Cuma
+             */
+            dateLabel?: string | null;
+            /**
+             * Örn. 11.00
+             */
+            time?: string | null;
+            venue?: string | null;
+            /**
+             * Örn. Sonuçlar aynı gün açıklanır
+             */
+            resultsLabel?: string | null;
+            /**
+             * Tıklanınca büyüyen afiş görseli.
+             */
+            poster?: (number | null) | Media;
+            application?: {
+              /**
+               * Örn. 13–24 Temmuz 2026
+               */
+              dateLabel?: string | null;
+              /**
+               * Başlıkta "Başvurular …" diye devam eder. Örn. 24 Temmuz'a kadar
+               */
+              deadlineLabel?: string | null;
+              /**
+               * Bu saatten sonra başlık otomatik olarak "Başvurular sona erdi" olur. Saat İstanbul saatine göre girilir.
+               */
+              deadline?: string | null;
+              deadline_tz?: 'Europe/Istanbul' | null;
+              place?: string | null;
+              phone?: string | null;
+              /**
+               * https:// ile başlayan tam adres.
+               */
+              officialSource?: string | null;
+              note?: string | null;
+            };
+            categories?:
+              | {
+                  text: string;
+                  id?: string | null;
+                }[]
+              | null;
+            /**
+             * Sırayla 1., 2., 3. madalya simgesiyle gösterilir.
+             */
+            prizes?:
+              | {
+                  /**
+                   * Örn. Birinci
+                   */
+                  rank: string;
+                  /**
+                   * Örn. 15.000 ₺
+                   */
+                  prize: string;
+                  id?: string | null;
+                }[]
+              | null;
+            rules?:
+              | {
+                  text: string;
+                  id?: string | null;
+                }[]
+              | null;
+            /**
+             * Şartname, başvuru formu vb.
+             */
+            downloads?: (number | Document)[] | null;
+            /**
+             * İsteğe bağlı. Bu bölüme doğrudan bağlantı vermek için kısa bir ad yazın (örn. program). Yalnızca küçük harf (a-z), rakam ve tire.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'competition';
+          }
+        | {
+            title?: string | null;
+            documents?: (number | Document)[] | null;
+            /**
+             * İsteğe bağlı. Bu bölüme doğrudan bağlantı vermek için kısa bir ad yazın (örn. program). Yalnızca küçük harf (a-z), rakam ve tire.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'documentList';
+          }
+        | {
+            title?: string | null;
+            /**
+             * Bilgiler "Site ayarları > İletişim" bölümünden alınır.
+             */
+            showContact?: boolean | null;
+            /**
+             * Google Haritalar'da yeri açın, Paylaş > Harita yerleştir yolunu izleyin ve bağlantıyı (ya da kodun tamamını) buraya yapıştırın. Boş bırakırsanız harita gösterilmez.
+             */
+            mapEmbedUrl?: string | null;
+            /**
+             * İsteğe bağlı. Bu bölüme doğrudan bağlantı vermek için kısa bir ad yazın (örn. program). Yalnızca küçük harf (a-z), rakam ve tire.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'contactMap';
+          }
       )[]
     | null;
   /**
@@ -942,6 +1125,189 @@ export interface Event {
             blockName?: string | null;
             blockType: 'cta';
           }
+        | {
+            title?: string | null;
+            mode: 'upcoming' | 'past' | 'featured' | 'all';
+            /**
+             * Listede gösterilecek en fazla etkinlik sayısı.
+             */
+            limit?: number | null;
+            /**
+             * İsteğe bağlı. Bu bölüme doğrudan bağlantı vermek için kısa bir ad yazın (örn. program). Yalnızca küçük harf (a-z), rakam ve tire.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'eventsList';
+          }
+        | {
+            title?: string | null;
+            /**
+             * En yeni haberler gösterilir. Hepsini göstermek için 0 yazın.
+             */
+            limit?: number | null;
+            showMoreLink?: boolean | null;
+            /**
+             * İsteğe bağlı. Bu bölüme doğrudan bağlantı vermek için kısa bir ad yazın (örn. program). Yalnızca küçük harf (a-z), rakam ve tire.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'newsList';
+          }
+        | {
+            /**
+             * Otomatik: son tarihi gelmemiş veya en fazla 30 gün önce sona ermiş duyurular gösterilir.
+             */
+            mode: 'active' | 'selected';
+            items?: (number | Announcement)[] | null;
+            /**
+             * İsteğe bağlı. Bu bölüme doğrudan bağlantı vermek için kısa bir ad yazın (örn. program). Yalnızca küçük harf (a-z), rakam ve tire.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'announcements';
+          }
+        | {
+            title?: string | null;
+            /**
+             * Programı gösterilecek etkinlik. Etkinlik sayfasında boş bırakırsanız o etkinliğin programı gösterilir; diğer sayfalarda boş bırakırsanız hiçbir şey gösterilmez.
+             */
+            event?: (number | null) | Event;
+            /**
+             * İsteğe bağlı. Bu bölüme doğrudan bağlantı vermek için kısa bir ad yazın (örn. program). Yalnızca küçük harf (a-z), rakam ve tire.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'program';
+          }
+        | {
+            title?: string | null;
+            /**
+             * Ürünler "Coğrafi İşaretli Ürünler" kaydından gruplanarak otomatik listelenir.
+             */
+            intro?: string | null;
+            /**
+             * İsteğe bağlı. Bu bölüme doğrudan bağlantı vermek için kısa bir ad yazın (örn. program). Yalnızca küçük harf (a-z), rakam ve tire.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'giProducts';
+          }
+        | {
+            title: string;
+            motto?: string | null;
+            /**
+             * Örn. 31 Temmuz 2026 Cuma
+             */
+            dateLabel?: string | null;
+            /**
+             * Örn. 11.00
+             */
+            time?: string | null;
+            venue?: string | null;
+            /**
+             * Örn. Sonuçlar aynı gün açıklanır
+             */
+            resultsLabel?: string | null;
+            /**
+             * Tıklanınca büyüyen afiş görseli.
+             */
+            poster?: (number | null) | Media;
+            application?: {
+              /**
+               * Örn. 13–24 Temmuz 2026
+               */
+              dateLabel?: string | null;
+              /**
+               * Başlıkta "Başvurular …" diye devam eder. Örn. 24 Temmuz'a kadar
+               */
+              deadlineLabel?: string | null;
+              /**
+               * Bu saatten sonra başlık otomatik olarak "Başvurular sona erdi" olur. Saat İstanbul saatine göre girilir.
+               */
+              deadline?: string | null;
+              deadline_tz?: 'Europe/Istanbul' | null;
+              place?: string | null;
+              phone?: string | null;
+              /**
+               * https:// ile başlayan tam adres.
+               */
+              officialSource?: string | null;
+              note?: string | null;
+            };
+            categories?:
+              | {
+                  text: string;
+                  id?: string | null;
+                }[]
+              | null;
+            /**
+             * Sırayla 1., 2., 3. madalya simgesiyle gösterilir.
+             */
+            prizes?:
+              | {
+                  /**
+                   * Örn. Birinci
+                   */
+                  rank: string;
+                  /**
+                   * Örn. 15.000 ₺
+                   */
+                  prize: string;
+                  id?: string | null;
+                }[]
+              | null;
+            rules?:
+              | {
+                  text: string;
+                  id?: string | null;
+                }[]
+              | null;
+            /**
+             * Şartname, başvuru formu vb.
+             */
+            downloads?: (number | Document)[] | null;
+            /**
+             * İsteğe bağlı. Bu bölüme doğrudan bağlantı vermek için kısa bir ad yazın (örn. program). Yalnızca küçük harf (a-z), rakam ve tire.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'competition';
+          }
+        | {
+            title?: string | null;
+            documents?: (number | Document)[] | null;
+            /**
+             * İsteğe bağlı. Bu bölüme doğrudan bağlantı vermek için kısa bir ad yazın (örn. program). Yalnızca küçük harf (a-z), rakam ve tire.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'documentList';
+          }
+        | {
+            title?: string | null;
+            /**
+             * Bilgiler "Site ayarları > İletişim" bölümünden alınır.
+             */
+            showContact?: boolean | null;
+            /**
+             * Google Haritalar'da yeri açın, Paylaş > Harita yerleştir yolunu izleyin ve bağlantıyı (ya da kodun tamamını) buraya yapıştırın. Boş bırakırsanız harita gösterilmez.
+             */
+            mapEmbedUrl?: string | null;
+            /**
+             * İsteğe bağlı. Bu bölüme doğrudan bağlantı vermek için kısa bir ad yazın (örn. program). Yalnızca küçük harf (a-z), rakam ve tire.
+             */
+            anchor?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'contactMap';
+          }
       )[]
     | null;
   /**
@@ -1395,6 +1761,118 @@ export interface PagesSelect<T extends boolean = true> {
               id?: T;
               blockName?: T;
             };
+        eventsList?:
+          | T
+          | {
+              title?: T;
+              mode?: T;
+              limit?: T;
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
+        newsList?:
+          | T
+          | {
+              title?: T;
+              limit?: T;
+              showMoreLink?: T;
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
+        announcements?:
+          | T
+          | {
+              mode?: T;
+              items?: T;
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
+        program?:
+          | T
+          | {
+              title?: T;
+              event?: T;
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
+        giProducts?:
+          | T
+          | {
+              title?: T;
+              intro?: T;
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
+        competition?:
+          | T
+          | {
+              title?: T;
+              motto?: T;
+              dateLabel?: T;
+              time?: T;
+              venue?: T;
+              resultsLabel?: T;
+              poster?: T;
+              application?:
+                | T
+                | {
+                    dateLabel?: T;
+                    deadlineLabel?: T;
+                    deadline?: T;
+                    deadline_tz?: T;
+                    place?: T;
+                    phone?: T;
+                    officialSource?: T;
+                    note?: T;
+                  };
+              categories?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              prizes?:
+                | T
+                | {
+                    rank?: T;
+                    prize?: T;
+                    id?: T;
+                  };
+              rules?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              downloads?: T;
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
+        documentList?:
+          | T
+          | {
+              title?: T;
+              documents?: T;
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
+        contactMap?:
+          | T
+          | {
+              title?: T;
+              showContact?: T;
+              mapEmbedUrl?: T;
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
       };
   seo?:
     | T
@@ -1602,6 +2080,118 @@ export interface EventsSelect<T extends boolean = true> {
                     label?: T;
                   };
               background?: T;
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
+        eventsList?:
+          | T
+          | {
+              title?: T;
+              mode?: T;
+              limit?: T;
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
+        newsList?:
+          | T
+          | {
+              title?: T;
+              limit?: T;
+              showMoreLink?: T;
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
+        announcements?:
+          | T
+          | {
+              mode?: T;
+              items?: T;
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
+        program?:
+          | T
+          | {
+              title?: T;
+              event?: T;
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
+        giProducts?:
+          | T
+          | {
+              title?: T;
+              intro?: T;
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
+        competition?:
+          | T
+          | {
+              title?: T;
+              motto?: T;
+              dateLabel?: T;
+              time?: T;
+              venue?: T;
+              resultsLabel?: T;
+              poster?: T;
+              application?:
+                | T
+                | {
+                    dateLabel?: T;
+                    deadlineLabel?: T;
+                    deadline?: T;
+                    deadline_tz?: T;
+                    place?: T;
+                    phone?: T;
+                    officialSource?: T;
+                    note?: T;
+                  };
+              categories?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              prizes?:
+                | T
+                | {
+                    rank?: T;
+                    prize?: T;
+                    id?: T;
+                  };
+              rules?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              downloads?: T;
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
+        documentList?:
+          | T
+          | {
+              title?: T;
+              documents?: T;
+              anchor?: T;
+              id?: T;
+              blockName?: T;
+            };
+        contactMap?:
+          | T
+          | {
+              title?: T;
+              showContact?: T;
+              mapEmbedUrl?: T;
               anchor?: T;
               id?: T;
               blockName?: T;

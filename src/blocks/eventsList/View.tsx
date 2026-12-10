@@ -1,0 +1,90 @@
+import Link from 'next/link'
+import type { Event } from '@/payload-types'
+import { isPastEvent } from '@/lib/events'
+import { formatDateRangeTR } from '@/lib/format'
+import { mediaAlt, mediaUrl } from '@/lib/media'
+
+export type EventsMode = 'upcoming' | 'past' | 'featured' | 'all'
+
+const CARD =
+  'overflow-hidden rounded-2xl border border-[#E4DDC9] bg-[#FCFBF6] transition hover:-translate-y-[5px] hover:shadow-[0_18px_34px_-22px_rgba(22,38,63,.45)]'
+
+function EventCard({ event }: { event: Event }) {
+  const src = mediaUrl(event.coverImage, 'card')
+  return (
+    <article className={CARD}>
+      {src && (
+        <div className="aspect-[4/3] w-full">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={src} alt={mediaAlt(event.coverImage)} loading="lazy" className="h-full w-full object-cover" />
+        </div>
+      )}
+      <div className="px-5 pb-[22px] pt-[18px]">
+        <div className="mb-2 font-heading text-[13px] font-bold uppercase tracking-[0.1em] text-blue-deep">
+          {formatDateRangeTR(event.startDate, event.endDate)}
+        </div>
+        <h3 className="m-0 font-heading text-[19px] font-extrabold text-navy">
+          <Link href={`/etkinlikler/${event.slug}`} className="text-navy no-underline hover:text-coral-deep">
+            {event.title}
+          </Link>
+        </h3>
+        {event.venue && <div className="mt-[6px] font-body text-[14px] text-[#5A6B7E]">📍 {event.venue}</div>}
+        {event.summary && <p className="mb-0 mt-[9px] font-body text-[14.5px] leading-[1.5] text-[#5A6B7E]">{event.summary}</p>}
+      </div>
+    </article>
+  )
+}
+
+function Grid({ events }: { events: Event[] }) {
+  return (
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-[22px]">
+      {events.map((e) => (
+        <EventCard key={e.id} event={e} />
+      ))}
+    </div>
+  )
+}
+
+function Group({ label, events }: { label: string; events: Event[] }) {
+  if (events.length === 0) return null
+  return (
+    <section aria-label={label} className="mb-[38px]">
+      <h3 className="mb-[18px] mt-0 font-heading text-[clamp(22px,2.6vw,28px)] font-extrabold text-navy">{label}</h3>
+      <Grid events={events} />
+    </section>
+  )
+}
+
+/** Pure list view. In `all` mode events are split into upcoming / past via `isPastEvent(now)`. */
+export function EventsListView({
+  title,
+  mode,
+  events,
+  now = new Date(),
+}: {
+  title?: string | null
+  mode: EventsMode
+  events: Event[]
+  now?: Date
+}) {
+  const upcoming = events.filter((e) => !isPastEvent(e, now))
+  const past = events.filter((e) => isPastEvent(e, now))
+
+  return (
+    <div className="mx-auto max-w-[1440px] px-7 py-[clamp(56px,7vw,96px)]">
+      {title && (
+        <h2 className="mb-[34px] mt-0 font-heading text-[clamp(30px,4vw,46px)] font-extrabold leading-[1.05] text-navy">{title}</h2>
+      )}
+      {events.length === 0 ? (
+        <p className="m-0 font-body text-lg text-[#5A6B7E]">Yakında yeni etkinlikler eklenecek.</p>
+      ) : mode === 'all' ? (
+        <>
+          <Group label="Yaklaşan etkinlikler" events={upcoming} />
+          <Group label="Geçmiş etkinlikler" events={past} />
+        </>
+      ) : (
+        <Grid events={events} />
+      )}
+    </div>
+  )
+}

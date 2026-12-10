@@ -1,0 +1,70 @@
+import Link from 'next/link'
+import type { News } from '@/payload-types'
+import { formatDateTR } from '@/lib/format'
+import { mediaAlt, mediaUrl } from '@/lib/media'
+
+/** `limit` 0/empty = all. Cards without a cover simply omit the image. */
+export function NewsListView({
+  title,
+  news,
+  limit,
+  showMoreLink,
+}: {
+  title?: string | null
+  news: News[]
+  limit?: number | null
+  showMoreLink?: boolean | null
+}) {
+  const items = limit && limit > 0 ? news.slice(0, limit) : news
+  if (items.length === 0) return null
+
+  return (
+    <div className="mx-auto max-w-[1440px] px-7 py-[clamp(56px,7vw,96px)]">
+      {title && (
+        <h2 className="mb-[34px] mt-0 font-heading text-[clamp(30px,4vw,46px)] font-extrabold leading-[1.05] text-navy">{title}</h2>
+      )}
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-[22px]">
+        {items.map((n) => {
+          const src = mediaUrl(n.coverImage, 'card')
+          return (
+            <article
+              key={n.id}
+              className="overflow-hidden rounded-2xl border border-[#E4DDC9] bg-[#FCFBF6] transition hover:-translate-y-[3px] hover:shadow-[0_18px_34px_-22px_rgba(22,38,63,.45)]"
+            >
+              {src && (
+                <div className="aspect-[16/10] w-full">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={src} alt={mediaAlt(n.coverImage)} loading="lazy" className="h-full w-full object-cover" />
+                </div>
+              )}
+              <div className="px-[26px] py-[24px]">
+                <div className="mb-2 font-heading text-[13px] font-bold uppercase tracking-[0.1em] text-blue-deep">
+                  {formatDateTR(n.date)}
+                </div>
+                <h3 className="mb-[10px] mt-0 font-heading text-[clamp(19px,2vw,23px)] font-extrabold leading-tight text-navy">
+                  <Link href={`/haberler/${n.slug}`} className="text-navy no-underline hover:text-coral-deep">
+                    {n.title}
+                  </Link>
+                </h3>
+                {n.summary && <p className="mb-4 mt-0 font-body text-[15px] leading-relaxed text-[#5A6B7E]">{n.summary}</p>}
+                <Link
+                  href={`/haberler/${n.slug}`}
+                  className="border-b-2 border-coral pb-[3px] font-heading text-[14px] font-bold text-coral-deep no-underline"
+                >
+                  Devamını Oku →
+                </Link>
+              </div>
+            </article>
+          )
+        })}
+      </div>
+      {showMoreLink && (
+        <div className="mt-[42px] text-center">
+          <Link href="/haberler" className="border-b-2 border-coral pb-[3px] font-heading text-[15px] font-bold text-coral-deep no-underline">
+            Tüm haberler →
+          </Link>
+        </div>
+      )}
+    </div>
+  )
+}

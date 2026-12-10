@@ -4,6 +4,7 @@ import { festival } from '@/content/festival'
 import { gallery } from '@/content/gallery'
 import { flavors } from '@/content/flavors'
 import { Announcements } from '@/components/Announcements'
+import { announcements as staticAnnouncements } from '@/content/news'
 import { Countdown } from '@/components/Countdown'
 import { CollageStrip } from '@/components/CollageStrip'
 import { ImageLightbox } from '@/components/ImageLightbox'
@@ -80,7 +81,7 @@ export default function Home() {
       </section>
 
       {/* DUYURULAR */}
-      <Announcements />
+      <Announcements items={staticAnnouncements.map((a) => ({ ...a, id: a.href }))} />
 
       <Countdown />
 

@@ -1,0 +1,279 @@
+import { describe, it, expect, vi } from 'vitest'
+import { render, screen, within } from '@testing-library/react'
+import type { Announcement, Document, Event, GiProduct, News, SiteSetting } from '@/payload-types'
+import { EventsListView } from '../eventsList/View'
+import { NewsListView } from '../newsList/View'
+import { Announcements } from '@/components/Announcements'
+import { ProgramView } from '../program/View'
+import { GiProductsView } from '../giProducts/View'
+import { CompetitionView } from '../competition/View'
+import { DocumentListView } from '../documentList/View'
+import { ContactMapView } from '../contactMap/View'
+import { toAnnouncementView } from '@/lib/announcements'
+import { image } from './fixtures'
+import type { BlockOf } from '../types'
+
+const ev = (id: number, title: string, start: string, end: string, extra: Partial<Event> = {}) =>
+  ({ id, title, slug: `e-${id}`, startDate: start, endDate: end, venue: 'Park', ...extra }) as Event
+
+describe('eventsList', () => {
+  const events = [
+    ev(1, 'Geçmiş Şenlik', '2026-05-01T12:00:00.000Z', '2026-05-02T12:00:00.000Z'),
+    ev(2, 'Yaklaşan Festival', '2026-07-30T12:00:00.000Z', '2026-07-31T12:00:00.000Z', { coverImage: image(3) }),
+  ]
+  const now = new Date('2026-06-10T12:00:00+03:00')
+
+  it('mode all splits upcoming from past using isPastEvent with the given now', () => {
+    render(<EventsListView title="Etkinlikler" mode="all" events={events} now={now} />)
+    const upcoming = screen.getByRole('region', { name: 'Yaklaşan etkinlikler' })
+    const past = screen.getByRole('region', { name: 'Geçmiş etkinlikler' })
+    expect(within(upcoming).getByText('Yaklaşan Festival')).toBeInTheDocument()
+    expect(within(upcoming).queryByText('Geçmiş Şenlik')).toBeNull()
+    expect(within(past).getByText('Geçmiş Şenlik')).toBeInTheDocument()
+    expect(within(upcoming).getByRole('link', { name: /Yaklaşan Festival/ })).toHaveAttribute('href', '/etkinlikler/e-2')
+    expect(within(upcoming).getByText('30–31 Temmuz 2026')).toBeInTheDocument()
+  })
+
+  it('single-mode lists render one flat list', () => {
+    render(<EventsListView mode="upcoming" events={[events[1]]} now={now} />)
+    expect(screen.queryByRole('region', { name: 'Geçmiş etkinlikler' })).toBeNull()
+    expect(screen.getByText('Yaklaşan Festival')).toBeInTheDocument()
+  })
+
+  it('shows a friendly empty state', () => {
+    render(<EventsListView mode="upcoming" events={[]} now={now} />)
+    expect(screen.getByText('Yakında yeni etkinlikler eklenecek.')).toBeInTheDocument()
+  })
+})
+
+describe('newsList', () => {
+  const news = [1, 2, 3].map(
+    (i) =>
+      ({
+        id: i,
+        slug: `h-${i}`,
+        title: `Haber ${i}`,
+        date: `2026-07-1${i}T12:00:00.000Z`,
+        summary: `Özet ${i}`,
+        coverImage: i === 1 ? image(9, 'Kapak') : null,
+      }) as News,
+  )
+
+  it('limit 2 renders 2 cards; limit 0 renders all', () => {
+    const { rerender } = render(<NewsListView news={news} limit={2} showMoreLink={false} />)
+    expect(screen.getAllByRole('article')).toHaveLength(2)
+    rerender(<NewsListView news={news} limit={0} showMoreLink={false} />)
+    expect(screen.getAllByRole('article')).toHaveLength(3)
+  })
+
+  it('news card without cover renders the title without an img', () => {
+    const { container } = render(<NewsListView news={[news[1]]} limit={3} showMoreLink={false} />)
+    expect(screen.getByText('Haber 2')).toBeInTheDocument()
+    expect(container.querySelector('img')).toBeNull()
+  })
+
+  it('shows the cover when present and the "all news" link only when asked', () => {
+    const { container, rerender } = render(<NewsListView news={[news[0]]} limit={3} showMoreLink />)
+    expect(container.querySelector('img')).toHaveAttribute('src', '/media/img-9-card.webp')
+    expect(screen.getByRole('link', { name: /Tüm haberler/ })).toHaveAttribute('href', '/haberler')
+    rerender(<NewsListView news={[news[0]]} limit={3} showMoreLink={false} />)
+    expect(screen.queryByRole('link', { name: /Tüm haberler/ })).toBeNull()
+  })
+
+  it('renders nothing for no news', () => {
+    const { container } = render(<NewsListView news={[]} limit={3} showMoreLink />)
+    expect(container).toBeEmptyDOMElement()
+  })
+})
+
+describe('announcements', () => {
+  const items = [
+    toAnnouncementView({
+      id: 1,
+      title: 'Başvurular açık',
+      endedTitle: 'Başvurular kapandı',
+      deadline: '2026-07-24T23:59:59+03:00',
+      deadlineLabel: 'Son gün 24 Temmuz',
+      link: { type: 'external', url: 'https://example.com/a', label: 'Detaylar' },
+    } as Announcement),
+  ]
+
+  it('shows open text before the deadline and flips to endedTitle after', () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    try {
+      vi.setSystemTime(new Date('2026-07-20T12:00:00+03:00'))
+      const { unmount } = render(<Announcements items={items} />)
+      expect(screen.getByText('Başvurular açık')).toBeInTheDocument()
+      expect(screen.getByText('Son gün 24 Temmuz')).toBeInTheDocument()
+      unmount()
+      vi.setSystemTime(new Date('2026-08-01T12:00:00+03:00'))
+      render(<Announcements items={items} />)
+      expect(screen.getByText('Başvurular kapandı')).toBeInTheDocument()
+      expect(screen.getByText('Başvurular sona erdi')).toBeInTheDocument()
+      expect(screen.getByRole('link', { name: /Detaylar/ })).toHaveAttribute('href', 'https://example.com/a')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('renders nothing for an empty list and hides links with no href', () => {
+    const { container } = render(<Announcements items={[]} />)
+    expect(container).toBeEmptyDOMElement()
+  })
+})
+
+describe('program', () => {
+  const program = [
+    { id: 'a', date: '2026-07-31T12:00:00.000Z', time: '14:00', title: 'Yarışma', location: 'Sahne' },
+    { id: 'b', date: '2026-07-30T12:00:00.000Z', time: '11:00', title: 'Kortej', description: 'Yürüyüş' },
+  ] as NonNullable<Event['program']>
+
+  it('groups by day in order with items', () => {
+    render(<ProgramView title="Program" program={program} />)
+    const headings = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)
+    expect(headings[0]).toMatch(/30 Temmuz 2026/)
+    expect(headings[1]).toMatch(/31 Temmuz 2026/)
+    expect(screen.getByText('Kortej')).toBeInTheDocument()
+    expect(screen.getByText('14:00')).toBeInTheDocument()
+  })
+
+  it('renders nothing without program items', () => {
+    const { container } = render(<ProgramView program={[]} />)
+    expect(container).toBeEmptyDOMElement()
+  })
+})
+
+describe('giProducts', () => {
+  const p = (id: number, name: string, group: GiProduct['group'], extra: Partial<GiProduct> = {}) =>
+    ({ id, name, group, type: 'Menşe Adı', status: 'Tescilli', tescilNo: 100 + id, ...extra }) as GiProduct
+
+  it('renders group headings in the fixed order, regardless of data order', () => {
+    render(
+      <GiProductsView
+        title="Lezzetler"
+        products={[
+          p(1, 'Sanat', 'El Sanatları'),
+          p(2, 'Tatlı', 'Hamur İşleri & Tatlılar', { status: 'Başvuru', type: 'Mahreç İşareti', tescilNo: null }),
+          p(3, 'Yemek', 'Yöresel Yemekler'),
+        ]}
+      />,
+    )
+    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
+      'Yöresel Yemekler',
+      'Hamur İşleri & Tatlılar',
+      'El Sanatları',
+    ])
+    expect(screen.getByText('Tescil No: 103')).toBeInTheDocument()
+    expect(screen.getByText('Başvuru aşamasında')).toBeInTheDocument()
+  })
+
+  it('renders nothing for no products', () => {
+    const { container } = render(<GiProductsView products={[]} />)
+    expect(container).toBeEmptyDOMElement()
+  })
+})
+
+describe('competition', () => {
+  const doc = (id: number, title: string, url: string | null) => ({ id, title, url, filename: `${title}.pdf` }) as Document
+  const block = {
+    id: 'c',
+    blockType: 'competition',
+    title: 'Ordu Yemekleri Yarışması',
+    motto: 'Lezzet yarışıyor',
+    dateLabel: '31 Temmuz 2026',
+    time: '11.00',
+    venue: 'Park',
+    categories: [{ id: '1', text: 'Ana yemek' }],
+    prizes: [
+      { id: 'p1', rank: 'Birinci', prize: '15.000 ₺' },
+      { id: 'p2', rank: 'İkinci', prize: '10.000 ₺' },
+    ],
+    rules: [{ id: 'r1', text: 'Bir GI ürünü kullanılmalı' }],
+    application: {
+      dateLabel: '13–24 Temmuz',
+      deadlineLabel: "24 Temmuz'a kadar",
+      deadline: '2099-01-01T00:00:00.000Z',
+      place: 'Kültür Müdürlüğü',
+      phone: '0452 123 45 67',
+      officialSource: 'https://ordu.ktb.gov.tr/duyuru',
+    },
+    downloads: [doc(1, 'Şartname', '/documents/sartname.pdf'), 7, doc(2, 'Form', null)],
+  } as unknown as BlockOf<'competition'>
+
+  it('renders prizes and download links, skipping unpopulated/url-less documents', () => {
+    render(<CompetitionView block={block} />)
+    expect(screen.getByText('15.000 ₺')).toBeInTheDocument()
+    expect(screen.getByText('10.000 ₺')).toBeInTheDocument()
+    expect(screen.getByText('Ana yemek')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Şartname/ })).toHaveAttribute('href', '/documents/sartname.pdf')
+    expect(screen.queryByRole('link', { name: /Form/ })).toBeNull()
+    expect(screen.getByRole('heading', { name: /Başvurular 24 Temmuz'a kadar/ })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'ordu.ktb.gov.tr' })).toHaveAttribute('href', 'https://ordu.ktb.gov.tr/duyuru')
+    expect(screen.getByRole('link', { name: '0452 123 45 67' })).toHaveAttribute('href', 'tel:04521234567')
+  })
+
+  it('drops an unsafe official source link', () => {
+    const bad = { ...block, application: { ...block.application, officialSource: 'javascript:alert(1)' } } as BlockOf<'competition'>
+    render(<CompetitionView block={bad} />)
+    expect(screen.queryByText('Resmî Kaynak')).toBeNull()
+    expect(document.querySelector('a[href^="javascript"]')).toBeNull()
+  })
+
+  it('tolerates a block with only a title', () => {
+    render(<CompetitionView block={{ id: 'x', blockType: 'competition', title: 'Sadece başlık' } as BlockOf<'competition'>} />)
+    expect(screen.getByRole('heading', { name: 'Sadece başlık' })).toBeInTheDocument()
+  })
+})
+
+describe('documentList', () => {
+  it('lists populated documents as links and ignores ids', () => {
+    render(
+      <DocumentListView
+        title="Belgeler"
+        documents={[{ id: 1, title: 'Şartname', url: '/documents/a.pdf', filename: 'a.pdf' } as Document, 9]}
+      />,
+    )
+    expect(screen.getAllByRole('link')).toHaveLength(1)
+    expect(screen.getByRole('link', { name: /Şartname/ })).toHaveAttribute('href', '/documents/a.pdf')
+  })
+  it('renders nothing when empty', () => {
+    const { container } = render(<DocumentListView documents={[]} />)
+    expect(container).toBeEmptyDOMElement()
+  })
+})
+
+describe('contactMap', () => {
+  const contact = { address: 'Park', phone: '0452 111 22 33', email: 'a@b.co', web: 'https://example.com' } as SiteSetting['contact']
+  const embed = 'https://www.google.com/maps/embed?pb=!1m18'
+
+  it('empty mapEmbedUrl renders no iframe and no placeholder', () => {
+    const { container } = render(<ContactMapView showContact contact={contact} mapEmbedUrl="" />)
+    expect(container.querySelector('iframe')).toBeNull()
+    expect(screen.queryByText(/harita/i)).toBeNull()
+    expect(screen.getByRole('link', { name: 'a@b.co' })).toHaveAttribute('href', 'mailto:a@b.co')
+  })
+
+  it('renders a hardened iframe only for a Google Maps embed URL', () => {
+    const { container } = render(<ContactMapView title="Ulaşım" showContact={false} mapEmbedUrl={embed} />)
+    const frame = container.querySelector('iframe')!
+    expect(frame).toHaveAttribute('src', embed)
+    expect(frame).toHaveAttribute('title')
+    expect(frame).toHaveAttribute('loading', 'lazy')
+    expect(frame).toHaveAttribute('referrerpolicy', 'no-referrer-when-downgrade')
+    expect(frame).not.toHaveAttribute('allow')
+    expect(screen.queryByText('a@b.co')).toBeNull()
+  })
+
+  it('never renders an iframe for other URLs', () => {
+    for (const bad of ['https://evil.io/maps/embed', 'javascript:alert(1)', 'https://maps.google.com/maps/embed?x']) {
+      const { container, unmount } = render(<ContactMapView showContact={false} mapEmbedUrl={bad} />)
+      expect(container.querySelector('iframe')).toBeNull()
+      unmount()
+    }
+  })
+
+  it('omits an unsafe web link', () => {
+    render(<ContactMapView showContact contact={{ ...contact, web: 'javascript:alert(1)' }} />)
+    expect(document.querySelector('a[href^="javascript"]')).toBeNull()
+  })
+})

@@ -1,8 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { updatedByField } from '../hooks/setUpdatedBy'
 import { contentAccess, contentHooks, contentVersions } from './_shared'
-
-const GROUPS = ['Yöresel Yemekler', 'Hamur İşleri & Tatlılar', 'Ürünler & Turşular', 'El Sanatları']
+import { GI_GROUPS as GROUPS } from '../../lib/gi'
 
 export const GiProducts: CollectionConfig = {
   slug: 'gi-products',
