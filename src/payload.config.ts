@@ -22,9 +22,9 @@ const generateFileURL = ({ filename, prefix }: { filename: string; prefix?: stri
   `${process.env.R2_PUBLIC_URL}/${prefix ? `${prefix}/` : ''}${filename}`
 
 // Same-site only; local dev (no NEXT_PUBLIC_SERVER_URL) still allows localhost.
-const serverOrigins = [process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000']
+const serverOrigins = [new URL(process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').origin]
 
-const filename =fileURLToPath(import.meta.url)
+const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
 export default buildConfig({
