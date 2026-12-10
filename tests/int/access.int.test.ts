@@ -170,6 +170,21 @@ describe('users access control', () => {
     expect(res.docs.map((d) => d.name)).toContain(admin.name)
   })
 
+  it('editor sees colleagues name but not email; own email visible', async () => {
+    const admin = await make('admin@example.com', 'super-admin')
+    const editor = await make('ed@example.com', 'editor')
+    const res = await payload.find({
+      collection: 'users',
+      user: { ...editor, collection: 'users' },
+      overrideAccess: false,
+    })
+    const adminDoc = res.docs.find((d) => d.id === admin.id)
+    const ownDoc = res.docs.find((d) => d.id === editor.id)
+    expect(adminDoc?.name).toBe(admin.name)
+    expect(adminDoc?.email).toBeUndefined()
+    expect(ownDoc?.email).toBe('ed@example.com')
+  })
+
   it('can delete a super admin when another remains', async () => {
     const a = await make('a@example.com', 'super-admin')
     await make('b@example.com', 'super-admin')

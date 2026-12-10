@@ -80,6 +80,19 @@ export const Users: CollectionConfig = {
   },
   fields: [
     {
+      // Override of the built-in auth email field: colleagues may see names
+      // (for "Son düzenleyen") but not each other's email addresses.
+      name: 'email',
+      type: 'email',
+      label: 'E-posta',
+      required: true,
+      unique: true,
+      access: {
+        read: ({ req: { user }, id }) =>
+          Boolean(user) && (user?.role === 'super-admin' || user?.id === id),
+      },
+    },
+    {
       name: 'name',
       type: 'text',
       label: 'Ad Soyad',
