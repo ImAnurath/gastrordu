@@ -44,7 +44,7 @@ describe('buildIcs', () => {
       [{ uid: 'u', title: 'Pide, Fındık; Ezme\nTadım', start: now, end: now }],
       { name: 'n', now },
     )
-    expect(unfold(out)).toContain('SUMMARY:Pide\\, Fındık\; Ezme\\nTadım')
+    expect(unfold(out)).toContain('SUMMARY:Pide\\, Fındık\\; Ezme\\nTadım')
   })
   it('folds long lines at 75 octets without splitting characters', () => {
     const title = 'Fındık şöleni '.repeat(15).slice(0, 200)

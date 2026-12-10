@@ -15,7 +15,7 @@ export type IcsEvent = {
 }
 
 const escapeText = (s: string): string =>
-  s.replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n')
+  s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n')
 
 /** Fold at 75 octets (UTF-8 aware, never splits a character). */
 const fold = (line: string): string => {
@@ -23,7 +23,7 @@ const fold = (line: string): string => {
   let cur = ''
   let bytes = 0
   for (const ch of line) {
-    const b = Buffer.byteLength(ch, 'utf8')
+    const b = new TextEncoder().encode(ch).length
     const limit = out.length === 0 ? 75 : 74 // continuation lines carry a leading space
     if (bytes + b > limit) {
       out.push(cur)
