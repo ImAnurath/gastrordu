@@ -1,7 +1,8 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { createPortal } from 'react-dom'
+import { useState } from 'react'
+import { BlurImage } from './BlurImage'
+import { Lightbox } from './Lightbox'
 
 /**
  * Renders an image inside a clickable trigger; clicking opens the full image in
@@ -12,66 +13,27 @@ export function ImageLightbox({
   alt,
   triggerClassName,
   imgClassName,
+  blur,
 }: {
   src: string
   alt: string
   triggerClassName?: string
   imgClassName?: string
+  blur?: string
 }) {
-  const [open, setOpen] = useState(false)
-
-  useEffect(() => {
-    if (!open) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false)
-    }
-    document.addEventListener('keydown', onKey)
-    const prevOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = prevOverflow
-    }
-  }, [open])
+  const [index, setIndex] = useState<number | null>(null)
 
   return (
     <>
       <button
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={() => setIndex(0)}
         aria-label={alt ? `${alt} — büyütmek için tıklayın` : 'Görseli büyüt'}
         className={triggerClassName}
       >
-        <img src={src} alt={alt} className={imgClassName} />
+        <BlurImage src={src} alt={alt} blur={blur} loading="eager" imgClassName={imgClassName} />
       </button>
-
-      {open &&
-        createPortal(
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label={alt}
-            onClick={() => setOpen(false)}
-            className="fixed inset-0 z-[100] flex cursor-zoom-out items-center justify-center bg-navy/85 p-4 backdrop-blur-sm [animation:lightboxIn_.2s_ease]"
-          >
-            {/* stop propagation so clicking the image itself doesn't close it */}
-            <img
-              src={src}
-              alt={alt}
-              onClick={(e) => e.stopPropagation()}
-              className="max-h-[90vh] max-w-[94vw] cursor-default rounded-[14px] shadow-[0_30px_80px_-20px_rgba(0,0,0,.6)]"
-            />
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              aria-label="Kapat"
-              className="absolute right-5 top-5 flex h-11 w-11 items-center justify-center rounded-full bg-cream/95 text-[24px] font-bold leading-none text-navy shadow-lg transition hover:bg-cream"
-            >
-              ×
-            </button>
-          </div>,
-          document.body,
-        )}
+      <Lightbox items={[{ src, alt }]} index={index} onClose={() => setIndex(null)} onIndexChange={setIndex} />
     </>
   )
 }

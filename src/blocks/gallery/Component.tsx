@@ -16,6 +16,7 @@ export function GalleryBlockComponent({ block, images }: { block: BlockOf<'galle
     items.push({
       id: String(m.id),
       image: src,
+      full: mediaUrl(m, 'hero') ?? src,
       caption: m.caption || mediaAlt(m),
       category: m.category ?? undefined,
       blur: m.blurDataURL ?? undefined,

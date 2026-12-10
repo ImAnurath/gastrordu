@@ -7,7 +7,7 @@ import { PageHeader } from '@/components/PageHeader'
 import { RichText } from '@/components/RichText'
 import { findRedirect, getNewsBySlug, listAllSlugs } from '@/lib/cms'
 import { formatDateTR } from '@/lib/format'
-import { mediaAlt, mediaUrl } from '@/lib/media'
+import { mediaAlt, mediaBlur, mediaUrl } from '@/lib/media'
 import { docPath } from '@/lib/preview'
 import { isDraftRequest, metadataFor } from '@/lib/route-helpers'
 import type { LinkValue } from '@/payload/fields/link'
@@ -82,6 +82,7 @@ export default async function NewsArticle({ params }: Props) {
             <ImageLightbox
               src={mediaUrl(item.coverImage) ?? cover}
               alt={mediaAlt(item.coverImage)}
+              blur={mediaBlur(item.coverImage)}
               triggerClassName="group relative block w-full max-w-[440px] cursor-zoom-in overflow-hidden rounded-[18px] shadow-[0_30px_60px_-30px_rgba(22,38,63,.4)]"
               imgClassName="h-auto w-full transition duration-300 group-hover:scale-[1.02]"
             />

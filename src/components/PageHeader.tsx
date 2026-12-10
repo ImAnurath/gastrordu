@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import type { Media } from '@/payload-types'
-import { mediaAlt, mediaUrl } from '@/lib/media'
+import { mediaAlt, mediaBlur, mediaUrl } from '@/lib/media'
 import { ImageLightbox } from './ImageLightbox'
 
 export type Crumb = { label: string; href?: string }
@@ -60,6 +60,7 @@ export function PageHeader({
             <ImageLightbox
               src={mediaUrl(image) ?? src}
               alt={mediaAlt(image)}
+              blur={mediaBlur(image)}
               triggerClassName="group relative block w-full max-w-[420px] cursor-zoom-in overflow-hidden rounded-[18px] shadow-[0_30px_60px_-30px_rgba(0,0,0,.6)]"
               imgClassName="h-auto w-full transition duration-300 group-hover:scale-[1.02]"
             />

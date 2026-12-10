@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { BlurImage } from './BlurImage'
+import { Lightbox } from './Lightbox'
 
 export type GalleryEntry = {
   id: string | number
@@ -10,6 +11,8 @@ export type GalleryEntry = {
   category?: string
   tag?: string
   blur?: string
+  /** Larger image for the lightbox; falls back to `image`. */
+  full?: string
 }
 
 const CATEGORY_LABELS: Record<string, string> = {
@@ -25,6 +28,7 @@ type Filter = string
 
 export function Gallery({ items }: { items: GalleryEntry[] }) {
   const [filter, setFilter] = useState<Filter>('all')
+  const [open, setOpen] = useState<number | null>(null)
 
   // Distinct categories present, in first-seen order, for the filter chips.
   const categories = items.reduce<string[]>((acc, i) => {
@@ -55,12 +59,17 @@ export function Gallery({ items }: { items: GalleryEntry[] }) {
       )}
 
       <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-[22px]">
-        {shown.map((item) => (
+        {shown.map((item, idx) => (
           <figure
             key={item.id}
             className="m-0 overflow-hidden rounded-2xl border border-[#E4DDC9] bg-[#FCFBF6] transition hover:-translate-y-[5px] hover:shadow-[0_18px_34px_-22px_rgba(22,38,63,.45)]"
           >
-            <div className="relative aspect-[4/3] w-full">
+            <button
+              type="button"
+              onClick={() => setOpen(idx)}
+              aria-label={`${item.caption} — büyütmek için tıklayın`}
+              className="relative block aspect-[4/3] w-full cursor-zoom-in border-0 bg-transparent p-0"
+            >
               <BlurImage
                 src={item.image}
                 alt={item.caption}
@@ -73,7 +82,7 @@ export function Gallery({ items }: { items: GalleryEntry[] }) {
                   {item.tag ?? labelOf(item.category as string)}
                 </span>
               )}
-            </div>
+            </button>
             {item.caption && (
               <figcaption className="px-[22px] pb-6 pt-5 font-heading text-[20px] font-[800] text-navy">
                 {item.caption}
@@ -82,6 +91,13 @@ export function Gallery({ items }: { items: GalleryEntry[] }) {
           </figure>
         ))}
       </div>
+
+      <Lightbox
+        items={shown.map((i) => ({ src: i.full ?? i.image, alt: i.caption, caption: i.caption || undefined }))}
+        index={open}
+        onClose={() => setOpen(null)}
+        onIndexChange={setOpen}
+      />
     </div>
   )
 }
