@@ -65,6 +65,10 @@ export default buildConfig({
   ],
   editor: lexicalEditor(),
   db: postgresAdapter({
+    // Schema changes ship as committed migrations (src/migrations), applied by `npm run ci`
+    // during the Vercel build. Never auto-push the schema outside local dev.
+    push: process.env.NODE_ENV !== 'production',
+    migrationDir: path.resolve(dirname, 'migrations'),
     pool: {
       connectionString: requireEnv('DATABASE_URL'),
     },

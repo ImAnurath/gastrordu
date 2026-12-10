@@ -1,39 +1,90 @@
 # GastroOrdu
 
-Official website for the **YEDAŞ Gastro Ordu Turizm & Gastronomi Festivali** (30–31 July 2026, Ordu, Turkey). Turkish-only static marketing site.
+Website for the **YEDAŞ Gastro Ordu Turizm & Gastronomi Festivali** (Ordu, Turkey). Turkish-only, content managed through a Payload CMS admin panel at `/admin`.
 
 ## Stack
 
-- **Next.js 16** (App Router, Turbopack) · React 19
-- **Tailwind CSS v3** (design tokens: `cream`, `navy`, `olive`, `olive-deep`, `bronze`, `olive-light`; fonts: Archivo / Source Serif 4)
+- **Next.js 16** (App Router, Turbopack) · React 19 · Tailwind CSS v3
+- **Payload CMS 3** (Postgres adapter, Lexical editor, S3/R2 storage plugin)
 - **Vitest 4** + Testing Library
 
-## Pages
+## Running locally
 
-Public marketing pages only: `/`, `/festival`, `/program`, `/lezzetler`, `/iletisim`. All content is static and lives in `src/content/`.
-
-## Local setup
+Requires Node 24 and a local Postgres.
 
 ```bash
 npm install
-npm run dev    # http://localhost:3000
+cp .env.example .env      # fill in DATABASE_URL, PAYLOAD_SECRET, NEXT_PUBLIC_SERVER_URL
+npm run dev               # http://localhost:3000, admin at /admin
+npm run seed              # optional: load the initial site content into an empty DB
 ```
 
-No environment variables or database are required.
+In development Payload pushes schema changes to the database automatically. When you change a collection, global or block, generate a migration and commit it:
+
+```bash
+npm run payload migrate:create <name>
+npm run generate:types
+```
+
+Leave `R2_BUCKET` empty locally and uploads are stored on disk in `.uploads/`.
+
+## Environment variables
+
+| Variable | Required | Notes |
+| --- | --- | --- |
+| `DATABASE_URL` | yes | Postgres connection string (Neon in production). |
+| `PAYLOAD_SECRET` | yes | Long random string, e.g. `openssl rand -hex 32`. |
+| `NEXT_PUBLIC_SERVER_URL` | yes | Exact public origin, no trailing slash. CSRF and CORS allow this single origin, so if both `www` and the apex domain exist, redirect one to the other in Vercel. |
+| `R2_BUCKET` | production | Bucket name. Empty = local disk storage. |
+| `R2_ENDPOINT` | production | `https://<account-id>.r2.cloudflarestorage.com` |
+| `R2_ACCESS_KEY_ID` | production | R2 API token (Object Read & Write on the bucket). |
+| `R2_SECRET_ACCESS_KEY` | production | Same token. |
+| `R2_PUBLIC_URL` | production | Public custom domain of the bucket, e.g. `https://media.example.com`. |
+| `DATABASE_URL_TEST` | tests only | Database used by `npm run test:int`. |
 
 ## Tests
 
 ```bash
-npm test            # full Vitest suite
-npm run test:watch
+npm test            # unit tests
+npm run test:int    # integration tests (needs DATABASE_URL_TEST)
 ```
 
-## Deploy (Vercel)
+## Deploy (Vercel + Neon + Cloudflare R2)
 
-1. Build locally to catch type errors: `npm run build`.
-2. Push to GitHub and import the repo into Vercel. No env vars or database are needed.
+1. **Database:** create a Neon project and copy its connection string into `DATABASE_URL`.
+2. **Media:** create an R2 bucket, attach a public custom domain to it (this is `R2_PUBLIC_URL`; do not use the rate-limited `r2.dev` URL), and create an API token with Object Read & Write. Add this CORS policy to the bucket so `/admin` can upload directly from the browser (replace the origin with `NEXT_PUBLIC_SERVER_URL`):
 
-> **Note:** The online stand-application system (wizard, status lookup, admin panel, Postgres/Prisma, email, PDF/Excel) was removed on 2026-07-08. If it is ever reinstated, see git history and `Docs/superpowers/specs/2026-07-08-remove-online-applications-design.md`.
+   ```json
+   [
+     {
+       "AllowedOrigins": ["https://example.com"],
+       "AllowedMethods": ["GET", "HEAD", "PUT"],
+       "AllowedHeaders": ["content-type", "if-none-match"],
+       "ExposeHeaders": ["ETag"],
+       "MaxAgeSeconds": 3600
+     }
+   ]
+   ```
+
+3. **Vercel project:** import the repo, then set
+   - Node.js version: **24.x** (also pinned in `package.json` `engines`)
+   - Build command: **`npm run ci`**. It runs `payload migrate` (applies committed migrations in `src/migrations`) and then `next build`, so a failed migration fails the deploy before anything goes live.
+   - Environment variables: everything in the table above except `DATABASE_URL_TEST`.
+4. **Deploy**, then open `/admin`. On an empty database it shows the "create first user" screen; that account is the first Süper Yönetici.
+5. **Seed once (optional):** to load the initial content into the production database, run from a trusted machine with production `DATABASE_URL`, `PAYLOAD_SECRET` and R2 variables in the environment:
+
+   ```bash
+   SEED_ALLOW_PRODUCTION=1 npm run seed
+   ```
+
+   (`payload run` drops CLI flags, hence the env form.) Do not run it again later; it is meant for an empty database.
+
+Schema in production is never pushed automatically: `push` is disabled when `NODE_ENV=production`, and migrations run only from the build step. Migrations are deliberately not run at server start (`prodMigrations`), to avoid cold-start cost and concurrent runs across serverless instances.
+
+### Notes
+
+- The security headers include `Strict-Transport-Security` with `preload`. Submitting the domain to the browser HSTS preload list is a separate, hard-to-reverse decision for the domain owner.
+- **Backups:** Neon keeps history for point-in-time restore (window depends on plan). To recover, restore to a branch/timestamp from the Neon console and point `DATABASE_URL` at it. Uploaded files live in R2 and are not covered by Neon restores.
 
 ## Launch open items
 
