@@ -2,7 +2,7 @@ import type { CollectionConfig } from 'payload'
 import { isLoggedIn } from '../access'
 import { revalidateCollection } from '../hooks/revalidate'
 import { setUpdatedBy, updatedByField } from '../hooks/setUpdatedBy'
-import { DOC_MIME, enforceFileSize } from '../validation/uploads'
+import { DOC_MIME, enforceFileSize, uploadDir } from '../validation/uploads'
 
 const revalidate = revalidateCollection('documents')
 
@@ -17,7 +17,7 @@ export const Documents: CollectionConfig = {
     delete: isLoggedIn,
   },
   upload: {
-    staticDir: '.uploads/documents',
+    staticDir: uploadDir('documents'),
     mimeTypes: [...DOC_MIME],
   },
   hooks: {

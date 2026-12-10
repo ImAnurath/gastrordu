@@ -2,7 +2,7 @@ import type { CollectionConfig, TextFieldSingleValidation } from 'payload'
 import { isLoggedIn } from '../access'
 import { revalidateCollection } from '../hooks/revalidate'
 import { setUpdatedBy, updatedByField } from '../hooks/setUpdatedBy'
-import { enforceFileSize, IMAGE_MIME, VIDEO_MIME } from '../validation/uploads'
+import { enforceFileSize, IMAGE_MIME, uploadDir, VIDEO_MIME } from '../validation/uploads'
 
 const revalidate = revalidateCollection('media')
 
@@ -17,7 +17,7 @@ export const Media: CollectionConfig = {
     delete: isLoggedIn,
   },
   upload: {
-    staticDir: '.uploads/media',
+    staticDir: uploadDir('media'),
     mimeTypes: [...IMAGE_MIME, ...VIDEO_MIME],
     imageSizes: [
       { name: 'thumbnail', width: 400, formatOptions: { format: 'webp' } },

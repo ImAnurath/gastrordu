@@ -8,6 +8,10 @@ export const DOC_MIME: readonly string[] = [
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
 ]
 
+/** Tests write to their own folder so they never clash with (or delete) files of the dev database. */
+export const uploadDir = (kind: 'media' | 'documents'): string =>
+  process.env.NODE_ENV === 'test' ? `.uploads-test/${kind}` : `.uploads/${kind}`
+
 const MB = 1024 * 1024
 export const MAX_BYTES = {
   image: 15 * MB,

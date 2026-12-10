@@ -1,7 +1,25 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { Announcements } from '../Announcements'
-import { announcements } from '@/content/news'
+
+const announcements = [
+  {
+    title: 'Ordu Yemekleri Yarışması başvuruları açık',
+    endedTitle: 'Ordu Yemekleri Yarışması başvuruları sona erdi',
+    deadline: '2026-07-24T23:59:59+03:00',
+    deadlineLabel: 'Son gün 24 Temmuz',
+    href: '/yarisma',
+    linkLabel: 'Yarışma Detayları',
+  },
+  {
+    title: 'Stant başvuruları devam ediyor',
+    endedTitle: 'Stant başvuruları sona erdi',
+    deadline: '2026-07-17T18:00:00+03:00',
+    deadlineLabel: 'Son gün 17 Temmuz',
+    href: '/haberler/stant-basvurulari-basladi',
+    linkLabel: 'Duyuruyu Oku',
+  },
+]
 
 const items = announcements.map((a) => ({ ...a, id: a.href }))
 

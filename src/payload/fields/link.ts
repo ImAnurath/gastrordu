@@ -11,6 +11,9 @@ export type LinkValue = {
   label?: string | null
 }
 
+/** Links may point outside the site, to mailto:/tel:, or to site paths such as /etkinlikler (archive routes have no document). */
+const LINK_URL_OPTS = { allowMailTel: true, allowRelative: true } as const
+
 export const linkGroup = (name = 'link', label = 'Bağlantı'): Field => ({
   name,
   type: 'group',
@@ -38,11 +41,11 @@ export const linkGroup = (name = 'link', label = 'Bağlantı'): Field => ({
       type: 'text',
       label: 'Web adresi (URL)',
       validate: validateUrl({
-        allowMailTel: true,
+        ...LINK_URL_OPTS,
         requiredWhen: (sibling) => (sibling as { type?: string } | undefined)?.type === 'external',
       }),
       admin: {
-        description: 'https:// ile başlayan tam adres.',
+        description: 'https:// ile başlayan tam adres (ya da /etkinlikler gibi site içi yol).',
         condition: (_, sibling) => sibling?.type === 'external',
       },
     },
@@ -55,7 +58,7 @@ const PREFIX = { events: '/etkinlikler', news: '/haberler' } as const
 export const resolveLinkHref = (link: LinkValue | null | undefined): string | null => {
   if (!link) return null
   if (link.type === 'external') {
-    return link.url && isSafeUrl(link.url, { allowMailTel: true }) ? link.url : null
+    return link.url && isSafeUrl(link.url, LINK_URL_OPTS) ? link.url : null
   }
   const ref = link.reference
   if (!ref || typeof ref.value !== 'object' || !ref.value?.slug) return null

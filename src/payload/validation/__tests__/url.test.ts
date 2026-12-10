@@ -44,6 +44,20 @@ describe('isSafeUrl', () => {
   })
 })
 
+describe('isSafeUrl allowRelative', () => {
+  it('accepts site paths only when asked', () => {
+    expect(isSafeUrl('/etkinlikler')).toBe(false)
+    expect(isSafeUrl('/etkinlikler#program', { allowRelative: true })).toBe(true)
+  })
+  it.each(['//evil.com', '/\\evil.com', '/a b', '/a\nb', 'etkinlikler'])('rejects %j', (v) => {
+    expect(isSafeUrl(v, { allowRelative: true })).toBe(false)
+  })
+  it('resolveLinkHref passes through relative external links', () => {
+    expect(resolveLinkHref({ type: 'external', url: '/etkinlikler' })).toBe('/etkinlikler')
+    expect(resolveLinkHref({ type: 'external', url: '//evil.com' })).toBeNull()
+  })
+})
+
 describe('resolveLinkHref', () => {
   it('returns null for unsafe external urls', () => {
     expect(resolveLinkHref({ type: 'external', url: 'javascript:alert(1)' })).toBeNull()

@@ -15,6 +15,7 @@ build/
 
 # Local Payload uploads (used when R2 is not configured)
 /.uploads/
+/.uploads-test/
 
 # OS / editor
 .DS_Store

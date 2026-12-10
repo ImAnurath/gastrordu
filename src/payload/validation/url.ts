@@ -2,10 +2,15 @@ export const URL_MESSAGE = 'Adres https:// ile başlamalıdır.'
 export const REQUIRED_MESSAGE = 'Bu alan zorunludur.'
 
 /** True only for absolute http(s) URLs (plus mailto:/tel: when asked). */
-export const isSafeUrl = (value: unknown, opts: { allowMailTel?: boolean } = {}): boolean => {
+export const isSafeUrl = (
+  value: unknown,
+  opts: { allowMailTel?: boolean; allowRelative?: boolean } = {},
+): boolean => {
   if (typeof value !== 'string') return false
   // Reject leading/trailing whitespace outright: browsers strip it, URL() hides it.
   if (value !== value.trim()) return false
+  // Site-relative paths ("/etkinlikler#program"); never "//host" (protocol-relative) or backslashes.
+  if (opts.allowRelative && value.startsWith('/')) return !value.startsWith('//') && !/[\\\s\u0000-\u001f]/.test(value)
   let protocol: string
   try {
     protocol = new URL(value).protocol
@@ -25,7 +30,7 @@ type ValidatorOptions = { required?: boolean; siblingData?: unknown }
  * (or `requiredWhen` for conditionally required fields), then checks the URL.
  */
 export const validateUrl =
-  (opts: { allowMailTel?: boolean; requiredWhen?: (sibling: unknown) => boolean } = {}) =>
+  (opts: { allowMailTel?: boolean; allowRelative?: boolean; requiredWhen?: (sibling: unknown) => boolean } = {}) =>
   (value: string | string[] | null | undefined, options?: ValidatorOptions): true | string => {
     const isRequired = opts.requiredWhen ? opts.requiredWhen(options?.siblingData) : options?.required
     if (!value || Array.isArray(value)) return isRequired ? REQUIRED_MESSAGE : true

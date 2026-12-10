@@ -30,6 +30,8 @@ export const GiProducts: CollectionConfig = {
     {
       name: 'status',
       type: 'select',
+      // Without this the DB enum is `enum_gi_products_status`, which collides with the drafts `_status` enum.
+      enumName: 'enum_gi_products_registration_status',
       label: 'Durum',
       required: true,
       options: [

@@ -199,7 +199,7 @@ export interface Page {
                           value: number | News;
                         } | null);
                     /**
-                     * https:// ile başlayan tam adres.
+                     * https:// ile başlayan tam adres (ya da /etkinlikler gibi site içi yol).
                      */
                     url?: string | null;
                     label?: string | null;
@@ -276,7 +276,7 @@ export interface Page {
                     value: number | News;
                   } | null);
               /**
-               * https:// ile başlayan tam adres.
+               * https:// ile başlayan tam adres (ya da /etkinlikler gibi site içi yol).
                */
               url?: string | null;
               label?: string | null;
@@ -348,7 +348,7 @@ export interface Page {
                           value: number | News;
                         } | null);
                     /**
-                     * https:// ile başlayan tam adres.
+                     * https:// ile başlayan tam adres (ya da /etkinlikler gibi site içi yol).
                      */
                     url?: string | null;
                     label?: string | null;
@@ -372,7 +372,7 @@ export interface Page {
                     value: number | News;
                   } | null);
               /**
-               * https:// ile başlayan tam adres.
+               * https:// ile başlayan tam adres (ya da /etkinlikler gibi site içi yol).
                */
               url?: string | null;
               label?: string | null;
@@ -461,7 +461,7 @@ export interface Page {
                     value: number | News;
                   } | null);
               /**
-               * https:// ile başlayan tam adres.
+               * https:// ile başlayan tam adres (ya da /etkinlikler gibi site içi yol).
                */
               url?: string | null;
               label?: string | null;
@@ -849,7 +849,7 @@ export interface Event {
                           value: number | News;
                         } | null);
                     /**
-                     * https:// ile başlayan tam adres.
+                     * https:// ile başlayan tam adres (ya da /etkinlikler gibi site içi yol).
                      */
                     url?: string | null;
                     label?: string | null;
@@ -926,7 +926,7 @@ export interface Event {
                     value: number | News;
                   } | null);
               /**
-               * https:// ile başlayan tam adres.
+               * https:// ile başlayan tam adres (ya da /etkinlikler gibi site içi yol).
                */
               url?: string | null;
               label?: string | null;
@@ -998,7 +998,7 @@ export interface Event {
                           value: number | News;
                         } | null);
                     /**
-                     * https:// ile başlayan tam adres.
+                     * https:// ile başlayan tam adres (ya da /etkinlikler gibi site içi yol).
                      */
                     url?: string | null;
                     label?: string | null;
@@ -1022,7 +1022,7 @@ export interface Event {
                     value: number | News;
                   } | null);
               /**
-               * https:// ile başlayan tam adres.
+               * https:// ile başlayan tam adres (ya da /etkinlikler gibi site içi yol).
                */
               url?: string | null;
               label?: string | null;
@@ -1111,7 +1111,7 @@ export interface Event {
                     value: number | News;
                   } | null);
               /**
-               * https:// ile başlayan tam adres.
+               * https:// ile başlayan tam adres (ya da /etkinlikler gibi site içi yol).
                */
               url?: string | null;
               label?: string | null;
@@ -1368,7 +1368,7 @@ export interface News {
           value: number | News;
         } | null);
     /**
-     * https:// ile başlayan tam adres.
+     * https:// ile başlayan tam adres (ya da /etkinlikler gibi site içi yol).
      */
     url?: string | null;
     label?: string | null;
@@ -1447,7 +1447,7 @@ export interface Announcement {
           value: number | News;
         } | null);
     /**
-     * https:// ile başlayan tam adres.
+     * https:// ile başlayan tam adres (ya da /etkinlikler gibi site içi yol).
      */
     url?: string | null;
     label?: string | null;
@@ -2448,7 +2448,7 @@ export interface SiteSetting {
                 value: number | News;
               } | null);
           /**
-           * https:// ile başlayan tam adres.
+           * https:// ile başlayan tam adres (ya da /etkinlikler gibi site içi yol).
            */
           url?: string | null;
           label?: string | null;
@@ -2476,7 +2476,7 @@ export interface SiteSetting {
                   value: number | News;
                 } | null);
             /**
-             * https:// ile başlayan tam adres.
+             * https:// ile başlayan tam adres (ya da /etkinlikler gibi site içi yol).
              */
             url?: string | null;
             label?: string | null;
