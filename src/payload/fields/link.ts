@@ -37,7 +37,10 @@ export const linkGroup = (name = 'link', label = 'Bağlantı'): Field => ({
       name: 'url',
       type: 'text',
       label: 'Web adresi (URL)',
-      validate: validateUrl({ allowMailTel: true }),
+      validate: validateUrl({
+        allowMailTel: true,
+        requiredWhen: (sibling) => (sibling as { type?: string } | undefined)?.type === 'external',
+      }),
       admin: {
         description: 'https:// ile başlayan tam adres.',
         condition: (_, sibling) => sibling?.type === 'external',

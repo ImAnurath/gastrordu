@@ -124,6 +124,24 @@ describe('content model', () => {
     ).rejects.toMatchObject(fieldError(/Bitiş tarihi başlangıç tarihinden önce olamaz/))
   })
 
+  it('rejects an empty social url when publishing site settings', async () => {
+    await expect(
+      payload.updateGlobal({
+        slug: 'site-settings',
+        data: { socials: [{ platform: 'instagram', url: '' }], _status: 'published' },
+      }),
+    ).rejects.toMatchObject(fieldError(/Bu alan zorunludur/))
+  })
+
+  it('rejects an external link without url when publishing', async () => {
+    await expect(
+      payload.updateGlobal({
+        slug: 'site-settings',
+        data: { menu: [{ link: { type: 'external', url: '', label: 'X' } }], _status: 'published' },
+      }),
+    ).rejects.toMatchObject(fieldError(/Bu alan zorunludur/))
+  })
+
   it('hides draft pages from anonymous readers', async () => {
     await payload.create({
       collection: 'pages',

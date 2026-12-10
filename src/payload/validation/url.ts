@@ -1,4 +1,5 @@
 export const URL_MESSAGE = 'Adres https:// ile başlamalıdır.'
+export const REQUIRED_MESSAGE = 'Bu alan zorunludur.'
 
 /** True only for absolute http(s) URLs (plus mailto:/tel: when asked). */
 export const isSafeUrl = (value: unknown, opts: { allowMailTel?: boolean } = {}): boolean => {
@@ -17,10 +18,16 @@ export const isSafeUrl = (value: unknown, opts: { allowMailTel?: boolean } = {})
   return allowed.includes(protocol)
 }
 
-/** Payload text validator: empty is fine, otherwise must be a safe URL. */
+type ValidatorOptions = { required?: boolean; siblingData?: unknown }
+
+/**
+ * Payload text validator replacing the default one: honors the field's `required`
+ * (or `requiredWhen` for conditionally required fields), then checks the URL.
+ */
 export const validateUrl =
-  (opts: { allowMailTel?: boolean } = {}) =>
-  (value: string | string[] | null | undefined): true | string => {
-    if (!value || Array.isArray(value)) return true
+  (opts: { allowMailTel?: boolean; requiredWhen?: (sibling: unknown) => boolean } = {}) =>
+  (value: string | string[] | null | undefined, options?: ValidatorOptions): true | string => {
+    const isRequired = opts.requiredWhen ? opts.requiredWhen(options?.siblingData) : options?.required
+    if (!value || Array.isArray(value)) return isRequired ? REQUIRED_MESSAGE : true
     return isSafeUrl(value, opts) ? true : URL_MESSAGE
   }

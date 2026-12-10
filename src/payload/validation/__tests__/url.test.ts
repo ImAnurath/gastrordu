@@ -1,6 +1,21 @@
 import { describe, expect, it } from 'vitest'
 import { resolveLinkHref } from '../../fields/link'
-import { isSafeUrl } from '../url'
+import { isSafeUrl, validateUrl } from '../url'
+
+describe('validateUrl required handling', () => {
+  it('rejects empty when required', () => {
+    expect(validateUrl()('', { required: true })).toBe('Bu alan zorunludur.')
+    expect(validateUrl()(undefined, { required: true })).toBe('Bu alan zorunludur.')
+  })
+  it('allows empty when optional', () => {
+    expect(validateUrl()('', { required: false })).toBe(true)
+  })
+  it('requiredWhen follows sibling data', () => {
+    const v = validateUrl({ requiredWhen: (s) => (s as { type?: string }).type === 'external' })
+    expect(v('', { siblingData: { type: 'external' } })).toBe('Bu alan zorunludur.')
+    expect(v('', { siblingData: { type: 'internal' } })).toBe(true)
+  })
+})
 
 describe('isSafeUrl', () => {
   it.each([
