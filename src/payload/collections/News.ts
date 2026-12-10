@@ -3,15 +3,21 @@ import { linkGroup } from '../fields/link'
 import { seoGroup } from '../fields/seo'
 import { slugField } from '../fields/slug'
 import { updatedByField } from '../hooks/setUpdatedBy'
+import { previewUrl } from '../../lib/preview'
 import { contentAccess, contentHooks, contentVersions } from './_shared'
 
 export const News: CollectionConfig = {
   slug: 'news',
   labels: { singular: 'Haber', plural: 'Haberler' },
-  admin: { group: 'İçerik', useAsTitle: 'title', defaultColumns: ['title', 'date', '_status'] },
+  admin: {
+    group: 'İçerik',
+    useAsTitle: 'title',
+    defaultColumns: ['title', 'date', '_status'],
+    preview: (doc) => previewUrl('news', doc?.slug as string | undefined),
+  },
   access: contentAccess,
   versions: contentVersions,
-  hooks: contentHooks,
+  hooks: contentHooks('news'),
   fields: [
     { name: 'title', type: 'text', label: 'Başlık', required: true },
     slugField(),

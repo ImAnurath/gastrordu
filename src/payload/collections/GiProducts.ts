@@ -13,7 +13,7 @@ export const GiProducts: CollectionConfig = {
   },
   access: contentAccess,
   versions: contentVersions,
-  hooks: contentHooks,
+  hooks: contentHooks('gi-products'),
   fields: [
     { name: 'name', type: 'text', label: 'Ürün adı', required: true },
     { name: 'tescilNo', type: 'number', label: 'Tescil no', admin: { description: 'İsteğe bağlı.' } },

@@ -23,6 +23,9 @@ export default defineConfig(({ mode }) => {
     },
     resolve: {
       alias: {
+        // `server-only` throws unless resolved with the react-server condition (Next does
+        // that); tests import server modules directly, so point it at its no-op entry.
+        'server-only': fileURLToPath(new URL('./node_modules/server-only/empty.js', import.meta.url)),
         '@payload-config': fileURLToPath(new URL('./src/payload.config.ts', import.meta.url)),
         '@': fileURLToPath(new URL('./src', import.meta.url)),
       },

@@ -1,6 +1,7 @@
 import type { GlobalConfig } from 'payload'
 import { isLoggedIn } from '../access'
 import { linkGroup } from '../fields/link'
+import { revalidateGlobal } from '../hooks/revalidate'
 import { updatedByField } from '../hooks/setUpdatedBy'
 import { validateUrl } from '../validation/url'
 
@@ -17,6 +18,7 @@ export const SiteSettings: GlobalConfig = {
         return data
       },
     ],
+    afterChange: [revalidateGlobal().afterChange],
   },
   fields: [
     { name: 'siteName', type: 'text', label: 'Site adı', required: true, defaultValue: 'GastroOrdu' },

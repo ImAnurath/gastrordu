@@ -3,6 +3,7 @@ import { layoutBlocks } from '../../blocks'
 import { seoGroup } from '../fields/seo'
 import { RESERVED_SLUGS, slugField } from '../fields/slug'
 import { updatedByField } from '../hooks/setUpdatedBy'
+import { previewUrl } from '../../lib/preview'
 import { contentAccess, contentHooks, contentVersions } from './_shared'
 
 export const Pages: CollectionConfig = {
@@ -12,10 +13,11 @@ export const Pages: CollectionConfig = {
     group: 'İçerik',
     useAsTitle: 'title',
     defaultColumns: ['title', 'slug', '_status', 'updatedAt'],
+    preview: (doc) => previewUrl('pages', doc?.slug as string | undefined),
   },
   access: contentAccess,
   versions: contentVersions,
-  hooks: contentHooks,
+  hooks: contentHooks('pages'),
   fields: [
     { name: 'title', type: 'text', label: 'Başlık', required: true },
     // `home` is the slug of the home document, so it is allowed here.

@@ -3,6 +3,7 @@ import { layoutBlocks } from '../../blocks'
 import { seoGroup } from '../fields/seo'
 import { slugField } from '../fields/slug'
 import { updatedByField } from '../hooks/setUpdatedBy'
+import { previewUrl } from '../../lib/preview'
 import { contentAccess, contentHooks, contentVersions } from './_shared'
 
 const dayOnly = { pickerAppearance: 'dayOnly', displayFormat: 'd MMM yyyy' } as const
@@ -14,10 +15,11 @@ export const Events: CollectionConfig = {
     group: 'İçerik',
     useAsTitle: 'title',
     defaultColumns: ['title', 'startDate', 'endDate', 'featured', '_status'],
+    preview: (doc) => previewUrl('events', doc?.slug as string | undefined),
   },
   access: contentAccess,
   versions: contentVersions,
-  hooks: contentHooks,
+  hooks: contentHooks('events'),
   fields: [
     { name: 'title', type: 'text', label: 'Başlık', required: true },
     slugField(),

@@ -36,7 +36,8 @@ export function CompetitionView({ block }: { block: BlockOf<'competition'> }) {
   ].filter(Boolean) as string[]
   const officialSource = app?.officialSource && isSafeUrl(app.officialSource) ? app.officialSource : null
   const hasApplication =
-    !!app && !!(app.dateLabel || app.deadlineLabel || app.place || app.phone || officialSource || app.note)
+    !!app &&
+    !!(app.dateLabel || app.deadlineLabel || app.deadline || app.place || app.phone || officialSource || app.note)
   const deadlineText = app?.deadlineLabel ? `Başvurular ${app.deadlineLabel}` : 'Başvurular'
 
   return (

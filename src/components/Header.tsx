@@ -2,22 +2,25 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { festival } from '@/content/festival'
+import { usePathname } from 'next/navigation'
+import type { HeaderData, NavLink } from '@/lib/site'
 
-export type ActivePage =
-  | 'home' | 'festival' | 'program' | 'yarisma' | 'lezzetler' | 'haberler' | 'iletisim'
+export type HeaderProps = Omit<HeaderData, 'topBar'> & { topBar?: HeaderData['topBar'] }
 
-const NAV = [
-  { key: 'home', label: 'Anasayfa', href: '/' },
-  { key: 'festival', label: 'Festival', href: '/festival' },
-  { key: 'program', label: 'Program', href: '/program' },
-  { key: 'yarisma', label: 'Yarışma', href: '/yarisma' },
-  { key: 'lezzetler', label: 'Lezzetler', href: '/lezzetler' },
-  { key: 'haberler', label: 'Haberler', href: '/haberler' },
-  { key: 'iletisim', label: 'İletişim', href: '/iletisim' },
-] as const
+const isActive = (pathname: string, href: string) =>
+  href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`)
 
-export function Header({ active, showTopBar = true }: { active: ActivePage; showTopBar?: boolean }) {
+/** "Ordu Gastronomi Festivali" -> ["ORDU GASTRONOMİ", "F E S T İ V A L İ"]; one word -> one line. */
+const brandLines = (siteName: string): [string, string | null] => {
+  const words = siteName.trim().toLocaleUpperCase('tr-TR').split(/\s+/)
+  if (words.length < 2) return [words.join(' '), null]
+  return [words.slice(0, -1).join(' '), [...words[words.length - 1]].join(' ')]
+}
+
+export function Header({ siteName, logoUrl, menu, topBar }: HeaderProps) {
+  const pathname = usePathname() ?? '/'
+  const [brand1, brand2] = brandLines(siteName)
+  const showTopBar = !!topBar && (!!topBar.text || topBar.socials.length > 0)
   const [menuOpen, setMenuOpen] = useState(false)
 
   // Scroll state
@@ -67,12 +70,14 @@ export function Header({ active, showTopBar = true }: { active: ActivePage; show
         <div className="bg-navy text-[#E9EEF4] font-heading text-[12.5px] tracking-[0.04em]">
           <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-[26px] gap-y-[10px] px-7 py-[9px]">
             <div className="flex flex-wrap items-center gap-x-[22px] gap-y-2">
-              <span className="font-semibold">{festival.dateLabel.toLocaleUpperCase('tr-TR')}</span>
-              <span className="opacity-55">•</span>
-              <span>TAYFUN GÜRSOY PARKI · ORDU</span>
+              {topBar?.text && <span className="uppercase">{topBar.text}</span>}
             </div>
             <div className="flex flex-wrap items-center gap-x-[18px] gap-y-2">
-              <a href={festival.instagram} target="_blank" rel="noopener noreferrer" className="text-[#E9EEF4] no-underline">Instagram</a>
+              {topBar?.socials.map((s: NavLink) => (
+                <a key={s.href} href={s.href} target="_blank" rel="noopener noreferrer" className="text-[#E9EEF4] no-underline">
+                  {s.label}
+                </a>
+              ))}
             </div>
           </div>
         </div>
@@ -87,26 +92,25 @@ export function Header({ active, showTopBar = true }: { active: ActivePage; show
       >
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-5 px-7 py-[13px]">
           <Link href="/" className="flex items-center gap-[13px] no-underline">
-            <img
-              src="/logo.png"
-              alt="YEDAŞ Ordu Gastronomi Festivali logosu"
-              width={44}
-              height={44}
-              className="h-11 w-11 flex-none"
-            />
+            {logoUrl && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={logoUrl} alt={`${siteName} logosu`} width={44} height={44} className="h-11 w-11 flex-none object-contain" />
+            )}
             <div className="leading-none">
-              <div className="font-heading text-[17px] font-black tracking-[0.01em] text-navy">ORDU GASTRONOMİ</div>
-              <div className="mt-[3px] font-heading text-[10.5px] font-semibold tracking-[0.3em] text-coral-deep">F E S T İ V A L İ</div>
+              <div className="font-heading text-[17px] font-black tracking-[0.01em] text-navy">{brand1}</div>
+              {brand2 && (
+                <div className="mt-[3px] font-heading text-[10.5px] font-semibold tracking-[0.3em] text-coral-deep">{brand2}</div>
+              )}
             </div>
           </Link>
 
           {/* Desktop nav */}
           <nav className="hidden items-center gap-[26px] font-heading text-[14.5px] font-semibold lg:flex">
-            {NAV.map((it) => {
-              const on = it.key === active
+            {menu.map((it) => {
+              const on = isActive(pathname, it.href)
               return (
                 <Link
-                  key={it.key}
+                  key={it.href}
                   href={it.href}
                   aria-current={on ? 'page' : undefined}
                   className={`border-b-2 pb-[3px] no-underline ${
@@ -147,11 +151,11 @@ export function Header({ active, showTopBar = true }: { active: ActivePage; show
       {/* Mobile dropdown */}
       {menuOpen && (
         <nav className="flex flex-col gap-1 border-b border-[#DED6C0] bg-cream px-7 pb-[18px] pt-[10px] font-heading text-base font-semibold shadow-[0_18px_30px_-20px_rgba(22,38,63,.5)] lg:hidden">
-          {NAV.map((it) => {
-            const on = it.key === active
+          {menu.map((it) => {
+            const on = isActive(pathname, it.href)
             return (
               <Link
-                key={it.key}
+                key={it.href}
                 href={it.href}
                 aria-current={on ? 'page' : undefined}
                 onClick={() => setMenuOpen(false)}

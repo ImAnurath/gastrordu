@@ -9,7 +9,7 @@ export const Announcements: CollectionConfig = {
   admin: { group: 'İçerik', useAsTitle: 'title', defaultColumns: ['title', 'deadline', '_status'] },
   access: contentAccess,
   versions: contentVersions,
-  hooks: contentHooks,
+  hooks: contentHooks('announcements'),
   fields: [
     { name: 'title', type: 'text', label: 'Başlık', required: true },
     {

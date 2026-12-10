@@ -3,8 +3,7 @@
 import { useSyncExternalStore } from 'react'
 
 // Minute-resolution live clock for deadline checks, modeled as an external
-// store (same approach as Countdown's second-resolution clock). Re-checks
-// once a minute so an open tab flips past a deadline without a reload.
+// store. Re-checks once a minute so an open tab flips past a deadline without a reload.
 function subscribe(onChange: () => void) {
   const id = setInterval(onChange, 60_000)
   return () => clearInterval(id)

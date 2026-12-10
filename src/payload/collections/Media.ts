@@ -1,7 +1,10 @@
 import type { CollectionConfig, TextFieldSingleValidation } from 'payload'
 import { isLoggedIn } from '../access'
+import { revalidateCollection } from '../hooks/revalidate'
 import { setUpdatedBy, updatedByField } from '../hooks/setUpdatedBy'
 import { enforceFileSize, IMAGE_MIME, VIDEO_MIME } from '../validation/uploads'
+
+const revalidate = revalidateCollection('media')
 
 export const Media: CollectionConfig = {
   slug: 'media',
@@ -26,6 +29,8 @@ export const Media: CollectionConfig = {
   hooks: {
     beforeValidate: [enforceFileSize],
     beforeChange: [setUpdatedBy],
+    afterChange: [revalidate.afterChange],
+    afterDelete: [revalidate.afterDelete],
   },
   fields: [
     {

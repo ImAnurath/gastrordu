@@ -1,0 +1,59 @@
+import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
+import { ProgramView } from '@/blocks/program/View'
+import { RenderBlocks } from '@/blocks/RenderBlocks'
+import { PageHeader } from '@/components/PageHeader'
+import { getEventBySlug, getGalleryImages, listAllSlugs } from '@/lib/cms'
+import { formatDateRangeTR } from '@/lib/format'
+import { isDraftRequest, metadataFor } from '@/lib/route-helpers'
+
+type Props = { params: Promise<{ slug: string }> }
+
+// Hourly pass for date-dependent blocks; publishes revalidate immediately.
+export const revalidate = 3600
+export const dynamicParams = true
+
+export async function generateStaticParams() {
+  return (await listAllSlugs('events')).map((slug) => ({ slug }))
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params
+  const event = await getEventBySlug(slug, { draft: await isDraftRequest() })
+  if (!event) return {}
+  return metadataFor(event.seo, { title: event.title, description: event.summary, image: event.coverImage })
+}
+
+export default async function EventPage({ params }: Props) {
+  const { slug } = await params
+  const event = await getEventBySlug(slug, { draft: await isDraftRequest() })
+  if (!event) notFound()
+
+  const blocks = event.layout ?? []
+  const galleryImages = await getGalleryImages(blocks)
+  // `/program` redirects to `#program`; skip ours if an editor already used that anchor.
+  const anchorTaken = blocks.some((b) => (b as { anchor?: string | null }).anchor === 'program')
+  const showProgram = !!event.program?.length && !anchorTaken
+
+  return (
+    <>
+      <PageHeader
+        title={event.title}
+        subtitle={event.motto}
+        meta={[
+          `📅 ${formatDateRangeTR(event.startDate, event.endDate)}`,
+          event.venue && `📍 ${event.venue}`,
+        ]}
+        image={event.coverImage}
+        crumbs={[{ label: 'Etkinlikler', href: '/etkinlikler' }]}
+      />
+      <RenderBlocks blocks={blocks.slice(0, 1)} galleryImages={galleryImages} currentEvent={event} />
+      {showProgram && (
+        <section id="program" aria-label="Program" className="scroll-mt-[120px]">
+          <ProgramView title="Program" program={event.program} />
+        </section>
+      )}
+      <RenderBlocks blocks={blocks.slice(1)} galleryImages={galleryImages} currentEvent={event} />
+    </>
+  )
+}

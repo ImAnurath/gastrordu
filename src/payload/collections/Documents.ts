@@ -1,7 +1,10 @@
 import type { CollectionConfig } from 'payload'
 import { isLoggedIn } from '../access'
+import { revalidateCollection } from '../hooks/revalidate'
 import { setUpdatedBy, updatedByField } from '../hooks/setUpdatedBy'
 import { DOC_MIME, enforceFileSize } from '../validation/uploads'
+
+const revalidate = revalidateCollection('documents')
 
 export const Documents: CollectionConfig = {
   slug: 'documents',
@@ -20,6 +23,8 @@ export const Documents: CollectionConfig = {
   hooks: {
     beforeValidate: [enforceFileSize],
     beforeChange: [setUpdatedBy],
+    afterChange: [revalidate.afterChange],
+    afterDelete: [revalidate.afterDelete],
   },
   fields: [{ name: 'title', type: 'text', label: 'Başlık', required: true }, updatedByField],
 }

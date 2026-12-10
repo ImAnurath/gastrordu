@@ -219,6 +219,17 @@ describe('competition', () => {
     expect(document.querySelector('a[href^="javascript"]')).toBeNull()
   })
 
+  it('an application with only a deadline still shows the heading and flips after it', () => {
+    const only = (deadline: string) =>
+      ({ id: 'd', blockType: 'competition', title: 'Yarışma', application: { deadline } }) as unknown as BlockOf<'competition'>
+    const { unmount } = render(<CompetitionView block={only('2099-01-01T00:00:00.000Z')} />)
+    expect(screen.getByText('BAŞVURU')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 3, name: 'Başvurular' })).toBeInTheDocument()
+    unmount()
+    render(<CompetitionView block={only('2020-01-01T00:00:00.000Z')} />)
+    expect(screen.getByRole('heading', { level: 3, name: 'Başvurular sona erdi' })).toBeInTheDocument()
+  })
+
   it('tolerates a block with only a title', () => {
     render(<CompetitionView block={{ id: 'x', blockType: 'competition', title: 'Sadece başlık' } as BlockOf<'competition'>} />)
     expect(screen.getByRole('heading', { name: 'Sadece başlık' })).toBeInTheDocument()

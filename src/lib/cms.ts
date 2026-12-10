@@ -1,44 +1,191 @@
-// Task 6 stub: signatures follow Task 7's interface list. Task 7 replaces the
-// bodies (and adds `import 'server-only'`, which is deliberately absent here so
-// the pure Views and their unit tests can import the block modules).
-import type { Payload } from 'payload'
-import type { Announcement, Event, GiProduct, News, Page, SiteSetting } from '@/payload-types'
+import 'server-only'
 
-const notImplemented = (): never => {
-  throw new Error('not implemented')
+import config from '@payload-config'
+import { draftMode } from 'next/headers'
+import { getPayload, type Payload, type Where } from 'payload'
+import { cache } from 'react'
+import { isAnnouncementActive } from '@/lib/announcements'
+import { isPastEvent } from '@/lib/events'
+import type { Announcement, Event, GiProduct, Media, News, Page, SiteSetting } from '@/payload-types'
+
+/**
+ * The only place public pages read Payload.
+ *
+ * Public reads run with `overrideAccess: false` and no user, so the collections'
+ * access rules (published-only for anonymous readers) apply and `draft: false`
+ * reads the published document. Drafts are only read when the caller asks AND
+ * Next draft mode is on; draft mode can only be enabled by `/next/preview`, which
+ * authenticates a Payload user first — that is why `overrideAccess: true` is
+ * acceptable on that path.
+ */
+
+const DEPTH = 2 // populates media, documents and link references (resolveLinkHref needs >= 1)
+
+export const getPayloadClient = (): Promise<Payload> => getPayload({ config })
+
+/** Never throws: outside a Next request (scripts, tests) draft mode is simply off. */
+const isDraftModeOn = async (): Promise<boolean> => {
+  try {
+    return (await draftMode()).isEnabled
+  } catch {
+    return false
+  }
 }
 
-export async function getPayloadClient(): Promise<Payload> {
-  return notImplemented()
-}
+const wantsDraft = async (opts?: { draft?: boolean }): Promise<boolean> => (opts?.draft ? isDraftModeOn() : false)
+
+const access = (draft: boolean) =>
+  draft ? ({ draft: true, overrideAccess: true } as const) : ({ draft: false, overrideAccess: false } as const)
+
+type SlugCollection = 'pages' | 'events' | 'news'
+
+// React `cache` dedupes per request (generateMetadata + page); args must be primitives.
+const findBySlug = cache(async (collection: SlugCollection, slug: string, draft: boolean) => {
+  const payload = await getPayloadClient()
+  const res = await payload.find({
+    collection,
+    where: { slug: { equals: slug } },
+    limit: 1,
+    depth: DEPTH,
+    ...access(draft),
+  })
+  return res.docs[0] ?? null
+})
+
 export async function getSiteSettings(): Promise<SiteSetting> {
-  return notImplemented()
+  return cachedSiteSettings()
 }
-export async function getPageBySlug(_slug: string, _opts?: { draft?: boolean }): Promise<Page | null> {
-  return notImplemented()
+const cachedSiteSettings = cache(async (): Promise<SiteSetting> => {
+  const payload = await getPayloadClient()
+  return payload.findGlobal({ slug: 'site-settings', depth: DEPTH, draft: false, overrideAccess: false })
+})
+
+export async function getPageBySlug(slug: string, opts?: { draft?: boolean }): Promise<Page | null> {
+  return (await findBySlug('pages', slug, await wantsDraft(opts))) as Page | null
 }
-export async function getEventBySlug(_slug: string, _opts?: { draft?: boolean }): Promise<Event | null> {
-  return notImplemented()
+
+export async function getEventBySlug(slug: string, opts?: { draft?: boolean }): Promise<Event | null> {
+  return (await findBySlug('events', slug, await wantsDraft(opts))) as Event | null
 }
-export async function getNewsBySlug(_slug: string, _opts?: { draft?: boolean }): Promise<News | null> {
-  return notImplemented()
+
+export async function getNewsBySlug(slug: string, opts?: { draft?: boolean }): Promise<News | null> {
+  return (await findBySlug('news', slug, await wantsDraft(opts))) as News | null
 }
-export async function listEvents(_opts: {
+
+const allPublishedEvents = cache(async (featuredOnly: boolean): Promise<Event[]> => {
+  const payload = await getPayloadClient()
+  const res = await payload.find({
+    collection: 'events',
+    where: featuredOnly ? { featured: { equals: true } } : undefined,
+    sort: 'startDate',
+    pagination: false,
+    depth: 1,
+    ...access(false),
+  })
+  return res.docs
+})
+
+/**
+ * upcoming: not yet past (still "upcoming" through the Istanbul end day), ascending by start;
+ * past: descending by start; featured / all: ascending by start.
+ */
+export async function listEvents(opts: {
   mode: 'upcoming' | 'past' | 'featured' | 'all'
   limit?: number
   now?: Date
 }): Promise<Event[]> {
-  return notImplemented()
+  const now = opts.now ?? new Date()
+  const events = await allPublishedEvents(opts.mode === 'featured')
+  let result: Event[]
+  switch (opts.mode) {
+    case 'upcoming':
+      result = events.filter((e) => !isPastEvent(e, now))
+      break
+    case 'past':
+      result = events.filter((e) => isPastEvent(e, now)).reverse()
+      break
+    default:
+      result = [...events]
+  }
+  return opts.limit && opts.limit > 0 ? result.slice(0, opts.limit) : result
 }
-export async function listNews(_opts?: { limit?: number }): Promise<News[]> {
-  return notImplemented()
+
+export async function listNews(opts?: { limit?: number }): Promise<News[]> {
+  const payload = await getPayloadClient()
+  const limit = opts?.limit && opts.limit > 0 ? opts.limit : undefined
+  const res = await payload.find({
+    collection: 'news',
+    sort: '-date',
+    depth: 1,
+    ...(limit ? { limit } : { pagination: false }),
+    ...access(false),
+  })
+  return res.docs
 }
-export async function listActiveAnnouncements(_now?: Date): Promise<Announcement[]> {
-  return notImplemented()
+
+export async function listActiveAnnouncements(now: Date = new Date()): Promise<Announcement[]> {
+  const payload = await getPayloadClient()
+  const res = await payload.find({
+    collection: 'announcements',
+    sort: 'deadline',
+    pagination: false,
+    depth: DEPTH,
+    ...access(false),
+  })
+  return res.docs.filter((a) => isAnnouncementActive(a, now))
 }
+
 export async function listGiProducts(): Promise<GiProduct[]> {
-  return notImplemented()
+  const payload = await getPayloadClient()
+  const res = await payload.find({
+    collection: 'gi-products',
+    sort: ['group', 'order'],
+    pagination: false,
+    depth: 0,
+    ...access(false),
+  })
+  return res.docs
 }
-export async function listAllSlugs(_collection: 'pages' | 'events' | 'news'): Promise<string[]> {
-  return notImplemented()
+
+/** Published slugs only (drafts would just 404, but should not be prerendered). */
+export async function listAllSlugs(collection: SlugCollection): Promise<string[]> {
+  const payload = await getPayloadClient()
+  const res = await payload.find({
+    collection,
+    pagination: false,
+    depth: 0,
+    select: { slug: true },
+    ...access(false),
+  })
+  return res.docs.map((d) => (d as { slug?: string | null }).slug).filter((s): s is string => !!s)
+}
+
+type GalleryLike = { id?: string | null; blockType: string; source?: string | null; category?: string | null; limit?: number | null }
+
+/**
+ * Resolves `source: 'category'` gallery blocks: images of that category (any category
+ * when none is set), newest first, up to the block's limit. Keyed by block id.
+ */
+export async function getGalleryImages(blocks: readonly unknown[] | null | undefined): Promise<Record<string, Media[]>> {
+  const galleries = ((blocks ?? []) as GalleryLike[]).filter(
+    (b) => b.blockType === 'gallery' && b.source === 'category' && b.id,
+  )
+  if (galleries.length === 0) return {}
+  const payload = await getPayloadClient()
+  const entries = await Promise.all(
+    galleries.map(async (b) => {
+      const where: Where = { mimeType: { like: 'image/' } }
+      if (b.category) where.category = { equals: b.category }
+      const res = await payload.find({
+        collection: 'media',
+        where,
+        sort: '-createdAt',
+        limit: b.limit && b.limit > 0 ? b.limit : 12,
+        depth: 0,
+        overrideAccess: false,
+      })
+      return [b.id as string, res.docs] as const
+    }),
+  )
+  return Object.fromEntries(entries)
 }

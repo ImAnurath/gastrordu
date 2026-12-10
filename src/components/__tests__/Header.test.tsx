@@ -1,18 +1,58 @@
-import { describe, it, expect } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
+
+const nav = vi.hoisted(() => ({ usePathname: vi.fn(() => '/') }))
+vi.mock('next/navigation', () => nav)
+
 import { Header } from '../Header'
 
+const menu = [
+  { label: 'Anasayfa', href: '/' },
+  { label: 'Etkinlikler', href: '/etkinlikler' },
+  { label: 'Lezzetler', href: '/lezzetler' },
+  { label: 'Haberler', href: '/haberler' },
+]
+const base = { siteName: 'Ordu Gastronomi Festivali', logoUrl: '/media/logo.png', menu }
+
 describe('Header', () => {
-  it('renders all nav links and no application CTA', () => {
-    render(<Header active="home" />)
-    for (const label of ['Anasayfa','Festival','Program','Yarışma','Lezzetler','Haberler','İletişim']) {
-      // desktop + mobile menus can both render a link; assert at least one
-      expect(screen.getAllByRole('link', { name: label }).length).toBeGreaterThan(0)
-    }
-    expect(screen.queryByRole('link', { name: /Başvuru Yap/i })).not.toBeInTheDocument()
+  beforeEach(() => {
+    nav.usePathname.mockReturnValue('/')
   })
-  it('marks the active item', () => {
-    render(<Header active="program" />)
-    expect(screen.getByRole('link', { name: 'Program' })).toHaveAttribute('aria-current', 'page')
+
+  it('renders the menu from site settings', () => {
+    render(<Header {...base} />)
+    for (const { label, href } of menu) {
+      expect(screen.getAllByRole('link', { name: label })[0]).toHaveAttribute('href', href)
+    }
+  })
+
+  it('marks the active item from the pathname, including nested routes', () => {
+    nav.usePathname.mockReturnValue('/etkinlikler/2026-gastro-ordu-festivali')
+    render(<Header {...base} />)
+    expect(screen.getByRole('link', { name: 'Etkinlikler' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('link', { name: 'Anasayfa' })).not.toHaveAttribute('aria-current')
+  })
+
+  it('home is active only on /', () => {
+    render(<Header {...base} />)
+    expect(screen.getByRole('link', { name: 'Anasayfa' })).toHaveAttribute('aria-current', 'page')
+  })
+
+  it('shows the logo with the site name', () => {
+    render(<Header {...base} />)
+    expect(screen.getByRole('img', { name: /Ordu Gastronomi Festivali/ })).toHaveAttribute('src', '/media/logo.png')
+    expect(screen.getByText('ORDU GASTRONOMİ')).toBeInTheDocument()
+  })
+
+  it('falls back to the site name text when there is no logo', () => {
+    render(<Header {...base} logoUrl={null} siteName="GastroOrdu" />)
+    expect(screen.queryByRole('img')).toBeNull()
+    expect(screen.getByText('GASTROORDU')).toBeInTheDocument()
+  })
+
+  it('renders the top bar text and socials when given', () => {
+    render(<Header {...base} topBar={{ text: 'Tayfun Gürsoy Parkı', socials: [{ label: 'Instagram', href: 'https://instagram.com/x' }] }} />)
+    expect(screen.getByText('Tayfun Gürsoy Parkı')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Instagram' })).toHaveAttribute('href', 'https://instagram.com/x')
   })
 })

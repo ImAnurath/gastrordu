@@ -1,0 +1,212 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { render, screen, within } from '@testing-library/react'
+import type { Event, News, Page } from '@/payload-types'
+import { heroFull, image } from '@/blocks/__tests__/fixtures'
+
+const cms = vi.hoisted(() => ({
+  getPageBySlug: vi.fn(),
+  getEventBySlug: vi.fn(),
+  getNewsBySlug: vi.fn(),
+  listEvents: vi.fn(),
+  listNews: vi.fn(),
+  listAllSlugs: vi.fn(),
+  getGalleryImages: vi.fn(),
+  getSiteSettings: vi.fn(),
+}))
+vi.mock('@/lib/cms', () => cms)
+
+const nav = vi.hoisted(() => ({
+  notFound: vi.fn(() => {
+    throw new Error('NEXT_NOT_FOUND')
+  }),
+}))
+vi.mock('next/navigation', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('next/navigation')>()),
+  notFound: nav.notFound,
+}))
+
+const headers = vi.hoisted(() => ({ draftMode: vi.fn(async () => ({ isEnabled: false })) }))
+vi.mock('next/headers', () => headers)
+
+import Home from '../page'
+import SlugPage, { dynamicParams, generateMetadata, generateStaticParams } from '../[slug]/page'
+import EventPage from '../etkinlikler/[slug]/page'
+import NewsListPage from '../haberler/page'
+import NewsPage from '../haberler/[slug]/page'
+
+const lexical = (text: string) => ({
+  root: {
+    type: 'root',
+    version: 1,
+    direction: 'ltr',
+    format: '',
+    indent: 0,
+    children: [
+      {
+        type: 'paragraph',
+        version: 1,
+        direction: 'ltr',
+        format: '',
+        indent: 0,
+        children: [{ type: 'text', version: 1, text, format: 0, detail: 0, mode: 'normal', style: '' }],
+      },
+    ],
+  },
+})
+
+const richTextBlock = (id: string, text: string) => ({
+  id,
+  blockType: 'richText',
+  width: 'narrow',
+  content: lexical(text),
+})
+
+const params = (slug: string) => ({ params: Promise.resolve({ slug }) })
+
+beforeEach(() => {
+  vi.clearAllMocks()
+  cms.getGalleryImages.mockResolvedValue({})
+  cms.getSiteSettings.mockResolvedValue({ siteName: 'Ordu Gastronomi Festivali' })
+  headers.draftMode.mockResolvedValue({ isEnabled: false })
+})
+
+describe('home (/)', () => {
+  it('renders the blocks of the page with slug "home"', async () => {
+    cms.getPageBySlug.mockResolvedValue({ id: 1, title: 'Anasayfa', slug: 'home', layout: [heroFull] } as unknown as Page)
+    render(await Home())
+    expect(cms.getPageBySlug).toHaveBeenCalledWith('home', { draft: false })
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('ORDU GASTRONOMİ')
+  })
+
+  it('renders a friendly placeholder (not a crash) when no home page exists yet', async () => {
+    cms.getPageBySlug.mockResolvedValue(null)
+    render(await Home())
+    expect(screen.getByText(/hazırlanıyor/i)).toBeInTheDocument()
+  })
+
+  it('asks for drafts only when Next draft mode is on', async () => {
+    headers.draftMode.mockResolvedValue({ isEnabled: true })
+    cms.getPageBySlug.mockResolvedValue(null)
+    await Home()
+    expect(cms.getPageBySlug).toHaveBeenCalledWith('home', { draft: true })
+  })
+})
+
+describe('/[slug]', () => {
+  it('calls notFound for an unknown slug', async () => {
+    cms.getPageBySlug.mockResolvedValue(null)
+    await expect(SlugPage(params('yok-boyle'))).rejects.toThrow('NEXT_NOT_FOUND')
+    expect(nav.notFound).toHaveBeenCalled()
+  })
+
+  it('calls notFound for "home" (served at /) without querying', async () => {
+    cms.getPageBySlug.mockResolvedValue({ id: 1, title: 'Anasayfa', slug: 'home' })
+    await expect(SlugPage(params('home'))).rejects.toThrow('NEXT_NOT_FOUND')
+    expect(nav.notFound).toHaveBeenCalled()
+  })
+
+  it('renders the page header and blocks', async () => {
+    cms.getPageBySlug.mockResolvedValue({
+      id: 2,
+      title: 'Lezzetler',
+      subtitle: 'Ordu mutfağı',
+      slug: 'lezzetler',
+      layout: [richTextBlock('r1', 'Fındık diyarı')],
+    } as unknown as Page)
+    render(await SlugPage(params('lezzetler')))
+    expect(screen.getByRole('heading', { level: 1, name: 'Lezzetler' })).toBeInTheDocument()
+    expect(screen.getByText('Fındık diyarı')).toBeInTheDocument()
+  })
+
+  it('statically generates every page slug except home, and allows new slugs', async () => {
+    cms.listAllSlugs.mockResolvedValue(['home', 'lezzetler', 'iletisim'])
+    expect(await generateStaticParams()).toEqual([{ slug: 'lezzetler' }, { slug: 'iletisim' }])
+    expect(cms.listAllSlugs).toHaveBeenCalledWith('pages')
+    expect(dynamicParams).toBe(true)
+  })
+
+  it('builds metadata from seo, falling back to the title', async () => {
+    cms.getPageBySlug.mockResolvedValueOnce({ id: 2, title: 'Lezzetler', slug: 'lezzetler', seo: { title: 'Ordu Lezzetleri', description: 'GI ürünleri' } })
+    expect(await generateMetadata(params('lezzetler'))).toMatchObject({ title: 'Ordu Lezzetleri', description: 'GI ürünleri' })
+    cms.getPageBySlug.mockResolvedValueOnce({ id: 2, title: 'Lezzetler', slug: 'lezzetler', subtitle: 'Ordu mutfağı' })
+    expect(await generateMetadata(params('lezzetler'))).toMatchObject({ title: 'Lezzetler', description: 'Ordu mutfağı' })
+  })
+})
+
+describe('/etkinlikler/[slug]', () => {
+  const event = {
+    id: 5,
+    title: 'YEDAŞ Gastro Ordu Festivali',
+    slug: '2026-gastro-ordu-festivali',
+    startDate: '2026-07-30T09:00:00.000Z',
+    endDate: '2026-07-31T09:00:00.000Z',
+    venue: 'Tayfun Gürsoy Parkı',
+    coverImage: image(4, 'Afiş'),
+    program: [
+      { id: 'p1', date: '2026-07-30T09:00:00.000Z', time: '10:00', title: 'Açılış Töreni' },
+      { id: 'p2', date: '2026-07-31T09:00:00.000Z', time: '11:00', title: 'Yarışma' },
+    ],
+    layout: [richTextBlock('r1', 'Festival amacı'), richTextBlock('r2', 'İkinci bölüm')],
+  } as unknown as Event
+
+  it('renders title, dates, venue and a #program section after the first block', async () => {
+    cms.getEventBySlug.mockResolvedValue(event)
+    const { container } = render(await EventPage(params(event.slug)))
+    expect(screen.getByRole('heading', { level: 1, name: event.title })).toBeInTheDocument()
+    expect(screen.getByText(/30–31 Temmuz 2026/)).toBeInTheDocument()
+    expect(screen.getByText(/Tayfun Gürsoy Parkı/)).toBeInTheDocument()
+
+    const program = container.querySelector('section#program') as HTMLElement
+    expect(program).not.toBeNull()
+    expect(within(program).getByText('Açılış Töreni')).toBeInTheDocument()
+
+    const text = container.textContent ?? ''
+    expect(text.indexOf('Festival amacı')).toBeLessThan(text.indexOf('Açılış Töreni'))
+    expect(text.indexOf('Açılış Töreni')).toBeLessThan(text.indexOf('İkinci bölüm'))
+  })
+
+  it('omits the program section when the event has no program', async () => {
+    cms.getEventBySlug.mockResolvedValue({ ...event, program: [] })
+    const { container } = render(await EventPage(params(event.slug)))
+    expect(container.querySelector('#program')).toBeNull()
+  })
+
+  it('calls notFound for an unknown event', async () => {
+    cms.getEventBySlug.mockResolvedValue(null)
+    await expect(EventPage(params('yok'))).rejects.toThrow('NEXT_NOT_FOUND')
+  })
+})
+
+describe('/haberler', () => {
+  it('lists news, tolerating a card without cover image', async () => {
+    cms.listNews.mockResolvedValue([
+      { id: 1, title: 'Kapaklı haber', slug: 'kapakli', date: '2026-07-20T09:00:00.000Z', coverImage: image(1, 'Kapak') },
+      { id: 2, title: 'Kapaksız haber', slug: 'kapaksiz', date: '2026-07-10T09:00:00.000Z', coverImage: null },
+    ] as unknown as News[])
+    render(await NewsListPage())
+    expect(screen.getByRole('link', { name: 'Kapaksız haber' })).toHaveAttribute('href', '/haberler/kapaksiz')
+    expect(screen.getByRole('link', { name: 'Kapaklı haber' })).toHaveAttribute('href', '/haberler/kapakli')
+  })
+})
+
+describe('/haberler/[slug]', () => {
+  it('renders body text and the attachment link', async () => {
+    cms.getNewsBySlug.mockResolvedValue({
+      id: 3,
+      title: 'Stant başvuruları başladı',
+      slug: 'stant',
+      date: '2026-07-13T09:00:00.000Z',
+      body: lexical('Başvurular 17 Temmuz 2026 Cuma gününe kadar sürecek.'),
+      attachment: { id: 9, title: 'Stant Başvuru Formu', url: '/api/documents/file/stant.pdf', filename: 'stant.pdf' },
+    } as unknown as News)
+    render(await NewsPage(params('stant')))
+    expect(screen.getByRole('heading', { level: 1, name: /Stant başvuruları başladı/ })).toBeInTheDocument()
+    expect(screen.getByText(/17 Temmuz 2026 Cuma/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Stant Başvuru Formu/ })).toHaveAttribute('href', '/api/documents/file/stant.pdf')
+  })
+
+  it('calls notFound for an unknown slug', async () => {
+    cms.getNewsBySlug.mockResolvedValue(null)
+    await expect(NewsPage(params('yok'))).rejects.toThrow('NEXT_NOT_FOUND')
+  })
+})
