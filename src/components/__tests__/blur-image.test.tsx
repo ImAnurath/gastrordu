@@ -25,3 +25,18 @@ describe('BlurImage server markup', () => {
     expect(html.startsWith('<span')).toBe(true)
   })
 })
+
+describe('BlurImage real blur', () => {
+  it('blurs the placeholder with CSS (a pseudo-element inherits the tiny image), not just upscales it', () => {
+    const html = renderToStaticMarkup(<BlurImage src="/a.jpg" alt="A" blur="data:image/webp;base64,AAAA" />)
+    expect(html).toContain('before:[background:inherit]')
+    expect(html).toMatch(/before:blur-/)
+    expect(html).toContain('overflow-hidden')
+    // The image sits above the blurred layer.
+    expect(renderToStaticMarkup(<BlurImage src="/a.jpg" alt="A" blur="x" imgClassName="h-full" />)).toMatch(/<img[^>]*class="[^"]*relative/)
+  })
+
+  it('adds no blur layer without a placeholder', () => {
+    expect(renderToStaticMarkup(<BlurImage src="/a.jpg" alt="A" />)).not.toContain('before:')
+  })
+})
