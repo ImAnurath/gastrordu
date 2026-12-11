@@ -11,5 +11,6 @@ export const { dynamic, dynamicParams, revalidate, generateStaticParams, GET } =
   swSrc: 'src/app/sw.ts',
   globPatterns: ['.next/static/**/*.{js,css}', 'public/offline.html', 'public/logo.png', 'public/icons/*.png'],
   manifestTransforms: [async (entries) => ({ manifest: keepSiteEntries(entries, siteChunkSet('.next')), warnings: [] })],
-  esbuildOptions: { define: { 'process.env.R2_ORIGIN': JSON.stringify(r2Origin) } },
+  // No source map: /serwist/sw.js.map is never produced or served.
+  esbuildOptions: { sourcemap: false, define: { 'process.env.R2_ORIGIN': JSON.stringify(r2Origin) } },
 })
