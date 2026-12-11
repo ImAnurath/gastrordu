@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { getGalleryImages, getPageBySlug } from '@/lib/cms'
+import { ogImagePath } from '@/lib/og'
 import { isDraftRequest, metadataFor } from '@/lib/route-helpers'
 
 // On-publish revalidation keeps this fresh; the hourly pass moves date-dependent
@@ -9,8 +10,10 @@ export const revalidate = 3600
 
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getPageBySlug('home', { draft: await isDraftRequest() })
-  if (!page?.seo?.title && !page?.seo?.description) return {}
-  const meta = metadataFor(page.seo, { title: page.title })
+  if (!page) return {}
+  const meta = metadataFor(page.seo, { title: page.title }, ogImagePath('site', undefined, page.updatedAt))
+  // Without SEO fields the home page keeps the site-wide titles; only the share image is its own.
+  if (!page.seo?.title && !page.seo?.description) return { openGraph: { images: meta.openGraph?.images }, twitter: meta.twitter }
   // The home page keeps the bare site name unless the editor set an SEO title.
   return page.seo?.title ? { ...meta, title: { absolute: page.seo.title } } : { ...meta, title: undefined }
 }

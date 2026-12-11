@@ -4,6 +4,7 @@ import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { PageHeader } from '@/components/PageHeader'
 import { findRedirect, getGalleryImages, getPageBySlug, listAllSlugs } from '@/lib/cms'
 import { docPath } from '@/lib/preview'
+import { ogImagePath } from '@/lib/og'
 import { isDraftRequest, metadataFor } from '@/lib/route-helpers'
 
 type Props = { params: Promise<{ slug: string }> }
@@ -26,7 +27,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (slug === HOME) return {}
   const page = await getPageBySlug(slug, { draft: await isDraftRequest() })
   if (!page) return {}
-  return metadataFor(page.seo, { title: page.title, description: page.subtitle, image: page.headerImage })
+  return metadataFor(
+    page.seo,
+    { title: page.title, description: page.subtitle, image: page.headerImage },
+    ogImagePath('sayfa', page.slug, page.updatedAt),
+  )
 }
 
 export default async function CmsPage({ params }: Props) {

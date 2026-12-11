@@ -17,6 +17,9 @@ export async function generateMetadata(): Promise<Metadata> {
     // resolves relative media URLs in openGraph images
     ...(server ? { metadataBase: new URL(server) } : {}),
     title: { default: header.siteName, template: `%s | ${header.siteName}` },
+    // default for list pages; docs with their own image override it
+    openGraph: { images: [{ url: '/og/site' }] },
+    twitter: { card: 'summary_large_image' },
   }
 }
 

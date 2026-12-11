@@ -9,6 +9,7 @@ import { findRedirect, getNewsBySlug, listAllSlugs } from '@/lib/cms'
 import { formatDateTR } from '@/lib/format'
 import { mediaAlt, mediaBlur, mediaUrl } from '@/lib/media'
 import { docPath } from '@/lib/preview'
+import { ogImagePath } from '@/lib/og'
 import { isDraftRequest, metadataFor } from '@/lib/route-helpers'
 import type { LinkValue } from '@/payload/fields/link'
 
@@ -26,7 +27,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const item = await getNewsBySlug(slug, { draft: await isDraftRequest() })
   if (!item) return {}
-  return metadataFor(item.seo, { title: item.title, description: item.summary, image: item.coverImage })
+  return metadataFor(
+    item.seo,
+    { title: item.title, description: item.summary, image: item.coverImage },
+    ogImagePath('haber', item.slug, item.updatedAt),
+  )
 }
 
 const PRIMARY =

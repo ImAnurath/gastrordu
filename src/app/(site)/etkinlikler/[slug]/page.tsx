@@ -5,6 +5,7 @@ import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { PageHeader } from '@/components/PageHeader'
 import { findRedirect, getEventBySlug, getGalleryImages, listAllSlugs } from '@/lib/cms'
 import { formatDateRangeTR } from '@/lib/format'
+import { ogImagePath } from '@/lib/og'
 import { docPath } from '@/lib/preview'
 import { isDraftRequest, metadataFor } from '@/lib/route-helpers'
 
@@ -22,7 +23,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const event = await getEventBySlug(slug, { draft: await isDraftRequest() })
   if (!event) return {}
-  return metadataFor(event.seo, { title: event.title, description: event.summary, image: event.coverImage })
+  return metadataFor(
+    event.seo,
+    { title: event.title, description: event.summary, image: event.coverImage },
+    ogImagePath('etkinlik', event.slug, event.updatedAt),
+  )
 }
 
 export default async function EventPage({ params }: Props) {
