@@ -12,6 +12,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     entries = await listSitemapEntries()
   } catch (err) {
+    // At runtime, throw: Next keeps serving the last good sitemap and retries on the
+    // next request (a static-only fallback would be cached for the full hour).
+    if (process.env.NEXT_PHASE !== 'phase-production-build') throw err
     // No database at build time: ship the static routes rather than fail the build.
     console.error('[sitemap] entries unavailable:', err instanceof Error ? err.message : err)
   }

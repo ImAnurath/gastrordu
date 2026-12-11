@@ -25,7 +25,8 @@ describe('sitemap', () => {
     expect(new Set(urls).size).toBe(urls.length)
   })
 
-  it('falls back to static routes when the database is unreachable', async () => {
+  it('at build time, falls back to static routes when the database is unreachable', async () => {
+    vi.stubEnv('NEXT_PHASE', 'phase-production-build')
     listSitemapEntries.mockRejectedValue(new Error('db down'))
     const urls = (await sitemap()).map((e) => e.url)
     expect(urls).toEqual([
@@ -33,5 +34,10 @@ describe('sitemap', () => {
       'http://localhost:3000/etkinlikler',
       'http://localhost:3000/haberler',
     ])
+  })
+
+  it('at runtime, throws when the database is unreachable, so the last good sitemap stays cached', async () => {
+    listSitemapEntries.mockRejectedValue(new Error('db down'))
+    await expect(sitemap()).rejects.toThrow('db down')
   })
 })
