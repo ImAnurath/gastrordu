@@ -11,11 +11,11 @@ main{max-width:640px;margin:0 auto;padding:48px 24px 72px;text-align:center}
 img{width:96px;height:auto;margin-bottom:24px}
 h1{margin:0 0 14px;font-size:clamp(26px,5vw,36px);line-height:1.15;font-weight:800}
 p{margin:0 auto;max-width:520px;color:#4A5A70}
-h2{margin:40px 0 12px;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#C9553C}
+h2{margin:40px 0 12px;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#16263F}
 ul{list-style:none;margin:0;padding:0;text-align:left}
 li{border-bottom:1px solid #DED6C0}
 a{display:block;padding:14px 4px;color:#16263F;font-weight:700;text-decoration:none}
-a:hover,a:focus{color:#C9553C}
+a:hover,a:focus{color:#16263F;text-decoration:underline}
 #empty{color:#4A5A70}
 </style>
 </head>
@@ -49,8 +49,8 @@ window.addEventListener('online', function () { location.reload() })
       if (/^\/(admin|api|next|serwist)(\/|$)/i.test(p)) continue
       var res = await cache.match(keys[i])
       if (!res || (res.headers.get('content-type') || '').indexOf('text/html') < 0) continue
-      var m = /<title[^>]*>([^<]*)<\/title>/i.exec(await res.text())
-      var title = m && m[1].trim() ? m[1].trim() : p === '/' ? 'Ana sayfa' : p
+      var t = new DOMParser().parseFromString(await res.text(), 'text/html').title.trim()
+      var title = t || (p === '/' ? 'Ana sayfa' : p)
       items.push({ path: p + u.search, title: title, first: festival ? p === festival : false })
     }
   } catch (e) {}

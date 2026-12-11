@@ -15,8 +15,8 @@ afterEach(() => {
 describe('OfflineBanner', () => {
   it('renders nothing online on a live page', () => {
     setOnLine(true)
-    const { container } = render(<OfflineBanner />)
-    expect(container).toBeEmptyDOMElement()
+    render(<OfflineBanner />)
+    expect(screen.getByRole('status')).toBeEmptyDOMElement()
   })
 
   it('says the page is a saved copy when the offline-copy meta is present', () => {
@@ -36,10 +36,12 @@ describe('OfflineBanner', () => {
       setOnLine(true)
       window.dispatchEvent(new Event('online'))
     })
-    expect(screen.queryByRole('status')).toBeNull()
+    expect(screen.getByRole('status')).toBeEmptyDOMElement()
   })
 
-  it('renders nothing on the server', () => {
-    expect(renderToStaticMarkup(<OfflineBanner />)).toBe('')
+  it('renders only an empty live region on the server', () => {
+    const html = renderToStaticMarkup(<OfflineBanner />)
+    expect(html).toContain('role="status"')
+    expect(html).not.toContain('Çevrimdışısınız')
   })
 })

@@ -27,10 +27,13 @@ const TEXT: Record<Exclude<State, 'live'>, string> = {
 /** A thin strip at the top that tells visitors when they see a saved copy or have lost the connection. */
 export function OfflineBanner() {
   const state = useSyncExternalStore(subscribe, getState, () => 'live' as State)
-  if (state === 'live') return null
+  // The status container is always in the page, so screen readers announce text put into it.
+  // Fixed at the bottom edge: the fixed header at the top stays whole and no gap appears.
   return (
-    <div role="status" className="sticky top-0 z-[100] bg-navy px-7 py-2 text-center font-heading text-[14px] font-bold text-cream">
-      {TEXT[state]}
+    <div role="status" className="fixed inset-x-0 bottom-0 z-[100]">
+      {state !== 'live' && (
+        <div className="bg-navy px-7 py-2 text-center font-heading text-[14px] font-bold text-cream">{TEXT[state]}</div>
+      )}
     </div>
   )
 }
