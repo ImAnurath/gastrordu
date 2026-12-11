@@ -40,6 +40,25 @@ describe('classifyRequest', () => {
     [req(`${O}/hakkimizda`), 'ignore'],
   ])('classifies other files: %s', (r, kind) => expect(classifyRequest(r, O, R2)).toBe(kind))
 
+  // <Link> prefetches use a different _rsc hash per router state and are almost never usable
+  // offline; saving them only fills the pages cache.
+  it.each([
+    req(`${O}/etkinlikler?_rsc=abc`, { headers: { RSC: '1', 'Next-Router-Prefetch': '1' } }),
+    req(`${O}/etkinlikler?_rsc=abc`, { headers: { RSC: '1', 'Next-Router-Segment-Prefetch': '/_tree' } }),
+  ])('ignores RSC prefetches: %s', (r) => expect(classifyRequest(r, O, R2)).toBe('ignore'))
+
+  it('keeps a real (non-prefetch) RSC request', () => {
+    expect(classifyRequest(req(`${O}/etkinlikler?_rsc=abc`, { headers: { RSC: '1', 'Next-Router-State-Tree': 'x' } }), O, R2)).toBe('rsc')
+  })
+
+  // A PDF or photo opened as a page must not land in the pages cache; only <img> loads are photos.
+  it.each([
+    req(`${O}/api/media/file/program.pdf`, { mode: 'navigate', destination: 'document' }),
+    req(`${O}/api/media/file/a.jpg`, { mode: 'navigate', destination: 'document' }),
+    req(`${O}/api/media/file/a.jpg`, { headers: { RSC: '1' } }),
+    req(`${O}/api/media/file/program.pdf`),
+  ])('never treats a media file as a page: %s', (r) => expect(classifyRequest(r, O, R2)).toBe('ignore'))
+
   it('ignores R2 photos when no R2 origin is set, and look-alike hosts', () => {
     expect(classifyRequest(req(`${R2}/bucket/a.jpg`, { destination: 'image' }), O, '')).toBe('ignore')
     expect(classifyRequest(req(`${R2}.evil.test/a.jpg`, { destination: 'image' }), O, R2)).toBe('ignore')

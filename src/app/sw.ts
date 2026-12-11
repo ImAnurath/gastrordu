@@ -1,17 +1,9 @@
 /// <reference lib="webworker" />
 import type { PrecacheEntry, SerwistGlobalConfig, StrategyHandler } from 'serwist'
-import { CacheFirst, ExpirationPlugin, NetworkFirst, Serwist, Strategy } from 'serwist'
+import { ExpirationPlugin, Serwist, Strategy } from 'serwist'
 import { fetchImage, transparentImageResponse } from '@/sw/images'
-import {
-  IMAGES_CACHE,
-  PAGES_CACHE,
-  STATIC_CACHE,
-  type RequestKind,
-  cacheableOnly,
-  classifyRequest,
-  pagesPlugin,
-  visitorsOnly,
-} from '@/sw/rules'
+import { IMAGES_CACHE, type RequestKind, cacheableOnly, classifyRequest, visitorsOnly } from '@/sw/rules'
+import { filesStrategy, pagesStrategy } from '@/sw/strategies'
 
 // The offline worker, bundled by the Serwist route into /serwist/sw.js. Visitors only:
 // the precache list holds public site chunks and public files, never admin ones, and the
@@ -42,13 +34,9 @@ class ImageStrategy extends Strategy {
   }
 }
 
-const pages = new NetworkFirst({
-  cacheName: PAGES_CACHE,
-  networkTimeoutSeconds: 3,
-  plugins: [pagesPlugin({ offlinePage: (): Promise<Response | undefined> => serwist.matchPrecache('/offline.html') })],
-})
+const pages = pagesStrategy({ offlinePage: (): Promise<Response | undefined> => serwist.matchPrecache('/offline.html') })
 
-const files = new CacheFirst({ cacheName: STATIC_CACHE, plugins: [cacheableOnly] })
+const files = filesStrategy()
 
 const images = new ImageStrategy({
   cacheName: IMAGES_CACHE,

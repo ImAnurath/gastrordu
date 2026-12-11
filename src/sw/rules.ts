@@ -31,10 +31,14 @@ export function classifyRequest(req: RequestLike, origin: string, r2Origin: stri
   if (url.origin !== origin) return r2Origin && url.origin === r2Origin ? 'image' : 'ignore'
   const { pathname } = url
   if (isIgnoredPath(pathname)) return 'ignore'
+  // Media files are photos only when an <img> asks for them; a PDF or photo opened as a page is not saved.
+  if (pathname.startsWith(PHOTOS)) return req.destination === 'image' ? 'image' : 'ignore'
+  // <Link> prefetches: a new _rsc hash per router state, almost never usable offline.
+  if (req.headers.has('Next-Router-Prefetch') || req.headers.has('Next-Router-Segment-Prefetch')) return 'ignore'
   if (req.headers.get('RSC') === '1') return 'rsc'
   if (req.mode === 'navigate') return 'page'
   if (STATIC_PREFIXES.some((p) => pathname.startsWith(p)) || STATIC_FILES.includes(pathname)) return 'static'
-  if (pathname.startsWith(PHOTOS) || pathname === '/_next/image') return 'image'
+  if (pathname === '/_next/image') return 'image'
   return 'ignore'
 }
 
