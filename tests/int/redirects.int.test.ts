@@ -133,4 +133,32 @@ describe('redirects on slug change', () => {
     })
     expect(created.reason).toBe('manual')
   })
+
+  it('(j) a manual redirect to itself is rejected in Turkish', async () => {
+    await expect(
+      payload.create({ collection: 'redirects', data: { from: '/kendine', to: '/kendine' } }),
+    ).rejects.toMatchObject(fieldError(/eski adresle aynı olamaz/))
+  })
+
+  it('(k) a manual redirect to an address that is itself redirected is rejected (no loops, no chains)', async () => {
+    await payload.create({ collection: 'redirects', data: { from: '/dongu-a', to: '/dongu-b' } })
+    await expect(
+      payload.create({ collection: 'redirects', data: { from: '/dongu-b', to: '/dongu-a' } }),
+    ).rejects.toMatchObject(fieldError(/zaten başka bir adrese yönlendiriliyor.*\/dongu-b/))
+  })
+
+  it('(l) a manual redirect from an address others point at repoints them, so there are no chains', async () => {
+    await payload.create({ collection: 'redirects', data: { from: '/zincir-1', to: '/zincir-2' } })
+    await payload.create({ collection: 'redirects', data: { from: '/zincir-2', to: '/zincir-3' } })
+    expect(await allRedirects()).toEqual([
+      { from: '/zincir-1', to: '/zincir-3', reason: 'manual' },
+      { from: '/zincir-2', to: '/zincir-3', reason: 'manual' },
+    ])
+  })
+
+  it('(m) editing a redirect may keep its own address as the target check passes', async () => {
+    const r = await payload.create({ collection: 'redirects', data: { from: '/eski', to: '/yeni' } })
+    const updated = await payload.update({ collection: 'redirects', id: r.id, data: { to: '/daha-yeni' } })
+    expect(updated.to).toBe('/daha-yeni')
+  })
 })

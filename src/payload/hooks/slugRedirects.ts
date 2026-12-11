@@ -1,5 +1,6 @@
 import type { CollectionAfterChangeHook, PayloadRequest } from 'payload'
 import { docPath } from '../../lib/preview'
+import { SLUG_REDIRECT_CONTEXT } from '../collections/Redirects'
 import { lastPublishedSlug, type SlugCollection } from './publishedSlug'
 import { safeRevalidate } from './revalidate'
 
@@ -25,7 +26,7 @@ export const slugRedirects =
     // Passing `context` with `req` merges it into req.context for good (Payload's
     // createLocalReq reassigns it): restore it so the outer save's hooks are unaffected.
     const outerContext = req.context
-    const opts = { req, overrideAccess: true, context: { disableRevalidate: true } } as const
+    const opts = { req, overrideAccess: true, context: { disableRevalidate: true, [SLUG_REDIRECT_CONTEXT]: true } } as const
     const touched = new Set<string>([from, to])
     try {
       const existing = await req.payload.find({

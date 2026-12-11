@@ -24,10 +24,33 @@ const validateFrom: TextFieldSingleValidation = (value) =>
     ? true
     : 'Yalnızca sayfa, etkinlik veya haber adresleri yönlendirilebilir (örn. /etkinlikler/eski-adres).'
 
-const validateTo: TextFieldSingleValidation = (value) =>
-  isSafeRedirectPath(value) ? true : 'Hedef, sitenin içinden bir adres olmalıdır ve / ile başlamalıdır.'
+/** Set by `slugRedirects`, which keeps its own redirects free of loops and chains. */
+export const SLUG_REDIRECT_CONTEXT = 'slugRedirect'
 
-type RedirectDoc = { from?: string | null }
+/**
+ * Hand-made redirects must not loop or chain: the target may be neither the source
+ * itself nor an address that is redirected again (the editor gets the final address).
+ */
+const validateTo: TextFieldSingleValidation = async (value, { req, siblingData, id }) => {
+  if (!isSafeRedirectPath(value)) return 'Hedef, sitenin içinden bir adres olmalıdır ve / ile başlamalıdır.'
+  if (req?.context?.[SLUG_REDIRECT_CONTEXT]) return true
+  if (value === (siblingData as RedirectDoc | undefined)?.from) return 'Yeni adres, eski adresle aynı olamaz.'
+  const {
+    docs: [next],
+  } = await req.payload.find({
+    collection: 'redirects',
+    where: { and: [{ from: { equals: value } }, ...(id !== undefined ? [{ id: { not_equals: id } }] : [])] },
+    limit: 1,
+    depth: 0,
+    req,
+    overrideAccess: true,
+  })
+  return next
+    ? `Bu adres zaten başka bir adrese yönlendiriliyor (${value} → ${next.to}). Lütfen doğrudan son adresi yazın: ${next.to}`
+    : true
+}
+
+type RedirectDoc = { id?: number; from?: string | null; to?: string | null }
 
 export const Redirects: CollectionConfig = {
   slug: 'redirects',
@@ -49,6 +72,28 @@ export const Redirects: CollectionConfig = {
   hooks: {
     // The slug routes cache their 404 / redirect response: drop it for the source path.
     afterChange: [
+      // A hand-made redirect from an address others point at: repoint them (no chains).
+      async ({ doc, req, context }) => {
+        if (context?.[SLUG_REDIRECT_CONTEXT]) return doc
+        const { id, from, to } = doc as RedirectDoc
+        if (!from || !to) return doc
+        // Passing `context` with `req` merges it into req.context for good: restore it.
+        const outerContext = req.context
+        try {
+          const repointed = await req.payload.update({
+            collection: 'redirects',
+            where: { and: [{ to: { equals: from } }, { id: { not_equals: id } }] },
+            data: { to },
+            req,
+            overrideAccess: true,
+            context: { [SLUG_REDIRECT_CONTEXT]: true },
+          })
+          if (!context?.disableRevalidate) for (const r of repointed.docs) safeRevalidate(r.from)
+        } finally {
+          req.context = outerContext
+        }
+        return doc
+      },
       ({ doc, previousDoc, context }) => {
         if (context?.disableRevalidate) return doc
         const from = (doc as RedirectDoc).from
