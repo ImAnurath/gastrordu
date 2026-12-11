@@ -3,6 +3,8 @@ import { anchorField } from '../anchor'
 
 export const RichTextBlock: Block = {
   slug: 'richText',
+  imageURL: '/admin/blocks/richText.webp',
+  imageAltText: 'Yazı önizlemesi',
   labels: { singular: 'Yazı', plural: 'Yazılar' },
   fields: [
     { name: 'content', type: 'richText', label: 'İçerik', required: true },

@@ -3,6 +3,8 @@ import { anchorField } from '../anchor'
 
 export const ProgramBlock: Block = {
   slug: 'program',
+  imageURL: '/admin/blocks/program.webp',
+  imageAltText: 'Etkinlik programı önizlemesi',
   labels: { singular: 'Etkinlik programı', plural: 'Etkinlik programları' },
   fields: [
     { name: 'title', type: 'text', label: 'Başlık' },

@@ -3,6 +3,8 @@ import { anchorField } from '../anchor'
 
 export const EventsListBlock: Block = {
   slug: 'eventsList',
+  imageURL: '/admin/blocks/eventsList.webp',
+  imageAltText: 'Etkinlik listesi önizlemesi',
   labels: { singular: 'Etkinlik listesi', plural: 'Etkinlik listeleri' },
   fields: [
     { name: 'title', type: 'text', label: 'Başlık' },

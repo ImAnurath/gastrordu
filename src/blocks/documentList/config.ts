@@ -3,6 +3,8 @@ import { anchorField } from '../anchor'
 
 export const DocumentListBlock: Block = {
   slug: 'documentList',
+  imageURL: '/admin/blocks/documentList.webp',
+  imageAltText: 'Belge listesi önizlemesi',
   labels: { singular: 'Belge listesi', plural: 'Belge listeleri' },
   fields: [
     { name: 'title', type: 'text', label: 'Başlık' },

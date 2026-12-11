@@ -3,6 +3,8 @@ import { anchorField } from '../anchor'
 
 export const StatsBlock: Block = {
   slug: 'stats',
+  imageURL: '/admin/blocks/stats.webp',
+  imageAltText: 'Rakamlar önizlemesi',
   labels: { singular: 'Rakamlar', plural: 'Rakam bölümleri' },
   fields: [
     {

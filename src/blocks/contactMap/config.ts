@@ -4,6 +4,8 @@ import { anchorField } from '../anchor'
 
 export const ContactMapBlock: Block = {
   slug: 'contactMap',
+  imageURL: '/admin/blocks/contactMap.webp',
+  imageAltText: 'İletişim ve harita önizlemesi',
   labels: { singular: 'İletişim ve harita', plural: 'İletişim ve haritalar' },
   fields: [
     { name: 'title', type: 'text', label: 'Başlık' },

@@ -3,6 +3,8 @@ import { anchorField } from '../anchor'
 
 export const AnnouncementsBlock: Block = {
   slug: 'announcements',
+  imageURL: '/admin/blocks/announcements.webp',
+  imageAltText: 'Duyuru bandı önizlemesi',
   labels: { singular: 'Duyuru bandı', plural: 'Duyuru bantları' },
   fields: [
     {

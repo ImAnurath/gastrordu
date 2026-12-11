@@ -3,6 +3,8 @@ import { anchorField } from '../anchor'
 
 export const GalleryBlock: Block = {
   slug: 'gallery',
+  imageURL: '/admin/blocks/gallery.webp',
+  imageAltText: 'Galeri önizlemesi',
   labels: { singular: 'Galeri', plural: 'Galeriler' },
   fields: [
     { name: 'title', type: 'text', label: 'Başlık' },

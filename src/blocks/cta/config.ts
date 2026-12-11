@@ -4,6 +4,8 @@ import { anchorField } from '../anchor'
 
 export const CtaBlock: Block = {
   slug: 'cta',
+  imageURL: '/admin/blocks/cta.webp',
+  imageAltText: 'Çağrı bandı önizlemesi',
   labels: { singular: 'Çağrı bandı', plural: 'Çağrı bantları' },
   fields: [
     { name: 'title', type: 'text', label: 'Başlık', required: true },

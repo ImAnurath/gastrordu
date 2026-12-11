@@ -3,6 +3,8 @@ import { anchorField } from '../anchor'
 
 export const CollageBlock: Block = {
   slug: 'collage',
+  imageURL: '/admin/blocks/collage.webp',
+  imageAltText: 'Kayan kolaj önizlemesi',
   labels: { singular: 'Kayan kolaj', plural: 'Kayan kolajlar' },
   fields: [
     { name: 'title', type: 'text', label: 'Başlık', defaultValue: 'Festivalde Neler Var?' },

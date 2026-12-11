@@ -4,6 +4,8 @@ import { anchorField } from '../anchor'
 
 export const HeroBlock: Block = {
   slug: 'hero',
+  imageURL: '/admin/blocks/hero.webp',
+  imageAltText: 'Kahraman bölümü (Hero) önizlemesi',
   labels: { singular: 'Kahraman bölümü (Hero)', plural: 'Kahraman bölümleri (Hero)' },
   fields: [
     {

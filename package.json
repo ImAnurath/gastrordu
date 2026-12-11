@@ -17,6 +17,7 @@
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
     "generate:types": "npm run payload generate:types",
     "generate:importmap": "npm run payload generate:importmap",
+    "thumbnails": "node scripts/block-thumbnails.mjs",
     "seed": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/run.ts",
     "ci": "npm run payload migrate && next build"
   },

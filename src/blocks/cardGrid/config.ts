@@ -4,6 +4,8 @@ import { anchorField } from '../anchor'
 
 export const CardGridBlock: Block = {
   slug: 'cardGrid',
+  imageURL: '/admin/blocks/cardGrid.webp',
+  imageAltText: 'Kart ızgarası önizlemesi',
   labels: { singular: 'Kart ızgarası', plural: 'Kart ızgaraları' },
   fields: [
     { name: 'eyebrow', type: 'text', label: 'Üst yazı' },

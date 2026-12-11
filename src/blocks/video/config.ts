@@ -5,6 +5,8 @@ import { anchorField } from '../anchor'
 
 export const VideoBlock: Block = {
   slug: 'video',
+  imageURL: '/admin/blocks/video.webp',
+  imageAltText: 'Video önizlemesi',
   labels: { singular: 'Video', plural: 'Videolar' },
   fields: [
     { name: 'title', type: 'text', label: 'Başlık' },

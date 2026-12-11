@@ -4,6 +4,8 @@ import { anchorField } from '../anchor'
 
 export const CompetitionBlock: Block = {
   slug: 'competition',
+  imageURL: '/admin/blocks/competition.webp',
+  imageAltText: 'Yarışma önizlemesi',
   labels: { singular: 'Yarışma', plural: 'Yarışmalar' },
   fields: [
     { name: 'title', type: 'text', label: 'Yarışma adı', required: true },

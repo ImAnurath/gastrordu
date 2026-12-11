@@ -4,6 +4,8 @@ import { anchorField } from '../anchor'
 
 export const ImageTextBlock: Block = {
   slug: 'imageText',
+  imageURL: '/admin/blocks/imageText.webp',
+  imageAltText: 'Görsel + yazı önizlemesi',
   labels: { singular: 'Görsel + yazı', plural: 'Görsel + yazı bölümleri' },
   fields: [
     { name: 'eyebrow', type: 'text', label: 'Üst yazı' },
