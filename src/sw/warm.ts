@@ -20,7 +20,7 @@ export function isWarmable(path: unknown, base: string): boolean {
   }
   if (url.origin !== new URL(base).origin) return false
   const p = url.pathname.toLowerCase()
-  return !BLOCKED.some((b) => p.startsWith(b))
+  return !p.includes('//') && !BLOCKED.some((b) => p.startsWith(b))
 }
 
 export async function warmPages(opts: { cache: Cache; fetchFn: typeof fetch; now: number; base: string }): Promise<'warmed' | 'fresh' | 'failed'> {

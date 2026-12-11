@@ -84,7 +84,7 @@ describe('isWarmable', () => {
   it('accepts only same-origin public site paths', () => {
     expect(isWarmable('/', base)).toBe(true)
     expect(isWarmable('/etkinlikler/a', base)).toBe(true)
-    for (const p of ['/admin', '/admin/x', '/api/x', '/apix', '//evil.com', 'https://evil.com/', 'https://x/', 'admin', '/next/preview', '/serwist/sw.js', '/a/../admin', '/a/%2e%2e/admin']) {
+    for (const p of ['/admin', '/admin/x', '/api/x', '/apix', '//evil.com', 'https://evil.com/', 'https://x/', 'admin', '/next/preview', '/serwist/sw.js', '/a/../admin', '/a/%2e%2e/admin', '/.//admin', '/a/..//admin', '/a//b']) {
       expect(isWarmable(p, base), p).toBe(false)
     }
   })
