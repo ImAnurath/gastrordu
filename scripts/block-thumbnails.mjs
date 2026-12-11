@@ -110,14 +110,35 @@ try {
       { timeout: 15000 },
     ).catch(() => {})
     await page.waitForTimeout(1200)
-    // Fit the shot to the 3:2 thumbnail ratio: crop to the top 960px, or pad shorter blocks with their own bottom-edge colour.
-    const shot = await section.screenshot()
-    const { width, height } = await sharp(shot).metadata()
+    // Fit the shot to the 3:2 thumbnail ratio: crop tall blocks to their top; pad medium ones
+    // with their own bottom-edge colour.
+    let shot = await section.screenshot()
+    let { width, height } = await sharp(shot).metadata()
     const targetH = Math.round((width * 2) / 3)
-    const framed =
-      height >= targetH
-        ? sharp(shot).extract({ left: 0, top: 0, width, height: targetH })
-        : sharp(shot).extend({ bottom: targetH - height, background: await bottomColor(shot, width, height) })
+    let framed
+    if (height >= targetH) {
+      framed = sharp(shot).extract({ left: 0, top: 0, width, height: targetH })
+    } else if (height >= targetH / 2) {
+      framed = sharp(shot).extend({ bottom: targetH - height, background: await bottomColor(shot, width, height) })
+    } else {
+      // A thin strip (stats, announcements) would be mostly padding: shoot it at phone
+      // width so its items stack, trim the empty margins and centre it in its own colour.
+      await page.setViewportSize({ width: 520, height: 900 })
+      await section.scrollIntoViewIfNeeded()
+      await page.waitForTimeout(800)
+      shot = await section.screenshot()
+      await page.setViewportSize({ width: 1440, height: 900 })
+      ;({ width, height } = await sharp(shot).metadata())
+      const background = await bottomColor(shot, width, height)
+      const trimmed = await sharp(shot).trim({ threshold: 12 }).toBuffer()
+      const t = await sharp(trimmed).metadata()
+      const margin = Math.round(Math.max(t.width, t.height) * 0.12)
+      const frameW = Math.max(t.width + 2 * margin, Math.round(((t.height + 2 * margin) * 3) / 2))
+      const frameH = Math.round((frameW * 2) / 3)
+      const left = Math.floor((frameW - t.width) / 2)
+      const top = Math.floor((frameH - t.height) / 2)
+      framed = sharp(trimmed).extend({ left, right: frameW - t.width - left, top, bottom: frameH - t.height - top, background })
+    }
     const file = path.join(OUT, `${slug}.webp`)
     await sharp(await framed.toBuffer()).resize(480, 320).webp({ quality: 70 }).toFile(file)
     console.log(`${slug}.webp ${(fs.statSync(file).size / 1024).toFixed(1)} KB`)

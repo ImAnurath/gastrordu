@@ -8,7 +8,8 @@ const HOUR_MS = 60 * 60 * 1000
 /** A resolved error that comes back must surface again. */
 const reopen = (row: { status?: string | null }) => (row.status === 'cozuldu' ? { status: 'yeni' as const } : {})
 
-export type RecordResult = 'created' | 'updated' | 'noted' | 'dropped'
+/** `dropped`: the hourly cap held back a new row. `failed`: the database could not be reached. */
+export type RecordResult = 'created' | 'updated' | 'noted' | 'dropped' | 'failed'
 
 /**
  * Server-only upsert of a visitor error report, keyed on `digest + path` (unique by
@@ -70,6 +71,6 @@ export async function recordErrorReport(
     return 'created'
   } catch (err) {
     console.error('[hata-bildirimi] Hata bildirimi kaydedilemedi:', err)
-    return 'dropped'
+    return 'failed'
   }
 }

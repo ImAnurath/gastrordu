@@ -62,6 +62,7 @@ describe('checkUploadType hook', () => {
       caught = e as Error
     }
     expect(caught?.message.startsWith('Lütfen geçersiz alanı düzeltin:')).toBe(true)
+    expect(caught?.message).toBe('Lütfen geçersiz alanı düzeltin: Dosya')
     expect(t).toHaveBeenCalledWith('error:followingFieldsInvalid', expect.anything())
   })
   it('passes an unknown empty-type file through to Payload', () => {

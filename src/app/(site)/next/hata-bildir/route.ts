@@ -23,7 +23,7 @@ const allowedOrigins = (request: Request): string[] =>
 
 /**
  * Intake for the error pages' "Sorunu bildir" (spec §1c): `{ digest, path, kind, note? }`.
- * Same-origin only, small bodies only, empty responses. The user agent comes from the
+ * Same-origin only, small bodies only, empty responses (503 when the report could not be saved). The user agent comes from the
  * request header; the client can never set `message`. No IP address is read or stored.
  */
 export async function POST(request: Request): Promise<Response> {
@@ -54,10 +54,13 @@ export async function POST(request: Request): Promise<Response> {
   if (!input) return empty(400)
 
   try {
-    await recordErrorReport(await getPayloadClient(), input)
+    // 503 when nothing was saved, so the page tells the visitor to try again later.
+    // A report held back by the hourly cap still answers 204: there is nothing to retry.
+    const result = await recordErrorReport(await getPayloadClient(), input)
+    return empty(result === 'failed' ? 503 : 204)
   } catch (err) {
     // recordErrorReport never throws; this only catches Payload failing to start.
     console.error('[hata-bildirimi] Payload kullanılamıyor:', err)
+    return empty(503)
   }
-  return empty(204)
 }

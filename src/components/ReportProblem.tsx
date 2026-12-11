@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 
 const ENDPOINT = '/next/hata-bildir'
 
@@ -11,15 +11,26 @@ const subscribe = (l: () => void) => {
   listeners.add(l)
   return () => void listeners.delete(l)
 }
-const storageKey = () => `gastroordu:err:${window.location.pathname}`
+const storageKey = (fingerprint: string) => `gastroordu:err:${window.location.pathname}:${fingerprint}`
 // Fallback for browsers that block sessionStorage: the id then lives for the page's lifetime.
 const memoryIds = new Map<string, string>()
-function readClientId() {
+function readClientId(fingerprint: string) {
   try {
-    return sessionStorage.getItem(storageKey())
+    return sessionStorage.getItem(storageKey(fingerprint))
   } catch {
-    return memoryIds.get(storageKey()) ?? null
+    return memoryIds.get(storageKey(fingerprint)) ?? null
   }
+}
+
+/**
+ * A short, stable hash of the error's name and message. It only tells two errors apart
+ * in this browser's session storage; the text itself is never sent anywhere.
+ */
+export function errorFingerprint(error: unknown): string {
+  const text = error instanceof Error ? `${error.name}:${error.message}` : String(error)
+  let hash = 5381
+  for (let i = 0; i < text.length; i++) hash = ((hash << 5) + hash + text.charCodeAt(i)) | 0
+  return (hash >>> 0).toString(36)
 }
 
 function post(payload: Record<string, string>) {
@@ -34,27 +45,28 @@ function post(payload: Record<string, string>) {
 /**
  * One-click problem report for the error pages. A server error is already recorded by
  * `onRequestError` under the digest the boundary receives, so only digest-less (client)
- * errors are posted automatically, once per generated id per session. The optional note
+ * errors are posted automatically, once per page and distinct error per session. The optional note
  * is attached to the same digest. Never receives or sends the error message.
  */
-export function ReportProblem({ digest: serverDigest }: { digest?: string }) {
+export function ReportProblem({ digest: serverDigest, fingerprint = '' }: { digest?: string; fingerprint?: string }) {
   const [open, setOpen] = useState(false)
   const [note, setNote] = useState('')
   const [status, setStatus] = useState<Status>('idle')
   // Server snapshot is null, so the generated id appears only after hydration.
-  const clientId = useSyncExternalStore(subscribe, readClientId, () => null)
+  const getClientId = useCallback(() => readClientId(fingerprint), [fingerprint])
+  const clientId = useSyncExternalStore(subscribe, getClientId, () => null)
 
   useEffect(() => {
-    if (serverDigest || readClientId()) return
+    if (serverDigest || readClientId(fingerprint)) return
     const id = `c-${crypto.randomUUID().replace(/-/g, '').slice(0, 12)}`
     try {
-      sessionStorage.setItem(storageKey(), id)
+      sessionStorage.setItem(storageKey(fingerprint), id)
     } catch {
-      memoryIds.set(storageKey(), id)
+      memoryIds.set(storageKey(fingerprint), id)
     }
     listeners.forEach((l) => l())
     post({ digest: id, path: window.location.pathname, kind: 'client' }).catch(() => {})
-  }, [serverDigest])
+  }, [serverDigest, fingerprint])
 
   const digest = serverDigest ?? clientId ?? undefined
 

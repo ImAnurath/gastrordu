@@ -101,4 +101,23 @@ describe('POST /next/hata-bildir', () => {
       expect(m.record).not.toHaveBeenCalled()
     },
   )
+
+  it('503 when the report could not be saved (database down)', async () => {
+    m.record.mockResolvedValue('failed')
+    const res = await post(valid)
+    expect(res.status).toBe(503)
+    expect(await res.text()).toBe('')
+  })
+
+  it('503 when Payload cannot start', async () => {
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {})
+    m.record.mockRejectedValue(new Error('no db'))
+    expect((await post(valid)).status).toBe(503)
+    err.mockRestore()
+  })
+
+  it('204 when the hourly cap drops a new report (nothing for the visitor to retry)', async () => {
+    m.record.mockResolvedValue('dropped')
+    expect((await post(valid)).status).toBe(204)
+  })
 })

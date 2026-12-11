@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect } from 'react'
-import { ReportProblem } from '@/components/ReportProblem'
+import { ReportProblem, errorFingerprint } from '@/components/ReportProblem'
 
 /**
  * Fallback for unexpected errors inside a page of the public site. Shows no error
@@ -37,7 +37,7 @@ export default function SiteError({ error, retry }: { error: unknown; retry: () 
           Ana sayfaya dön
         </Link>
       </div>
-      <ReportProblem digest={digest} />
+      <ReportProblem digest={digest} fingerprint={errorFingerprint(error)} />
     </section>
   )
 }

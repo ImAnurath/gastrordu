@@ -115,3 +115,15 @@
   text-align: center;
   color: var(--theme-elevation-600);
 }
+
+// Field error tooltips are one line with an ellipsis by default, which cut long Turkish
+// messages (the iPhone/HEIC hint) to "Kamera…". Let them wrap instead.
+.tooltip.field-error {
+  white-space: normal;
+  line-height: 1.4;
+
+  .tooltip-content {
+    overflow: visible;
+    text-overflow: clip;
+  }
+}

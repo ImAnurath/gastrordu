@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { render, screen, waitFor, cleanup } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { ReportProblem } from '../ReportProblem'
+import { ReportProblem, errorFingerprint } from '../ReportProblem'
 
 const fetchMock = vi.fn()
 
@@ -45,6 +45,29 @@ describe('ReportProblem', () => {
     render(<ReportProblem />)
     expect(fetchMock).toHaveBeenCalledTimes(1)
     expect(screen.getByText(`Hata kodu: ${digest}`)).toBeTruthy()
+  })
+
+  it('auto-posts again for a different error on the same page, with a new code', async () => {
+    const first = render(<ReportProblem fingerprint="aaa" />)
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1))
+    first.unmount()
+    render(<ReportProblem fingerprint="bbb" />)
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2))
+    expect(bodyOf(1).digest).not.toBe(bodyOf(0).digest)
+  })
+
+  it('does not auto-post again for the same error on the same page', async () => {
+    const first = render(<ReportProblem fingerprint="aaa" />)
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1))
+    first.unmount()
+    render(<ReportProblem fingerprint="aaa" />)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('errorFingerprint is stable per error text and differs between errors', () => {
+    expect(errorFingerprint(new TypeError('x is undefined'))).toBe(errorFingerprint(new TypeError('x is undefined')))
+    expect(errorFingerprint(new TypeError('x is undefined'))).not.toBe(errorFingerprint(new TypeError('y is undefined')))
+    expect(errorFingerprint('not an error')).toMatch(/^[0-9a-z]+$/)
   })
 
   it('does not auto-post when the error has a server digest, and shows the code', () => {

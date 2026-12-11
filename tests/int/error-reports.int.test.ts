@@ -95,10 +95,10 @@ describe('recordErrorReport', () => {
     expect(await recordErrorReport(payload, { digest: 'new', path: '/a', kind: 'client' }, later)).toBe('created')
   })
 
-  it('never throws: a database failure is logged and reported as dropped', async () => {
+  it('never throws: a database failure is logged and reported as failed', async () => {
     const err = vi.spyOn(console, 'error').mockImplementation(() => {})
     const broken = { find: () => Promise.reject(new Error('db down')) } as unknown as Payload
-    expect(await recordErrorReport(broken, { digest: 'd', path: '/a', kind: 'client' })).toBe('dropped')
+    expect(await recordErrorReport(broken, { digest: 'd', path: '/a', kind: 'client' })).toBe('failed')
     expect(err).toHaveBeenCalled()
     err.mockRestore()
   })

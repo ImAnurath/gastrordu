@@ -43,6 +43,9 @@ const dirname = path.dirname(filename)
 export default buildConfig({
   admin: {
     user: Users.slug,
+    // The brand colours (custom.scss) are only defined for the light theme; a dark
+    // system setting must not turn the login page dark.
+    theme: 'light',
     importMap: {
       baseDir: path.resolve(dirname),
     },
