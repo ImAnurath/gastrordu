@@ -63,3 +63,55 @@
     }
   }
 }
+
+// Brand: site navy (#16263F) and coral-deep (#C9553C), light theme only.
+// White text on navy is ~15:1; coral-deep on white is 4.3:1, so it is used for accents
+// (focus ring, underline, hover border), never for body-size text.
+[data-theme='light'] {
+  --gastro-navy: #16263f;
+  --gastro-coral: #e9694e;
+  --gastro-coral-deep: #c9553c;
+  --theme-elevation-800: var(--gastro-navy);
+  --theme-elevation-1000: var(--gastro-navy);
+  --accent-focus: var(--gastro-coral-deep);
+
+  .btn--style-primary {
+    --bg-color: var(--gastro-navy);
+    --color: #fff;
+    --hover-bg: #24395a;
+    --hover-color: #fff;
+  }
+
+  a:not([class]),
+  .link--style-primary {
+    color: var(--gastro-navy);
+    text-decoration-color: var(--gastro-coral-deep);
+  }
+
+  :focus-visible {
+    outline-color: var(--gastro-coral-deep);
+  }
+}
+
+.gastro-brand-logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--base) * 0.5);
+
+  img {
+    max-height: 64px;
+    width: auto;
+  }
+
+  &__text {
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+}
+
+.gastro-before-login {
+  margin: 0 0 var(--base);
+  text-align: center;
+  color: var(--theme-elevation-600);
+}

@@ -19,6 +19,7 @@ import { SiteSettings } from './payload/globals/SiteSettings'
 import { Media } from './payload/collections/Media'
 import { Users } from './payload/collections/Users'
 import { requireEnv, shouldPushSchema } from './payload/env'
+import { trOverrides } from './payload/i18n'
 import { MAX_BYTES } from './payload/validation/uploads'
 
 const generateFileURL = ({ filename, prefix }: { filename: string; prefix?: string }) =>
@@ -47,6 +48,11 @@ export default buildConfig({
     },
     components: {
       beforeDashboard: ['/payload/components/Dashboard#Dashboard'],
+      beforeLogin: ['/payload/components/brand/BeforeLogin#BeforeLogin'],
+      graphics: {
+        Logo: '/payload/components/brand/Logo#Logo',
+        Icon: '/payload/components/brand/Icon#Icon',
+      },
     },
     meta: {
       titleSuffix: ' · GastroOrdu Yönetim',
@@ -93,6 +99,7 @@ export default buildConfig({
   i18n: {
     supportedLanguages: { tr },
     fallbackLanguage: 'tr',
+    translations: { tr: trOverrides },
   },
   sharp,
   // Server-side ceiling for every upload path. Also read by @payloadcms/storage-s3's
