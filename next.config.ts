@@ -1,4 +1,5 @@
 import { withPayload } from '@payloadcms/next/withPayload'
+import { withSerwist } from '@serwist/turbopack'
 import type { NextConfig } from 'next'
 
 const r2Public = process.env.R2_PUBLIC_URL ? new URL(process.env.R2_PUBLIC_URL) : null
@@ -28,7 +29,8 @@ function buildCsp(): string {
     `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''}`,
     "style-src 'self' 'unsafe-inline'",
     "font-src 'self' data:",
-    "connect-src 'self'",
+    // The service worker fetches R2 photos to save them for offline use.
+    `connect-src ${withR2("'self'")}`,
     "frame-ancestors 'self'",
     "base-uri 'self'",
     "form-action 'self'",
@@ -53,6 +55,8 @@ const nextConfig: NextConfig = {
         source: '/((?!admin(?:/|$)|api(?:/|$)).*)',
         headers: [{ key: 'Content-Security-Policy', value: buildCsp() }],
       },
+      // Browsers must always revalidate the worker script so updates reach visitors.
+      { source: '/serwist/sw.js', headers: [{ key: 'Cache-Control', value: 'no-cache' }] },
     ]
   },
   async redirects() {
@@ -75,4 +79,5 @@ const nextConfig: NextConfig = {
   },
 }
 
-export default withPayload(nextConfig, { devBundleServerPackages: false })
+// withSerwist only adds esbuild/esbuild-wasm to serverExternalPackages (the worker route bundles src/app/sw.ts).
+export default withSerwist(withPayload(nextConfig, { devBundleServerPackages: false }))

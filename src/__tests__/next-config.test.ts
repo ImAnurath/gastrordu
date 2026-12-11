@@ -86,6 +86,25 @@ describe('next.config security headers', () => {
     expect(value).toContain("img-src 'self' data: blob: https://cdn.example.com;")
     expect(value).toContain("media-src 'self' https://cdn.example.com;")
   })
+
+  it('lets the worker fetch R2 photos (connect-src includes the R2 origin)', async () => {
+    const connectSrc = (v: string) => v.split('; ').find((d) => d.startsWith('connect-src '))!
+    vi.stubEnv('R2_PUBLIC_URL', 'https://media.example.com/bucket')
+    const withR2 = cspValue(await config.headers!())
+    vi.stubEnv('R2_PUBLIC_URL', '')
+    const withoutR2 = cspValue(await config.headers!())
+    vi.unstubAllEnvs()
+    expect(connectSrc(withR2)).toBe("connect-src 'self' https://media.example.com")
+    expect(connectSrc(withoutR2)).toBe("connect-src 'self'")
+  })
+})
+
+describe('next.config service worker', () => {
+  it('serves the worker script uncached', async () => {
+    const rules = await config.headers!()
+    const sw = rules.find((r) => r.source === '/serwist/sw.js')!
+    expect(sw.headers).toContainEqual({ key: 'Cache-Control', value: 'no-cache' })
+  })
 })
 
 describe('next.config server packages', () => {
@@ -95,5 +114,9 @@ describe('next.config server packages', () => {
   // their message (wave 1 audit, finding 1). Keeping it external gives one shared copy.
   it('never bundles payload, so there is one ValidationError class', () => {
     expect(config.serverExternalPackages).toContain('payload')
+  })
+
+  it('keeps esbuild external so the Serwist route can bundle the worker', () => {
+    expect(config.serverExternalPackages).toEqual(expect.arrayContaining(['payload', 'esbuild', 'esbuild-wasm']))
   })
 })

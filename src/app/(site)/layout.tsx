@@ -3,6 +3,7 @@ import { draftMode } from 'next/headers'
 import { ExitPreviewForm } from '@/components/ExitPreviewForm'
 import { Footer } from '@/components/Footer'
 import { Header } from '@/components/Header'
+import { ServiceWorker } from '@/components/ServiceWorker'
 import { getSiteSettings } from '@/lib/cms'
 import { toShell } from '@/lib/site'
 import { fontVariables } from '../fonts'
@@ -39,6 +40,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         <main>{children}</main>
         <Footer {...footer} />
         {draft.isEnabled && <PreviewBanner />}
+        <ServiceWorker />
       </body>
     </html>
   )
