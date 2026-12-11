@@ -54,6 +54,60 @@ describe('siteChunkSet', () => {
   it('never includes a chunk listed only under (payload)', () => {
     expect(siteChunkSet(dir).has('static/chunks/admin1.js')).toBe(false)
   })
+
+  it('keeps a chunk that both a site page and an admin page use', () => {
+    write(
+      'server/app/(payload)/admin/[[...segments]]/page_client-reference-manifest.js',
+      'globalThis.__RSC_MANIFEST = globalThis.__RSC_MANIFEST || {};\n' +
+        'globalThis.__RSC_MANIFEST["/admin/[[...segments]]/page"] = {"entryJSFiles": {"a": ["/_next/static/chunks/site1.js", "/_next/static/chunks/admin2.js"]}}',
+    )
+    const set = siteChunkSet(dir)
+    expect(set.has('static/chunks/site1.js')).toBe(true)
+    expect(set.has('static/chunks/admin2.js')).toBe(false)
+  })
+
+  it('keeps the root _not-found and _global-error chunks', () => {
+    for (const name of ['_not-found', '_global-error']) {
+      write(
+        `server/app/${name}/page_client-reference-manifest.js`,
+        'globalThis.__RSC_MANIFEST = globalThis.__RSC_MANIFEST || {};\n' +
+          `globalThis.__RSC_MANIFEST["/${name}/page"] = {"entryJSFiles": {"a": ["/_next/static/chunks/${name}.js"]}}`,
+      )
+    }
+    const set = siteChunkSet(dir)
+    expect(set.has('static/chunks/_not-found.js')).toBe(true)
+    expect(set.has('static/chunks/_global-error.js')).toBe(true)
+  })
+
+  it('never includes chunks from a route group or folder it does not list', () => {
+    write(
+      'server/app/(new)/x/page_client-reference-manifest.js',
+      'globalThis.__RSC_MANIFEST = globalThis.__RSC_MANIFEST || {};\n' +
+        'globalThis.__RSC_MANIFEST["/x/page"] = {"entryJSFiles": {"a": ["/_next/static/chunks/new1.js"]}}',
+    )
+    write(
+      'server/app/other/page_client-reference-manifest.js',
+      'globalThis.__RSC_MANIFEST = globalThis.__RSC_MANIFEST || {};\n' +
+        'globalThis.__RSC_MANIFEST["/other/page"] = {"entryJSFiles": {"a": ["/_next/static/chunks/other1.js"]}}',
+    )
+    const set = siteChunkSet(dir)
+    expect(set.has('static/chunks/new1.js')).toBe(false)
+    expect(set.has('static/chunks/other1.js')).toBe(false)
+  })
+
+  it('returns an empty set when there is no server/app folder', () => {
+    const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'sw-precache-empty-'))
+    try {
+      expect(siteChunkSet(empty).size).toBe(0)
+    } finally {
+      fs.rmSync(empty, { recursive: true, force: true })
+    }
+  })
+
+  it('still collects site chunks when build-manifest.json is missing', () => {
+    fs.rmSync(path.join(dir, 'build-manifest.json'))
+    expect([...siteChunkSet(dir)].sort()).toEqual(['static/chunks/site.css', 'static/chunks/site1.js'])
+  })
 })
 
 describe('keepSiteEntries', () => {
