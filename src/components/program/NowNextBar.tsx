@@ -13,16 +13,16 @@ export function NowNextBar({ program }: { program: ProgramItem[] }) {
   return (
     <div
       role="status"
-      className="mb-[26px] flex flex-wrap gap-x-[28px] gap-y-2 rounded-2xl bg-navy px-6 py-4 font-heading text-[16px] font-bold text-[#F7F4EA]"
+      className="mb-[26px] flex min-w-0 flex-wrap [overflow-wrap:anywhere] gap-x-[28px] gap-y-2 rounded-2xl bg-navy px-6 py-4 font-heading text-[16px] font-bold text-[#F7F4EA]"
     >
       {now && (
-        <p className="m-0">
+        <p className="m-0 min-w-0">
           <span className="text-coral">Şimdi:</span> {now.title}
           {now.location ? ` · ${now.location}` : ''}
         </p>
       )}
       {next && (
-        <p className="m-0">
+        <p className="m-0 min-w-0">
           <span className="text-blue">Sırada:</span> {next.time} {next.title}
         </p>
       )}

@@ -8,7 +8,7 @@ export function ProgramItemBody({ item, badge }: { item: ProgramItem; badge?: Re
   return (
     <>
       <span className="min-w-[64px] font-heading text-[17px] font-black text-coral-deep">{item.time ?? ''}</span>
-      <div className="flex-1 basis-[240px]">
+      <div className="min-w-0 flex-1 basis-[240px] [overflow-wrap:anywhere]">
         <div className="font-heading text-[17px] font-bold text-navy">
           {item.title}
           {badge}
