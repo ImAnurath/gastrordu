@@ -6,7 +6,7 @@ import { getPayload, type Payload, type Where } from 'payload'
 import { cache } from 'react'
 import { isAnnouncementActive } from '@/lib/announcements'
 import { isPastEvent } from '@/lib/events'
-import { isSafeRedirectPath } from '@/lib/preview'
+import { docPath, isSafeRedirectPath } from '@/lib/preview'
 import type { Announcement, Event, GiProduct, Media, News, Page, SiteSetting } from '@/payload-types'
 
 /**
@@ -221,4 +221,26 @@ export async function getGalleryImages(blocks: readonly unknown[] | null | undef
     }),
   )
   return Object.fromEntries(entries)
+}
+
+/** Published pages, events and news for the sitemap (never drafts, never draft-mode aware). */
+export async function listSitemapEntries(): Promise<{ path: string; updatedAt: string }[]> {
+  const payload = await getPayloadClient()
+  const collections = ['pages', 'events', 'news'] as const
+  const lists = await Promise.all(
+    collections.map(async (collection) => {
+      const res = await payload.find({
+        collection,
+        pagination: false,
+        depth: 0,
+        select: { slug: true, updatedAt: true },
+        ...access(false),
+      })
+      return res.docs.flatMap((d) => {
+        const doc = d as { slug?: string | null; updatedAt?: string | null }
+        return doc.slug ? [{ path: docPath(collection, doc.slug), updatedAt: doc.updatedAt ?? new Date(0).toISOString() }] : []
+      })
+    }),
+  )
+  return lists.flat()
 }
