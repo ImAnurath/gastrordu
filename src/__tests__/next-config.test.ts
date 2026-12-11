@@ -87,3 +87,13 @@ describe('next.config security headers', () => {
     expect(value).toContain("media-src 'self' https://cdn.example.com;")
   })
 })
+
+describe('next.config server packages', () => {
+  // The production build bundles server packages per graph (admin pages vs API routes).
+  // Two copies of `payload` break `instanceof ValidationError` in the REST error handler
+  // whenever Payload was first initialised from the other graph: field errors then lose
+  // their message (wave 1 audit, finding 1). Keeping it external gives one shared copy.
+  it('never bundles payload, so there is one ValidationError class', () => {
+    expect(config.serverExternalPackages).toContain('payload')
+  })
+})

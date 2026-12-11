@@ -39,6 +39,11 @@ const nextConfig: NextConfig = {
   // Two root layouts ((site) and (payload)) leave no layout for unmatched URLs;
   // app/global-not-found.tsx gives them the styled Turkish 404 instead of Next's default.
   experimental: { globalNotFound: true },
+  // withPayload keeps `payload` external only in dev. Bundled in production, the admin
+  // pages and the API routes each get their own copy, so `instanceof ValidationError`
+  // fails whenever Payload was first initialised from the other one and field errors
+  // lose their message. One external copy avoids that.
+  serverExternalPackages: ['payload'],
   async headers() {
     return [
       { source: '/:path*', headers: baseSecurityHeaders },
