@@ -1,11 +1,8 @@
-'use client'
-
-import { useEffect, useRef, useState } from 'react'
-
 /**
  * Image on a blurred placeholder (a tiny inline data URL from the media doc).
- * The <img> fades in once loaded; an image that is already complete at mount
- * (cache, SSR before hydration) starts visible. Reduced motion: no fade.
+ * The blur is the wrapper's background; the <img> is always fully opaque, so it is
+ * visible in the server HTML (LCP, no-JS) and simply paints over the blur as it loads.
+ * The wrapper is a <span> (block) so it is valid inside a <button>.
  */
 export function BlurImage({
   src,
@@ -22,29 +19,13 @@ export function BlurImage({
   imgClassName?: string
   loading?: 'lazy' | 'eager'
 }) {
-  const ref = useRef<HTMLImageElement>(null)
-  const [loaded, setLoaded] = useState(false)
-
-  useEffect(() => {
-    if (ref.current?.complete) setLoaded(true)
-  }, [])
-
   return (
-    <div
-      className={className}
+    <span
+      className={`block ${className ?? ''}`}
       style={blur ? { backgroundImage: `url("${blur}")`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        ref={ref}
-        src={src}
-        alt={alt}
-        loading={loading}
-        onLoad={() => setLoaded(true)}
-        className={`${imgClassName ?? ''} transition-opacity duration-500 motion-reduce:transition-none ${
-          loaded || !blur ? 'opacity-100' : 'opacity-0'
-        }`}
-      />
-    </div>
+      <img src={src} alt={alt} loading={loading} className={imgClassName} />
+    </span>
   )
 }
