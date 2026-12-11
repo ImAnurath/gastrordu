@@ -13,6 +13,7 @@ describe('(site) error boundary', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Tekrar dene' }))
     expect(retry).toHaveBeenCalled()
     expect(screen.getByRole('link', { name: /Ana sayfaya dön/ })).toHaveAttribute('href', '/')
+    expect(screen.getByText('Sitemiz şu an yanıt vermiyor olabilir. Lütfen birkaç dakika sonra tekrar deneyin.')).toBeInTheDocument()
     expect(screen.getByText(/abc123/)).toBeInTheDocument()
     expect(screen.queryByText(/hunter2/)).toBeNull()
   })

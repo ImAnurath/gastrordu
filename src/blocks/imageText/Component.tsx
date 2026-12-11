@@ -30,7 +30,7 @@ export function ImageTextBlockComponent({ block }: { block: BlockOf<'imageText'>
         </div>
         {src && (
           <div className="flex-[1_1_360px] [animation:revealUp_both] [animation-timeline:view()] [animation-range:entry_0%_cover_30%]">
-            <div className="relative aspect-square w-full overflow-hidden rounded-[18px]">
+            <div className="relative aspect-square w-full overflow-hidden rounded-[18px] bg-[#E7E1D2]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={src} alt={mediaAlt(block.image)} loading="lazy" className="h-full w-full object-cover" />
             </div>

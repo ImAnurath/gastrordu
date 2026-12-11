@@ -22,6 +22,9 @@ export default function SiteError({ error, retry }: { error: unknown; retry: () 
       <p className="mx-auto mt-4 max-w-[560px] font-body text-lg text-[#5A6B7E]">
         Sayfa şu anda yüklenemedi. Lütfen tekrar deneyin; sorun sürerse biraz sonra yeniden ziyaret edin.
       </p>
+      <p className="mx-auto mt-3 max-w-[560px] font-body text-base text-[#5A6B7E]">
+        Sitemiz şu an yanıt vermiyor olabilir. Lütfen birkaç dakika sonra tekrar deneyin.
+      </p>
       <div className="mt-8 flex flex-wrap justify-center gap-[14px]">
         <button
           type="button"

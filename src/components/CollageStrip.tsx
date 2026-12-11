@@ -37,7 +37,7 @@ export function CollageStrip({
           {row1.map((src, i) => (
             <div
               key={i}
-              className="relative aspect-[4/3] w-[clamp(196px,21vw,250px)] flex-none overflow-hidden rounded-[14px] shadow-[0_16px_30px_-18px_rgba(0,0,0,.6)]"
+              className="relative aspect-[4/3] w-[clamp(196px,21vw,250px)] flex-none overflow-hidden rounded-[14px] bg-[#E7E1D2] shadow-[0_16px_30px_-18px_rgba(0,0,0,.6)]"
             >
               <img src={src} alt="" className="h-full w-full object-cover" />
               {/* Gradient overlay */}

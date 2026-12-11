@@ -61,7 +61,7 @@ export function PageHeader({
               src={mediaUrl(image) ?? src}
               alt={mediaAlt(image)}
               blur={mediaBlur(image)}
-              triggerClassName="group relative block w-full max-w-[420px] cursor-zoom-in overflow-hidden rounded-[18px] shadow-[0_30px_60px_-30px_rgba(0,0,0,.6)]"
+              triggerClassName="group relative block w-full max-w-[420px] cursor-zoom-in overflow-hidden rounded-[18px] bg-[#E7E1D2] shadow-[0_30px_60px_-30px_rgba(0,0,0,.6)]"
               imgClassName="h-auto w-full transition duration-300 group-hover:scale-[1.02]"
             />
           </div>

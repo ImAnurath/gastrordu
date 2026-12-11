@@ -3,6 +3,7 @@ import { draftMode } from 'next/headers'
 import { ExitPreviewForm } from '@/components/ExitPreviewForm'
 import { Footer } from '@/components/Footer'
 import { Header } from '@/components/Header'
+import { OfflineBanner } from '@/components/OfflineBanner'
 import { ServiceWorker } from '@/components/ServiceWorker'
 import { getSiteSettings } from '@/lib/cms'
 import { toShell } from '@/lib/site'
@@ -36,6 +37,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   return (
     <html lang="tr" className={fontVariables}>
       <body className="font-body bg-cream text-navy">
+        <OfflineBanner />
         <Header {...header} />
         <main>{children}</main>
         <Footer {...footer} />

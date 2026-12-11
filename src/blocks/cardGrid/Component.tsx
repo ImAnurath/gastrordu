@@ -36,7 +36,7 @@ export function CardGridBlockComponent({ block }: { block: BlockOf<'cardGrid'> }
           const body = withImage ? (
             <>
               {src && (
-                <div className="relative aspect-[4/3] w-full">
+                <div className="relative aspect-[4/3] w-full bg-[#E7E1D2]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={src} alt={mediaAlt(c.image)} loading="lazy" className="h-full w-full object-cover" />
                   {c.tag && (
