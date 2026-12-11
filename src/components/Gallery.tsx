@@ -24,6 +24,13 @@ const CATEGORY_LABELS: Record<string, string> = {
 }
 const labelOf = (c: string) => CATEGORY_LABELS[c] ?? c
 
+/** The visible chip text leads the name, so voice control ("click Etkinlik") can target the tile. */
+const tileLabel = (item: GalleryEntry): string => {
+  const chip = item.tag ?? (item.category ? labelOf(item.category) : undefined)
+  if (item.caption) return `${chip ? `${chip}: ` : ''}${item.caption} — büyütmek için tıklayın`
+  return chip ? `${chip}: görseli büyüt` : 'Görseli büyüt'
+}
+
 type Filter = string
 
 export function Gallery({ items }: { items: GalleryEntry[] }) {
@@ -71,7 +78,7 @@ export function Gallery({ items }: { items: GalleryEntry[] }) {
                 e.currentTarget.focus()
                 setOpen(idx)
               }}
-              aria-label={item.caption ? `${item.caption} — büyütmek için tıklayın` : 'Görseli büyüt'}
+              aria-label={tileLabel(item)}
               className="relative block aspect-[4/3] w-full cursor-zoom-in border-0 bg-transparent p-0"
             >
               <BlurImage

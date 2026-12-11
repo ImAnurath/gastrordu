@@ -174,3 +174,20 @@ describe('ImageLightbox', () => {
     expect(container.querySelector('button > span')).toHaveStyle({ backgroundImage: 'url("data:image/webp;base64,AAAA")' })
   })
 })
+
+describe('gallery and lightbox names (label in name)', () => {
+  it('a tile name starts with its visible chip text', () => {
+    render(<Gallery items={[{ id: 1, image: '/c1.jpg', caption: 'Pide', category: 'event' }]} />)
+    expect(screen.getByRole('button', { name: 'Etkinlik: Pide — büyütmek için tıklayın' })).toBeInTheDocument()
+  })
+
+  it('a tile with a chip but no caption still names the chip', () => {
+    render(<Gallery items={[{ id: 1, image: '/c1.jpg', caption: '', tag: 'Yarışma' }]} />)
+    expect(screen.getByRole('button', { name: 'Yarışma: görseli büyüt' })).toBeInTheDocument()
+  })
+
+  it('the lightbox dialog has a name even when the image has no alt text', () => {
+    render(<Lightbox items={[{ src: '/1.jpg', alt: '' }]} index={0} onClose={() => {}} onIndexChange={() => {}} />)
+    expect(screen.getByRole('dialog', { name: 'Görsel' })).toBeInTheDocument()
+  })
+})

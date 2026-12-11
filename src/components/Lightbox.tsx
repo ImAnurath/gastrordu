@@ -84,7 +84,7 @@ export function Lightbox({
       ref={dialogRef}
       role="dialog"
       aria-modal="true"
-      aria-label={item.alt}
+      aria-label={item.alt || 'Görsel'}
       onClick={(e) => {
         if (swiped.current) {
           swiped.current = false
