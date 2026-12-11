@@ -2,8 +2,9 @@
 import type { PrecacheEntry, SerwistGlobalConfig, StrategyHandler } from 'serwist'
 import { ExpirationPlugin, Serwist, Strategy } from 'serwist'
 import { fetchImage, transparentImageResponse } from '@/sw/images'
-import { IMAGES_CACHE, type RequestKind, cacheableOnly, classifyRequest, visitorsOnly } from '@/sw/rules'
+import { IMAGES_CACHE, PAGES_CACHE, type RequestKind, cacheableOnly, classifyRequest, visitorsOnly } from '@/sw/rules'
 import { filesStrategy, pagesStrategy } from '@/sw/strategies'
+import { warmPages } from '@/sw/warm'
 
 // The offline worker, bundled by the Serwist route into /serwist/sw.js. Visitors only:
 // the precache list holds public site chunks and public files, never admin ones, and the
@@ -61,3 +62,16 @@ const serwist = new Serwist({
 })
 
 serwist.addEventListeners()
+
+// Saves the home page and the current festival ahead (at most once a day; see warmPages).
+const warm = async () => {
+  try {
+    await warmPages({ cache: await caches.open(PAGES_CACHE), fetchFn: fetch, now: Date.now(), base: self.location.origin })
+  } catch {
+    // Warming is best effort.
+  }
+}
+self.addEventListener('activate', (event) => event.waitUntil(warm()))
+self.addEventListener('message', (event) => {
+  if ((event.data as { type?: string } | null)?.type === 'gastro-warm') event.waitUntil(warm())
+})
