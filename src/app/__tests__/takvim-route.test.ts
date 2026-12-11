@@ -51,6 +51,13 @@ describe('/etkinlikler/[slug]/takvim.ics', () => {
     expect(res.headers.get('location')).toBe('/etkinlikler/yeni-ad/takvim.ics')
   })
 
+  it('drops a #fragment or ?query from a hand-made redirect target', async () => {
+    cms.getEventBySlug.mockResolvedValue(null)
+    cms.findRedirect.mockResolvedValue('/etkinlikler/yeni-ad#program')
+    const res = await call('eski-ad')
+    expect(res.headers.get('location')).toBe('/etkinlikler/yeni-ad/takvim.ics')
+  })
+
   it('returns 404 when the redirect leads somewhere that is not an event', async () => {
     cms.getEventBySlug.mockResolvedValue(null)
     cms.findRedirect.mockResolvedValue('/hakkimizda')

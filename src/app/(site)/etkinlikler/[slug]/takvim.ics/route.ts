@@ -3,7 +3,8 @@ import { buildIcs, programToIcsEvents } from '@/lib/ics'
 import { docPath } from '@/lib/preview'
 import { siteUrl } from '@/lib/site-url'
 
-const EVENT_PATH = /^\/etkinlikler\/[^/]+$/
+/** An event path, optionally followed by a ?query or #fragment (dropped for the calendar). */
+const EVENT_PATH = /^(\/etkinlikler\/[^/?#]+)(?:[?#].*)?$/
 
 /** The event's whole program as an iCalendar file ("Tüm programı takvime ekle"). Published events only. */
 export async function GET(_request: Request, { params }: { params: Promise<{ slug: string }> }): Promise<Response> {
@@ -13,9 +14,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
     if (!event) {
       // A saved calendar link of a renamed event follows the page's slug redirect.
       const to = await findRedirect(docPath('events', slug))
-      if (to && EVENT_PATH.test(to)) {
-        return new Response(null, { status: 308, headers: { location: `${to}/takvim.ics` } })
-      }
+      const eventPath = to?.match(EVENT_PATH)?.[1]
+      if (eventPath) return new Response(null, { status: 308, headers: { location: `${eventPath}/takvim.ics` } })
       return new Response(null, { status: 404 })
     }
 

@@ -90,6 +90,9 @@ export const Redirects: CollectionConfig = {
             overrideAccess: true,
             context: { [SLUG_REDIRECT_CONTEXT]: true },
           })
+          if (repointed.errors?.length) {
+            req.payload.logger.error({ errors: repointed.errors }, 'redirects: repointing a chain failed')
+          }
           if (!context?.disableRevalidate) for (const r of repointed.docs) safeRevalidate(r.from)
         } finally {
           req.context = outerContext
