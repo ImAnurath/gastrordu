@@ -56,13 +56,13 @@ describe('recordErrorReport', () => {
     expect(await rows()).toHaveLength(3)
   })
 
-  it('caps the appended note at 1000 characters', async () => {
+  it('caps the appended note at 1000 characters, keeping the newest text', async () => {
     const input = { digest: 'd1', path: '/a', kind: 'client' as const }
     await recordErrorReport(payload, { ...input, note: 'a'.repeat(990) })
     expect(await recordErrorReport(payload, { ...input, note: 'b'.repeat(50) })).toBe('noted')
     const [row] = await rows()
     expect(row.note).toHaveLength(1000)
-    expect(row.note).toBe(`${'a'.repeat(990)}\n---\n${'b'.repeat(5)}`)
+    expect(row.note).toBe(`${'a'.repeat(945)}\n---\n${'b'.repeat(50)}`)
   })
 
   it('drops a new row once 200 rows were created in the last hour, but still counts known ones', async () => {
