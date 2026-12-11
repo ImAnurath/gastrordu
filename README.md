@@ -1,5 +1,7 @@
 # GastroOrdu
 
+![CI](https://github.com/ImAnurath/gastrordu/actions/workflows/ci.yml/badge.svg)
+
 Website for the **YEDAŞ Gastro Ordu Turizm & Gastronomi Festivali** (Ordu, Turkey). Turkish-only, content managed through a Payload CMS admin panel at `/admin`.
 
 ## Stack
@@ -49,6 +51,8 @@ Leave `R2_BUCKET` empty locally and uploads are stored on disk in `.uploads/`.
 npm test            # unit tests
 npm run test:int    # integration tests (needs DATABASE_URL_TEST)
 ```
+
+CI (`.github/workflows/ci.yml`) runs lint, typecheck, both test suites, migrations and a production build on every push, against a Postgres 18 service.
 
 ## Deploy (Vercel + Neon + Cloudflare R2)
 
