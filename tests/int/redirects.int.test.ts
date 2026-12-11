@@ -144,7 +144,14 @@ describe('redirects on slug change', () => {
     await payload.create({ collection: 'redirects', data: { from: '/dongu-a', to: '/dongu-b' } })
     await expect(
       payload.create({ collection: 'redirects', data: { from: '/dongu-b', to: '/dongu-a' } }),
-    ).rejects.toMatchObject(fieldError(/zaten başka bir adrese yönlendiriliyor.*\/dongu-b/))
+    ).rejects.toMatchObject(fieldError(/döngü oluşturur.*\/dongu-a.*\/dongu-b/))
+  })
+
+  it('(k2) a manual redirect into a chain names the final address', async () => {
+    await payload.create({ collection: 'redirects', data: { from: '/ara', to: '/son' } })
+    await expect(
+      payload.create({ collection: 'redirects', data: { from: '/ilk', to: '/ara' } }),
+    ).rejects.toMatchObject(fieldError(/zaten başka bir adrese yönlendiriliyor.*doğrudan son adresi yazın: \/son/))
   })
 
   it('(l) a manual redirect from an address others point at repoints them, so there are no chains', async () => {

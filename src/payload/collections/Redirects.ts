@@ -45,9 +45,11 @@ const validateTo: TextFieldSingleValidation = async (value, { req, siblingData, 
     req,
     overrideAccess: true,
   })
-  return next
-    ? `Bu adres zaten başka bir adrese yönlendiriliyor (${value} → ${next.to}). Lütfen doğrudan son adresi yazın: ${next.to}`
-    : true
+  if (!next) return true
+  if (next.to === (siblingData as RedirectDoc | undefined)?.from) {
+    return `Bu yönlendirme bir döngü oluşturur: ${value} zaten ${next.to} adresine yönlendiriliyor.`
+  }
+  return `Bu adres zaten başka bir adrese yönlendiriliyor (${value} → ${next.to}). Lütfen doğrudan son adresi yazın: ${next.to}`
 }
 
 type RedirectDoc = { id?: number; from?: string | null; to?: string | null }
