@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Event } from '@/payload-types'
 
-const cms = vi.hoisted(() => ({ getEventBySlug: vi.fn() }))
+const cms = vi.hoisted(() => ({ getEventBySlug: vi.fn(), findRedirect: vi.fn() }))
 vi.mock('@/lib/cms', () => cms)
 
 import { GET } from '../(site)/etkinlikler/[slug]/takvim.ics/route'
@@ -40,5 +40,27 @@ describe('/etkinlikler/[slug]/takvim.ics', () => {
     cms.getEventBySlug.mockResolvedValue(null)
     const res = await call('yok')
     expect(res.status).toBe(404)
+  })
+
+  it('follows a slug redirect to the renamed event\'s calendar', async () => {
+    cms.getEventBySlug.mockResolvedValue(null)
+    cms.findRedirect.mockResolvedValue('/etkinlikler/yeni-ad')
+    const res = await call('eski-ad')
+    expect(cms.findRedirect).toHaveBeenCalledWith('/etkinlikler/eski-ad')
+    expect(res.status).toBe(308)
+    expect(res.headers.get('location')).toBe('/etkinlikler/yeni-ad/takvim.ics')
+  })
+
+  it('returns 404 when the redirect leads somewhere that is not an event', async () => {
+    cms.getEventBySlug.mockResolvedValue(null)
+    cms.findRedirect.mockResolvedValue('/hakkimizda')
+    expect((await call('eski-ad')).status).toBe(404)
+  })
+
+  it('answers 503 when the database cannot be reached', async () => {
+    cms.getEventBySlug.mockRejectedValue(new Error('ECONNREFUSED'))
+    const res = await call('ordu-2026')
+    expect(res.status).toBe(503)
+    expect(res.headers.get('retry-after')).toBeTruthy()
   })
 })

@@ -55,3 +55,14 @@ describe('buildIcs', () => {
     expect(unfold(out)).toContain(`SUMMARY:${title}`)
   })
 })
+
+describe('buildIcs text escaping', () => {
+  it('escapes a lone carriage return so it cannot start a new property', () => {
+    const start = new Date('2026-07-18T10:00:00Z')
+    const ics = buildIcs([{ uid: 'u1', title: 'a\rX-INJECT:1', start, end: start }], { name: 'T' })
+    const lines = ics.split('\r\n')
+    expect(lines.some((l) => l.startsWith('X-INJECT'))).toBe(false)
+    expect(ics.replace(/\r\n/g, '').includes('\r')).toBe(false)
+    expect(ics).toContain('SUMMARY:a\\nX-INJECT:1')
+  })
+})
