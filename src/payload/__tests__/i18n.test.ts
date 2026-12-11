@@ -9,6 +9,8 @@ const AUDITED_KEYS = [
   'fields.itemsAndMore',
   'fields.relationTo',
   'version.confirmRevertToSaved',
+  'validation.invalidBlock',
+  'validation.invalidBlocks',
 ]
 
 const get = (o: Record<string, unknown>, path: string): unknown =>

@@ -10,6 +10,7 @@ const dayAndTime = { date: { pickerAppearance: 'dayAndTime' as const, displayFor
  */
 export const ErrorReports: CollectionConfig = {
   slug: 'error-reports',
+  defaultSort: '-lastSeen',
   labels: { singular: 'Hata bildirimi', plural: 'Hata bildirimleri' },
   admin: {
     group: 'Ayarlar',

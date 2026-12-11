@@ -84,4 +84,21 @@ describe('ReportProblem', () => {
     await user.click(screen.getByRole('button', { name: 'Gönder' }))
     expect(await screen.findByText('Bildirim gönderilemedi. Lütfen biraz sonra tekrar deneyin.')).toBeTruthy()
   })
+
+  it('still reports, and enables "Gönder", when sessionStorage is blocked', async () => {
+    window.history.pushState({}, '', '/engelli-depolama')
+    vi.spyOn(window.sessionStorage.__proto__, 'getItem').mockImplementation(() => {
+      throw new Error('blocked')
+    })
+    vi.spyOn(window.sessionStorage.__proto__, 'setItem').mockImplementation(() => {
+      throw new Error('blocked')
+    })
+    const user = userEvent.setup()
+    render(<ReportProblem />)
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1))
+    expect(bodyOf(0).digest).toMatch(/^c-/)
+    await user.click(screen.getByRole('button', { name: 'Sorunu bildir' }))
+    expect(screen.getByRole('button', { name: 'Gönder' })).toBeEnabled()
+    vi.restoreAllMocks()
+  })
 })

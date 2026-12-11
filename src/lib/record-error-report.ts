@@ -5,6 +5,9 @@ import { NOTE_SEPARATOR, REPORT_LIMITS, type ReportInput } from '@/lib/error-rep
 export const NEW_REPORTS_PER_HOUR = 200
 const HOUR_MS = 60 * 60 * 1000
 
+/** A resolved error that comes back must surface again. */
+const reopen = (row: { status?: string | null }) => (row.status === 'cozuldu' ? { status: 'yeni' as const } : {})
+
 export type RecordResult = 'created' | 'updated' | 'noted' | 'dropped'
 
 /**
@@ -32,13 +35,13 @@ export async function recordErrorReport(
     if (row) {
       if (input.note) {
         const note = (row.note ? `${row.note}${NOTE_SEPARATOR}${input.note}` : input.note).slice(0, REPORT_LIMITS.note)
-        await payload.update({ collection: 'error-reports', id: row.id, data: { note }, depth: 0, overrideAccess: true })
+        await payload.update({ collection: 'error-reports', id: row.id, data: { note, ...reopen(row) }, depth: 0, overrideAccess: true })
         return 'noted'
       }
       await payload.update({
         collection: 'error-reports',
         id: row.id,
-        data: { count: (row.count ?? 1) + 1, lastSeen: now.toISOString() },
+        data: { count: (row.count ?? 1) + 1, lastSeen: now.toISOString(), ...reopen(row) },
         depth: 0,
         overrideAccess: true,
       })

@@ -19,6 +19,17 @@ export const MAX_BYTES = {
   document: 25 * MB,
 }
 
+/**
+ * Some browsers (Windows Chrome without the HEIF codec) report an empty or generic
+ * type for iPhone photos; the file extension still tells them apart.
+ */
+export const effectiveMimeType = (mimeType: string | undefined, filename: string | undefined): string => {
+  const type = mimeType ?? ''
+  if (type && type !== 'application/octet-stream') return type
+  if (filename && /\.(heic|heif)$/i.test(filename)) return 'image/heic'
+  return type
+}
+
 export const uploadTypeMessage = (mimeType: string, allowed: readonly string[]): true | string => {
   if (allowed.includes(mimeType)) return true
   if (mimeType === 'image/heic' || mimeType === 'image/heif') {

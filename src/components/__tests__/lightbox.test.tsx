@@ -66,6 +66,29 @@ describe('Lightbox', () => {
     expect(screen.getByText('1 / 3')).toBeInTheDocument()
   })
 
+  it('closes on a backdrop click but not on a click inside the image', () => {
+    const onClose = vi.fn()
+    render(<Harness onClose={onClose} />)
+    fireEvent.click(screen.getByRole('dialog').querySelector('img') as HTMLElement)
+    expect(onClose).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('dialog'))
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not close on the click that follows a swipe ending on the backdrop', () => {
+    const onClose = vi.fn()
+    render(<Harness onClose={onClose} />)
+    const dialog = screen.getByRole('dialog')
+    fireEvent.pointerDown(dialog, { clientX: 200, clientY: 50 })
+    fireEvent.pointerUp(dialog, { clientX: 100, clientY: 50 })
+    fireEvent.click(dialog)
+    expect(onClose).not.toHaveBeenCalled()
+    expect(screen.getByText('2 / 3')).toBeInTheDocument()
+    // The next plain click closes again.
+    fireEvent.click(dialog)
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
   it('ignores mostly vertical drags', () => {
     render(<Harness />)
     const dialog = screen.getByRole('dialog')
@@ -112,6 +135,29 @@ describe('Gallery trigger', () => {
   })
 })
 
+describe('trigger focus (Safari does not focus clicked buttons)', () => {
+  it('Gallery returns focus to the tile even when the click did not focus it', () => {
+    render(<Gallery items={[{ id: 1, image: '/c1.jpg', caption: 'Bir' }]} />)
+    const tile = screen.getByRole('button', { name: 'Bir — büyütmek için tıklayın' })
+    fireEvent.click(tile)
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(document.activeElement).toBe(tile)
+  })
+
+  it('ImageLightbox returns focus to its trigger', () => {
+    render(<ImageLightbox src="/a.jpg" alt="Afiş" />)
+    const trigger = screen.getByRole('button', { name: 'Afiş — büyütmek için tıklayın' })
+    fireEvent.click(trigger)
+    fireEvent.click(screen.getByLabelText('Kapat'))
+    expect(document.activeElement).toBe(trigger)
+  })
+
+  it('Gallery tile falls back to "Görseli büyüt" without a caption', () => {
+    render(<Gallery items={[{ id: 1, image: '/c1.jpg', caption: '' }]} />)
+    expect(screen.getByRole('button', { name: 'Görseli büyüt' })).toBeInTheDocument()
+  })
+})
+
 describe('ImageLightbox', () => {
   it('opens and closes a single image, without counter or arrows', async () => {
     const user = userEvent.setup()
@@ -125,6 +171,6 @@ describe('ImageLightbox', () => {
 
   it('paints the blur placeholder behind the inline image when blur is passed', () => {
     const { container } = render(<ImageLightbox src="/a.jpg" alt="Afiş" blur="data:image/webp;base64,AAAA" />)
-    expect(container.querySelector('button > div')).toHaveStyle({ backgroundImage: 'url("data:image/webp;base64,AAAA")' })
+    expect(container.querySelector('button > span')).toHaveStyle({ backgroundImage: 'url("data:image/webp;base64,AAAA")' })
   })
 })

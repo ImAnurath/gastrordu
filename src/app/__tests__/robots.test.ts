@@ -1,7 +1,9 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import robots from '../robots'
 
 describe('robots', () => {
+  afterEach(() => vi.unstubAllEnvs())
+
   it('allows the site and disallows admin, api and preview routes', () => {
     const r = robots()
     const rule = Array.isArray(r.rules) ? r.rules[0] : r.rules

@@ -83,7 +83,7 @@ export function ProgramInteractive({ program, event }: { program: ProgramItem[];
                   <li
                     key={id ?? i}
                     className={`relative flex flex-wrap gap-x-[22px] gap-y-1 rounded-2xl border border-[#E4DDC9] bg-[#FCFBF6] px-6 py-[18px] ${
-                      available ? 'pr-[68px]' : ''
+                      id ? 'pr-[68px]' : ''
                     } ${isNow ? 'outline outline-2 outline-coral' : ''}`}
                   >
                     <ProgramItemBody

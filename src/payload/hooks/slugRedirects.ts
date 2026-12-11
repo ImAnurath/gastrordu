@@ -1,7 +1,11 @@
-import type { CollectionAfterChangeHook } from 'payload'
+import type { CollectionAfterChangeHook, PayloadRequest } from 'payload'
 import { docPath } from '../../lib/preview'
 import { lastPublishedSlug, type SlugCollection } from './publishedSlug'
 import { safeRevalidate } from './revalidate'
+
+const logBulkErrors = (req: PayloadRequest, step: string, errors: unknown[] | undefined) => {
+  if (errors?.length) req.payload.logger.error({ errors }, `slugRedirects: bulk ${step} failed`)
+}
 
 /**
  * When a published doc's slug changes, keeps its old URL working:
@@ -45,8 +49,10 @@ export const slugRedirects =
         data: { to },
       })
       for (const r of repointed.docs) touched.add(r.from)
+      logBulkErrors(req, 'repoint', repointed.errors)
 
-      await req.payload.delete({ ...opts, collection: 'redirects', where: { from: { equals: to } } })
+      const removed = await req.payload.delete({ ...opts, collection: 'redirects', where: { from: { equals: to } } })
+      logBulkErrors(req, 'delete', removed.errors)
     } finally {
       req.context = outerContext
     }

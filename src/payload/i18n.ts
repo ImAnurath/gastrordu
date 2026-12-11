@@ -19,5 +19,6 @@ export const trOverrides = {
   },
   validation: {
     invalidBlock: '"{{block}}" bölümüne burada izin verilmiyor.',
+    invalidBlocks: 'Bu alan artık izin verilmeyen bölümler içeriyor: {{blocks}}.',
   },
 }

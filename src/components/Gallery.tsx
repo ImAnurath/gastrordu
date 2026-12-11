@@ -66,8 +66,12 @@ export function Gallery({ items }: { items: GalleryEntry[] }) {
           >
             <button
               type="button"
-              onClick={() => setOpen(idx)}
-              aria-label={`${item.caption} — büyütmek için tıklayın`}
+              onClick={(e) => {
+                // Safari does not focus a clicked button; the lightbox hands focus back to it on close.
+                e.currentTarget.focus()
+                setOpen(idx)
+              }}
+              aria-label={item.caption ? `${item.caption} — büyütmek için tıklayın` : 'Görseli büyüt'}
               className="relative block aspect-[4/3] w-full cursor-zoom-in border-0 bg-transparent p-0"
             >
               <BlurImage

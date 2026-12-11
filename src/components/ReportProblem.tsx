@@ -12,11 +12,13 @@ const subscribe = (l: () => void) => {
   return () => void listeners.delete(l)
 }
 const storageKey = () => `gastroordu:err:${window.location.pathname}`
+// Fallback for browsers that block sessionStorage: the id then lives for the page's lifetime.
+const memoryIds = new Map<string, string>()
 function readClientId() {
   try {
     return sessionStorage.getItem(storageKey())
   } catch {
-    return null
+    return memoryIds.get(storageKey()) ?? null
   }
 }
 
@@ -48,7 +50,7 @@ export function ReportProblem({ digest: serverDigest }: { digest?: string }) {
     try {
       sessionStorage.setItem(storageKey(), id)
     } catch {
-      return
+      memoryIds.set(storageKey(), id)
     }
     listeners.forEach((l) => l())
     post({ digest: id, path: window.location.pathname, kind: 'client' }).catch(() => {})

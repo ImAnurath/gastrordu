@@ -47,6 +47,11 @@ describe('ProgramView with event context', () => {
     expect(screen.queryByText('Şimdi')).toBeNull()
   })
 
+  it('reserves the star padding in the server HTML so nothing shifts after hydration', () => {
+    const html = renderToStaticMarkup(view())
+    expect(html.match(/pr-\[68px\]/g)?.length).toBe(program.length)
+  })
+
   it('server HTML has no bar, no pill and no stars, but keeps the full-program link', () => {
     vi.setSystemTime(DURING)
     const html = renderToStaticMarkup(view())

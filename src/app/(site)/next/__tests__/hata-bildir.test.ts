@@ -74,6 +74,19 @@ describe('POST /next/hata-bildir', () => {
     expect((await post(valid, { origin: 'https://other.example' })).status).toBe(403)
   })
 
+  it('does not 500 on a malformed NEXT_PUBLIC_SERVER_URL; the request origin still works', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SERVER_URL', 'not a url')
+    expect((await post(valid)).status).toBe(204)
+    expect((await post(valid, { origin: 'https://evil.example' })).status).toBe(403)
+  })
+
+  it('accepts the own origin of the request even when it differs from the configured one', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SERVER_URL', 'https://www.gastroordu.com')
+    expect((await post(valid)).status).toBe(204)
+    expect((await post(valid, { origin: 'https://www.gastroordu.com' })).status).toBe(204)
+    expect((await post(valid, { origin: 'https://evil.example' })).status).toBe(403)
+  })
+
   it('400 for a body over 4 KB', async () => {
     const res = await post(JSON.stringify({ digest: 'abc', path: '/', note: 'x'.repeat(5 * 1024) }))
     expect(res.status).toBe(400)

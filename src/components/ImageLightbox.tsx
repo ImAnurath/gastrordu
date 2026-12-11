@@ -27,7 +27,11 @@ export function ImageLightbox({
     <>
       <button
         type="button"
-        onClick={() => setIndex(0)}
+        onClick={(e) => {
+          // Safari does not focus a clicked button; the lightbox hands focus back to it on close.
+          e.currentTarget.focus()
+          setIndex(0)
+        }}
         aria-label={alt ? `${alt} — büyütmek için tıklayın` : 'Görseli büyüt'}
         className={triggerClassName}
       >

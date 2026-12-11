@@ -27,6 +27,8 @@ export function Lightbox({
   const open = index !== null && items.length > 0
   const dialogRef = useRef<HTMLDivElement>(null)
   const start = useRef<{ x: number; y: number } | null>(null)
+  // A swipe that ends on the backdrop is followed by a click on it: that click must not close.
+  const swiped = useRef(false)
   const n = items.length
 
   // Latest values for the document listener (registered once per open).
@@ -84,9 +86,14 @@ export function Lightbox({
       aria-modal="true"
       aria-label={item.alt}
       onClick={(e) => {
+        if (swiped.current) {
+          swiped.current = false
+          return
+        }
         if (e.target === e.currentTarget) onClose()
       }}
       onPointerDown={(e) => {
+        swiped.current = false
         start.current = { x: e.clientX, y: e.clientY }
       }}
       onPointerUp={(e) => {
@@ -95,7 +102,10 @@ export function Lightbox({
         if (!s || n < 2) return
         const dx = e.clientX - s.x
         const dy = e.clientY - s.y
-        if (Math.abs(dx) >= SWIPE_MIN_PX && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1)
+        if (Math.abs(dx) >= SWIPE_MIN_PX && Math.abs(dx) > Math.abs(dy)) {
+          swiped.current = true
+          step(dx < 0 ? 1 : -1)
+        }
       }}
       className="fixed inset-0 z-[100] flex touch-pan-y flex-col items-center justify-center gap-3 bg-navy/85 p-4 backdrop-blur-sm [animation:lightboxIn_.2s_ease] motion-reduce:[animation:none]"
     >

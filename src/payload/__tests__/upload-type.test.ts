@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { DOC_MIME, IMAGE_MIME, VIDEO_MIME, uploadTypeMessage } from '../validation/uploads'
+import { checkUploadType } from '../hooks/checkUploadType'
+import { DOC_MIME, effectiveMimeType, IMAGE_MIME, VIDEO_MIME, uploadTypeMessage } from '../validation/uploads'
 
 describe('uploadTypeMessage', () => {
   it('accepts an allowed type', () => {
@@ -20,5 +21,35 @@ describe('uploadTypeMessage', () => {
     expect(uploadTypeMessage('application/zip', DOC_MIME)).toBe(
       'Bu dosya türüne izin verilmiyor (application/zip).',
     )
+  })
+})
+
+describe('effectiveMimeType', () => {
+  it('keeps a specific type', () => {
+    expect(effectiveMimeType('image/jpeg', 'a.heic')).toBe('image/jpeg')
+  })
+  it.each(['', 'application/octet-stream', undefined])('maps .HEIC/.heif to image/heic for type %j', (t) => {
+    expect(effectiveMimeType(t, 'IMG_1.HEIC')).toBe('image/heic')
+    expect(effectiveMimeType(t, 'IMG_1.heif')).toBe('image/heic')
+  })
+  it('leaves other generic files alone', () => {
+    expect(effectiveMimeType('', 'a.zip')).toBe('')
+  })
+})
+
+describe('checkUploadType hook', () => {
+  const run = (file: Record<string, string> | undefined, data?: Record<string, string>) =>
+    (checkUploadType(IMAGE_MIME) as unknown as (a: unknown) => unknown)({
+      operation: 'create',
+      args: { req: { file }, data },
+    })
+  it('gives the Turkish HEIC message for an empty type with a .heic name (multipart)', () => {
+    expect(() => run({ mimetype: '', name: 'IMG_1.heic' })).toThrow()
+  })
+  it('gives the Turkish HEIC message for client uploads carrying only filename metadata', () => {
+    expect(() => run(undefined, { mimeType: '', filename: 'IMG_1.HEIC' })).toThrow()
+  })
+  it('passes an unknown empty-type file through to Payload', () => {
+    expect(() => run({ mimetype: '', name: 'x.bin' })).not.toThrow()
   })
 })
