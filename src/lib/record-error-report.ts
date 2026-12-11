@@ -4,6 +4,11 @@ import { NOTE_SEPARATOR, REPORT_LIMITS, type ReportInput } from '@/lib/error-rep
 /** At most this many new report rows per rolling hour; past it, only known rows change. */
 export const NEW_REPORTS_PER_HOUR = 200
 const HOUR_MS = 60 * 60 * 1000
+/**
+ * Chrome sends a second document GET for one visit to a crashing page, so one visit
+ * reached `onRequestError` twice. Repeats this close together count once.
+ */
+export const REPEAT_WINDOW_MS = 10 * 1000
 
 /** A resolved error that comes back must surface again. */
 const reopen = (row: { status?: string | null }) => (row.status === 'cozuldu' ? { status: 'yeni' as const } : {})
@@ -35,10 +40,13 @@ export async function recordErrorReport(
 
     if (row) {
       if (input.note) {
-        const note = (row.note ? `${row.note}${NOTE_SEPARATOR}${input.note}` : input.note).slice(0, REPORT_LIMITS.note)
+        // Keep the newest text: a full budget must not silently swallow later notes.
+        const note = (row.note ? `${row.note}${NOTE_SEPARATOR}${input.note}` : input.note).slice(-REPORT_LIMITS.note)
         await payload.update({ collection: 'error-reports', id: row.id, data: { note, ...reopen(row) }, depth: 0, overrideAccess: true })
         return 'noted'
       }
+      const lastSeen = row.lastSeen ? Date.parse(row.lastSeen) : NaN
+      if (now.getTime() - lastSeen < REPEAT_WINDOW_MS) return 'updated'
       await payload.update({
         collection: 'error-reports',
         id: row.id,
