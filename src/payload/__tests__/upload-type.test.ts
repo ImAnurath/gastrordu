@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { checkUploadType } from '../hooks/checkUploadType'
 import { DOC_MIME, effectiveMimeType, IMAGE_MIME, VIDEO_MIME, uploadTypeMessage } from '../validation/uploads'
 
@@ -48,6 +48,21 @@ describe('checkUploadType hook', () => {
   })
   it('gives the Turkish HEIC message for client uploads carrying only filename metadata', () => {
     expect(() => run(undefined, { mimeType: '', filename: 'IMG_1.HEIC' })).toThrow()
+  })
+  it('translates the field-invalid toast with req.t', () => {
+    const t = vi.fn(() => 'Lütfen geçersiz alanı düzeltin:')
+    const hook = checkUploadType(IMAGE_MIME) as unknown as (a: unknown) => unknown
+    let caught: Error | undefined
+    try {
+      hook({
+        operation: 'create',
+        args: { req: { file: { mimetype: '', name: 'IMG_1.heic' }, t } },
+      })
+    } catch (e) {
+      caught = e as Error
+    }
+    expect(caught?.message.startsWith('Lütfen geçersiz alanı düzeltin:')).toBe(true)
+    expect(t).toHaveBeenCalledWith('error:followingFieldsInvalid', expect.anything())
   })
   it('passes an unknown empty-type file through to Payload', () => {
     expect(() => run({ mimetype: '', name: 'x.bin' })).not.toThrow()

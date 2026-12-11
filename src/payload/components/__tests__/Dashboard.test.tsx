@@ -28,7 +28,10 @@ describe('Dashboard', () => {
   })
 
   it('explains how to undo a mistake', async () => {
-    render(await Dashboard({ payload: payloadWith([{ id: 1 }]) }))
+    const { container } = render(await Dashboard({ payload: payloadWith([{ id: 1 }]) }))
+    // Words around the bold button label must keep their separating spaces.
+    expect(container.textContent).toContain('Bu sürüme geri döndür düğmesine basın')
+    expect(container.textContent).toContain('Taslak olarak geri yükle seçeneğini kullanın')
     expect(screen.getByText(/Hata yaptım, nasıl geri alırım\?/)).toBeInTheDocument()
     expect(screen.getByText(/Sürümler/)).toBeInTheDocument()
     // Must match Payload's real restore controls (Turkish UI), not a generic "Geri yükle".

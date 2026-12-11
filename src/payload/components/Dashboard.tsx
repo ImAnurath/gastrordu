@@ -55,7 +55,7 @@ export async function Dashboard({ payload }: { payload: Payload }) {
             yayınlanır.
           </li>
           <li>
-            Önce kontrol etmek isterseniz düğmenin yanındaki oka tıklayıp <strong>Taslak olarak geri yükle</strong>
+            Önce kontrol etmek isterseniz düğmenin yanındaki oka tıklayıp <strong>Taslak olarak geri yükle</strong>{' '}
             seçeneğini kullanın; kontrol ettikten sonra Yayınla düğmesine basın.
           </li>
         </ol>

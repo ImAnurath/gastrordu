@@ -19,6 +19,6 @@ export const checkUploadType =
     )
     if (!mimeType) return args.args
     const result = uploadTypeMessage(mimeType, allowed)
-    if (result !== true) throw new ValidationError({ errors: [{ message: result, path: 'file' }], req })
+    if (result !== true) throw new ValidationError({ errors: [{ message: result, path: 'file' }], req }, req.t)
     return args.args
   }
