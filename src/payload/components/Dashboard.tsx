@@ -1,4 +1,12 @@
-import type { Payload } from 'payload'
+import type { Payload, TypedUser } from 'payload'
+import {
+  DraftsCard,
+  ErrorReportsCard,
+  RecentChangesCard,
+  UpcomingEventsCard,
+  safe,
+} from './dashboard/Cards'
+import { newErrorReports, pendingDrafts, recentChanges, upcomingEvents } from './dashboard/queries'
 
 const ADMIN = '/admin/collections'
 
@@ -22,7 +30,17 @@ async function homeHref(payload: Payload): Promise<string> {
   return `${ADMIN}/pages?where[slug][equals]=home`
 }
 
-export async function Dashboard({ payload }: { payload: Payload }) {
+export async function Dashboard({ payload, user }: { payload: Payload; user?: TypedUser | null }) {
+  const now = new Date()
+  // Error reports are for super admins only: other roles never trigger the query.
+  const isSuper = user?.role === 'super-admin'
+  const [events, drafts, changes, reports] = await Promise.all([
+    safe(() => upcomingEvents(payload, now, user)),
+    safe(() => pendingDrafts(payload, user)),
+    safe(() => recentChanges(payload, user)),
+    isSuper ? safe(() => newErrorReports(payload, user)) : Promise.resolve(null),
+  ])
+
   const shortcuts = [
     { href: await homeHref(payload), title: 'Ana sayfayı düzenle', hint: 'Başlık, görsel ve bölümler' },
     { href: `${ADMIN}/events/create`, title: 'Yeni etkinlik ekle', hint: 'Tarih, program ve görsel' },
@@ -44,6 +62,12 @@ export async function Dashboard({ payload }: { payload: Payload }) {
           </li>
         ))}
       </ul>
+      <div className="gastro-dashboard__cards">
+        <UpcomingEventsCard state={events} />
+        <DraftsCard state={drafts} now={now} />
+        <RecentChangesCard state={changes} now={now} />
+        {reports ? <ErrorReportsCard state={reports} now={now} /> : null}
+      </div>
       <div className="gastro-dashboard__help">
         <h3>Hata yaptım, nasıl geri alırım?</h3>
         <ol>
