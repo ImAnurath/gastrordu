@@ -12,6 +12,8 @@ export const TYPE_LABEL: Record<DraftCollection, string> = {
   announcements: 'Duyuru',
 }
 
+const UNKNOWN_EDITOR = 'Bilinmeyen kullanıcı'
+
 export type Loaded<T> = { ok: true; data: T } | { ok: false }
 
 /** Turns a thrown query into a failure state so one broken card never takes the dashboard down. */
@@ -82,7 +84,7 @@ export function DraftsCard({ state, now }: { state: Loaded<DraftItem[]>; now: Da
               <a href={`${ADMIN}/${d.collection}/${d.id}`}>
                 <strong>{d.title}</strong>
                 <span>
-                  {TYPE_LABEL[d.collection]} · {relativeTimeTR(d.updatedAt, now)}
+                  {TYPE_LABEL[d.collection]} · {d.editor ?? UNKNOWN_EDITOR} · {relativeTimeTR(d.updatedAt, now)}
                 </span>
               </a>
             </li>
@@ -103,7 +105,7 @@ export function RecentChangesCard({ state, now }: { state: Loaded<DraftItem[]>; 
           changes.map((c, i) => (
             <li key={`${c.collection}-${c.id}-${i}`}>
               <a href={`${ADMIN}/${c.collection}/${c.id}`}>
-                {`${c.editor ?? 'Bilinmeyen kullanıcı'} · ${TYPE_LABEL[c.collection]}: ${c.title} · ${relativeTimeTR(c.updatedAt, now)}`}
+                {`${c.editor ?? UNKNOWN_EDITOR} · ${TYPE_LABEL[c.collection]}: ${c.title} · ${relativeTimeTR(c.updatedAt, now)}`}
               </a>
             </li>
           ))

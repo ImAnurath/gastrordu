@@ -1,4 +1,5 @@
 import type { Payload, TypedUser } from 'payload'
+import { istanbulDay } from '../../../lib/events'
 
 export type DraftCollection = 'pages' | 'events' | 'news' | 'announcements'
 
@@ -40,7 +41,10 @@ const idOf = (v: unknown): number | null => {
   return null
 }
 
-const toItem = (collection: DraftCollection, row: VersionRow): (DraftItem & { updatedBy: number | null }) | null => {
+/** A row before the editor's name is looked up. */
+type UnnamedItem = Omit<DraftItem, 'editor'> & { updatedBy: number | null }
+
+const toItem = (collection: DraftCollection, row: VersionRow): UnnamedItem | null => {
   const id = idOf(row.parent)
   if (id === null) return null
   const updatedAt = row.version?.updatedAt ?? row.updatedAt ?? ''
@@ -49,7 +53,6 @@ const toItem = (collection: DraftCollection, row: VersionRow): (DraftItem & { up
     id,
     title: row.version?.title?.trim() || 'Başlıksız',
     updatedAt,
-    editor: null,
     updatedBy: idOf(row.version?.updatedBy),
   }
 }
@@ -57,10 +60,35 @@ const toItem = (collection: DraftCollection, row: VersionRow): (DraftItem & { up
 const newestFirst = (a: { updatedAt: string }, b: { updatedAt: string }) =>
   new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
 
+/** Adds who last edited each item: one users query for the whole list, none when nobody is recorded. */
+async function withEditors(payload: Payload, items: UnnamedItem[], user?: TypedUser | null): Promise<DraftItem[]> {
+  const ids = [...new Set(items.map((i) => i.updatedBy).filter((x): x is number => x !== null))]
+  const names = new Map<number, string>()
+  if (ids.length > 0) {
+    const users = await payload.find({
+      collection: 'users',
+      where: { id: { in: ids } },
+      limit: ids.length,
+      depth: 0,
+      pagination: false,
+      select: { name: true, email: true },
+      ...asUser(user),
+    })
+    for (const u of users.docs) {
+      const label = u.name?.trim() || u.email
+      if (label) names.set(u.id, label)
+    }
+  }
+  return items.map(({ updatedBy, ...item }) => ({
+    ...item,
+    editor: updatedBy !== null ? (names.get(updatedBy) ?? null) : null,
+  }))
+}
+
 export async function upcomingEvents(payload: Payload, now: Date, user?: TypedUser | null) {
-  // Events are day-based; "today" is not yet over when endDate is at or after the start of today.
-  const startOfToday = new Date(now)
-  startOfToday.setUTCHours(0, 0, 0, 0)
+  // Events are day-based; "today" (in Istanbul, UTC+3, no DST) is not yet over when endDate is at
+  // or after the start of today. Same rule as isPastEvent on the site.
+  const startOfToday = new Date(`${istanbulDay(now)}T00:00:00+03:00`)
   const res = await payload.find({
     collection: 'events',
     where: {
@@ -96,12 +124,12 @@ export async function pendingDrafts(payload: Payload, user?: TypedUser | null): 
       return (res.docs as VersionRow[]).map((r) => toItem(collection, r))
     }),
   )
-  return perCollection
+  const items = perCollection
     .flat()
     .filter((x): x is NonNullable<typeof x> => x !== null)
     .sort(newestFirst)
     .slice(0, 5)
-    .map((x) => ({ collection: x.collection, id: x.id, title: x.title, updatedAt: x.updatedAt, editor: null }))
+  return withEditors(payload, items, user)
 }
 
 export async function recentChanges(payload: Payload, user?: TypedUser | null): Promise<DraftItem[]> {
@@ -124,28 +152,7 @@ export async function recentChanges(payload: Payload, user?: TypedUser | null): 
     .filter((x): x is NonNullable<typeof x> => x !== null)
     .sort(newestFirst)
     .slice(0, 8)
-
-  const ids = [...new Set(items.map((i) => i.updatedBy).filter((x): x is number => x !== null))]
-  const names = new Map<number, string>()
-  if (ids.length > 0) {
-    const users = await payload.find({
-      collection: 'users',
-      where: { id: { in: ids } },
-      limit: ids.length,
-      depth: 0,
-      pagination: false,
-      select: { name: true, email: true },
-      ...asUser(user),
-    })
-    for (const u of users.docs) {
-      const label = u.name?.trim() || u.email
-      if (label) names.set(u.id, label)
-    }
-  }
-  return items.map(({ updatedBy, ...item }) => ({
-    ...item,
-    editor: updatedBy !== null ? (names.get(updatedBy) ?? null) : null,
-  }))
+  return withEditors(payload, items, user)
 }
 
 /** Super-admin only: the caller must not run this for other roles. */

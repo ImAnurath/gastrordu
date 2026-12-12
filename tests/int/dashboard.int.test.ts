@@ -56,6 +56,31 @@ describe('dashboard queries', () => {
     expect(typeof drafts[0].id).toBe('number')
   })
 
+  it('names who last edited a draft, read as an editor', async () => {
+    // The first user of an empty install always becomes a super admin.
+    await payload.create({ collection: 'users', data: { email: 'ilk@example.com', password: PW, name: 'İlk', role: 'super-admin' } })
+    const ayse = await payload.create({
+      collection: 'users',
+      data: { email: 'ayse@example.com', password: PW, name: 'Ayşe', role: 'editor' },
+    })
+    const reader = await payload.create({
+      collection: 'users',
+      data: { email: 'can@example.com', password: PW, name: 'Can', role: 'editor' },
+    })
+    await ev('Sahipsiz', 1, 2)
+    await payload.create({
+      collection: 'news',
+      data: { title: 'Taslak', date: day(0), _status: 'draft' } as never,
+      draft: true,
+      user: ayse,
+    })
+    const drafts = await pendingDrafts(payload, { ...reader, collection: 'users' } as never)
+    expect(drafts.map((d) => [d.title, d.editor])).toEqual([
+      ['Taslak', 'Ayşe'],
+      ['Sahipsiz', null],
+    ])
+  })
+
   it('lists recent changes newest first with the editor name', async () => {
     const user = await payload.create({
       collection: 'users',
@@ -87,6 +112,14 @@ describe('dashboard queries', () => {
     await ev('far', 40, 41, { _status: 'published' })
     const list = await upcomingEvents(payload, NOW)
     expect(list.map((e) => e.title)).toEqual(['ongoing', 'soon', 'later'])
+  })
+
+  it('drops an event that ended yesterday in Istanbul while it is still yesterday in UTC', async () => {
+    await ev('bitti', -2, 0, { _status: 'published', endDate: '2027-03-10T00:00:00.000Z' })
+    await ev('bugün', -2, 0, { _status: 'published', endDate: '2027-03-11T00:00:00.000Z' })
+    const at = async (now: string) => (await upcomingEvents(payload, new Date(now))).map((e) => e.title).sort()
+    expect(await at('2027-03-10T20:30:00.000Z')).toEqual(['bitti', 'bugün'])
+    expect(await at('2027-03-10T22:30:00.000Z')).toEqual(['bugün'])
   })
 
   it('counts only new error reports and returns the latest 3', async () => {
