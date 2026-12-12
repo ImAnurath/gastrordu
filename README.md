@@ -97,12 +97,13 @@ Schema in production is never pushed automatically: `push` is disabled when `NOD
 
 The public site installs a Serwist service worker (`src/app/sw.ts`, served at `/serwist/sw.js`). It is for visitors only: nothing from `/admin`, admin JS/CSS, or `/api` (except public photo files under `/api/media/file/`) is ever saved, even for logged-in admins.
 
-- **Saved ahead:** the JS/CSS used by public pages, the offline page and the icons (about 0.9 MB). After a page has loaded, the home page and the current festival page (from `/offline-urls.json`) are saved in the background, at most once a day.
+- **Saved ahead:** the JS/CSS used by public pages, the offline page and the icons (about 0.9 MB). When a page has loaded, or a new worker takes over, the page asks the worker (`gastro-warm` message) to save the home page and the current festival page (from `/offline-urls.json`) in the background: at most once a day per build, and again on the next page load if one of them failed.
 - **Saved as browsed:** pages (network first, at most 60, 30 days), site files (at most 120, 30 days) and photos (at most 150, 30 days). R2 photos are saved only when R2 answers with CORS.
+- **After a deploy:** the home page and the festival page are saved again with the new JS/CSS. Other saved pages are not: until their next online visit they may open offline without styling or scripts.
 - **Not saved:** link prefetches, draft previews (`no-store`), the admin and its API.
 - **Offline:** a saved copy shows a small banner; a page never saved shows `/offline.html`.
 
-**Kill switch.** If the worker ever misbehaves in production, replace `src/app/sw.ts` with a worker that, on `install`, calls `self.skipWaiting()`, and on `activate`, deletes every cache (`caches.keys()` then `caches.delete`), calls `self.registration.unregister()`, and reloads its clients (`clients.matchAll()` then `client.navigate(client.url)`). Then deploy. Every visitor's browser picks it up on the next visit and returns to plain network loading.
+**Kill switch.** If the worker ever misbehaves in production, replace `src/app/sw.ts` with a worker that, on `install`, calls `self.skipWaiting()`, and on `activate`, deletes every cache (`caches.keys()` then `caches.delete`), calls `self.registration.unregister()`, and reloads its clients (`clients.matchAll()` then `client.navigate(client.url)`). Also remove `<ServiceWorker />` from the `(site)` layout (`src/app/(site)/layout.tsx`), or the page registers the worker again on every visit. Then deploy. Every visitor's browser picks it up on the next visit and returns to plain network loading.
 
 **At go-live:** add a CORS rule on the R2 bucket allowing `GET` from the site's domain (otherwise R2 photos still show but aren't saved for offline), and check the worker on the first Vercel preview.
 
