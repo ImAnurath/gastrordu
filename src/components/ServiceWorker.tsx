@@ -26,9 +26,19 @@ export function ServiceWorker() {
           if (!cancelled) reg.active?.postMessage({ type: 'gastro-warm' })
         })
         .catch(() => {})
+    // Look for a new worker on every page load: the browser's own check can come too late for a
+    // short visit, and a deploy or the kill switch must reach visitors.
+    const onIdle = () => {
+      ask()
+      void container.ready
+        .then((reg) => {
+          if (!cancelled) return reg.update()
+        })
+        .catch(() => {})
+    }
     container.addEventListener('controllerchange', ask)
     const hasIdle = 'requestIdleCallback' in window
-    const id = hasIdle ? window.requestIdleCallback(ask, { timeout: 5000 }) : setTimeout(ask, 2000)
+    const id = hasIdle ? window.requestIdleCallback(onIdle, { timeout: 5000 }) : setTimeout(onIdle, 2000)
     return () => {
       cancelled = true
       container.removeEventListener('controllerchange', ask)
