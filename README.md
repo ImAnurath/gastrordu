@@ -93,6 +93,19 @@ Schema in production is never pushed automatically: `push` is disabled when `NOD
 - The security headers include `Strict-Transport-Security` with `preload`. Submitting the domain to the browser HSTS preload list is a separate, hard-to-reverse decision for the domain owner.
 - **Backups:** Neon keeps history for point-in-time restore (window depends on plan). To recover, restore to a branch/timestamp from the Neon console and point `DATABASE_URL` at it. Uploaded files live in R2 and are not covered by Neon restores.
 
+## Offline (service worker)
+
+The public site installs a Serwist service worker (`src/app/sw.ts`, served at `/serwist/sw.js`). It is for visitors only: nothing from `/admin`, admin JS/CSS, or `/api` (except public photo files under `/api/media/file/`) is ever saved, even for logged-in admins.
+
+- **Saved ahead:** the JS/CSS used by public pages, the offline page and the icons (about 0.9 MB). After a page has loaded, the home page and the current festival page (from `/offline-urls.json`) are saved in the background, at most once a day.
+- **Saved as browsed:** pages (network first, at most 60, 30 days), site files (at most 120, 30 days) and photos (at most 150, 30 days). R2 photos are saved only when R2 answers with CORS.
+- **Not saved:** link prefetches, draft previews (`no-store`), the admin and its API.
+- **Offline:** a saved copy shows a small banner; a page never saved shows `/offline.html`.
+
+**Kill switch.** If the worker ever misbehaves in production, replace `src/app/sw.ts` with a worker that, on `install`, calls `self.skipWaiting()`, and on `activate`, deletes every cache (`caches.keys()` then `caches.delete`), calls `self.registration.unregister()`, and reloads its clients (`clients.matchAll()` then `client.navigate(client.url)`). Then deploy. Every visitor's browser picks it up on the next visit and returns to plain network loading.
+
+**At go-live:** add a CORS rule on the R2 bucket allowing `GET` from the site's domain (otherwise R2 photos still show but aren't saved for offline), and check the worker on the first Vercel preview.
+
 ## Launch open items
 
 - Real **logo** and brand assets
