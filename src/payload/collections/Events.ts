@@ -14,6 +14,7 @@ export const Events: CollectionConfig = {
   admin: {
     group: 'İçerik',
     description: 'Festival ve etkinlikler. Bitiş tarihi geçen etkinlik otomatik olarak "Geçmiş Etkinlikler" bölümüne taşınır.',
+    components: { edit: { beforeDocumentControls: ['/payload/components/QrButton#QrButton'] } },
     useAsTitle: 'title',
     defaultColumns: ['title', 'startDate', 'endDate', 'featured', '_status'],
     preview: (doc) => previewUrl('events', doc?.slug as string | undefined),

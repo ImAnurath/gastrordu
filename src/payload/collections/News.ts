@@ -12,6 +12,7 @@ export const News: CollectionConfig = {
   admin: {
     group: 'İçerik',
     description: 'Haberler sayfasında ve ana sayfadaki haber listesinde görünen yazılar.',
+    components: { edit: { beforeDocumentControls: ['/payload/components/QrButton#QrButton'] } },
     useAsTitle: 'title',
     defaultColumns: ['title', 'date', '_status'],
     preview: (doc) => previewUrl('news', doc?.slug as string | undefined),

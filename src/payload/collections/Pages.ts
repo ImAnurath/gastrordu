@@ -12,6 +12,7 @@ export const Pages: CollectionConfig = {
   admin: {
     group: 'İçerik',
     description: 'Sitedeki sayfalar. Ana sayfa için "home" adresli sayfayı düzenleyin; değişiklikler Yayınla ile görünür olur.',
+    components: { edit: { beforeDocumentControls: ['/payload/components/QrButton#QrButton'] } },
     useAsTitle: 'title',
     defaultColumns: ['title', 'slug', '_status', 'updatedAt'],
     preview: (doc) => previewUrl('pages', doc?.slug as string | undefined),
