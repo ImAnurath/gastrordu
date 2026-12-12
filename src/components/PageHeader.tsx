@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import type { ReactNode } from 'react'
 import type { Media } from '@/payload-types'
 import { mediaAlt, mediaBlur, mediaUrl } from '@/lib/media'
 import { ImageLightbox } from './ImageLightbox'
@@ -12,6 +13,7 @@ export function PageHeader({
   meta = [],
   crumbs = [],
   image,
+  actions,
 }: {
   title: string
   subtitle?: string | null
@@ -19,6 +21,8 @@ export function PageHeader({
   meta?: (string | null | undefined | false)[]
   crumbs?: Crumb[]
   image?: Media | number | null
+  /** Shown under the meta line, e.g. share buttons. */
+  actions?: ReactNode
 }) {
   const facts = meta.filter((m): m is string => !!m)
   const src = mediaUrl(image, 'hero')
@@ -54,6 +58,7 @@ export function PageHeader({
               ))}
             </div>
           )}
+          {actions}
         </div>
         {src && (
           <div className="flex-[0_1_420px]">

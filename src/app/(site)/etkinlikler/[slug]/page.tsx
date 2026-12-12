@@ -3,11 +3,13 @@ import { notFound, permanentRedirect } from 'next/navigation'
 import { ProgramView } from '@/blocks/program/View'
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { PageHeader } from '@/components/PageHeader'
+import { ShareButtons } from '@/components/ShareButtons'
 import { findRedirect, getEventBySlug, getGalleryImages, listAllSlugs } from '@/lib/cms'
 import { formatDateRangeTR } from '@/lib/format'
 import { ogImagePath } from '@/lib/og'
 import { docPath } from '@/lib/preview'
 import { isDraftRequest, metadataFor } from '@/lib/route-helpers'
+import { siteUrl } from '@/lib/site-url'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -57,6 +59,7 @@ export default async function EventPage({ params }: Props) {
           event.venue && `📍 ${event.venue}`,
         ]}
         image={event.coverImage}
+        actions={<ShareButtons url={`${siteUrl()}${docPath('events', event.slug)}`} title={event.title} />}
         crumbs={[{ label: 'Etkinlikler', href: '/etkinlikler' }]}
       />
       <RenderBlocks blocks={blocks.slice(0, 1)} galleryImages={galleryImages} currentEvent={event} />

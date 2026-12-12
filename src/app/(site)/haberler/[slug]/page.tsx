@@ -5,12 +5,14 @@ import { CmsLink } from '@/blocks/CmsLink'
 import { ImageLightbox } from '@/components/ImageLightbox'
 import { PageHeader } from '@/components/PageHeader'
 import { RichText } from '@/components/RichText'
+import { ShareButtons } from '@/components/ShareButtons'
 import { findRedirect, getNewsBySlug, listAllSlugs } from '@/lib/cms'
 import { formatDateTR } from '@/lib/format'
 import { mediaAlt, mediaBlur, mediaUrl } from '@/lib/media'
 import { docPath } from '@/lib/preview'
 import { ogImagePath } from '@/lib/og'
 import { isDraftRequest, metadataFor } from '@/lib/route-helpers'
+import { siteUrl } from '@/lib/site-url'
 import type { LinkValue } from '@/payload/fields/link'
 
 type Props = { params: Promise<{ slug: string }> }
@@ -56,7 +58,12 @@ export default async function NewsArticle({ params }: Props) {
 
   return (
     <>
-      <PageHeader title={item.title} meta={[formatDateTR(item.date)]} crumbs={[{ label: 'Haberler', href: '/haberler' }]} />
+      <PageHeader
+        title={item.title}
+        meta={[formatDateTR(item.date)]}
+        crumbs={[{ label: 'Haberler', href: '/haberler' }]}
+        actions={<ShareButtons url={`${siteUrl()}${docPath('news', item.slug)}`} title={item.title} />}
+      />
 
       <section className="mx-auto flex max-w-[1440px] flex-wrap items-start gap-[54px] px-7 py-[clamp(56px,7vw,90px)]">
         <div className="max-w-[760px] flex-[1_1_440px]">
