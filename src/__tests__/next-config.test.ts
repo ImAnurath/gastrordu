@@ -120,3 +120,10 @@ describe('next.config server packages', () => {
     expect(config.serverExternalPackages).toEqual(expect.arrayContaining(['payload', 'esbuild', 'esbuild-wasm']))
   })
 })
+
+describe('next.config file tracing', () => {
+  it('ships the share image fonts and logo with the /og routes', () => {
+    const includes = config.outputFileTracingIncludes?.['/og/**']
+    expect(includes).toEqual(expect.arrayContaining(['./src/og/fonts/**', './public/logo.png']))
+  })
+})

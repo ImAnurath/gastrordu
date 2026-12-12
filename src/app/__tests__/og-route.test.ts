@@ -68,3 +68,17 @@ describe('/og/site', () => {
     expect(res.headers.get('content-type')).toBe('image/png')
   })
 })
+
+describe('asset loading', () => {
+  it('retries after a failed load instead of failing forever', async () => {
+    vi.resetModules()
+    const real = await vi.importActual<typeof import('node:fs/promises')>('node:fs/promises')
+    const readFile = vi.fn(real.readFile).mockRejectedValueOnce(new Error('ENOENT'))
+    vi.doMock('node:fs/promises', () => ({ ...real, readFile }))
+    const { GET: fresh } = await import('../(site)/og/site/route')
+    cms.getSiteSettings.mockResolvedValue({ siteName: 'GastroOrdu' })
+    await expect(fresh(new Request('http://x/og/site'))).rejects.toThrow('ENOENT')
+    expect((await fresh(new Request('http://x/og/site'))).status).toBe(200)
+    vi.doUnmock('node:fs/promises')
+  })
+})

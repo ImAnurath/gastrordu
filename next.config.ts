@@ -46,6 +46,8 @@ const nextConfig: NextConfig = {
   // fails whenever Payload was first initialised from the other one and field errors
   // lose their message. One external copy avoids that.
   serverExternalPackages: ['payload'],
+  // The share image routes read their fonts and the logo at runtime; tracing cannot see those reads.
+  outputFileTracingIncludes: { '/og/**': ['./src/og/fonts/**', './public/logo.png'] },
   async headers() {
     return [
       { source: '/:path*', headers: baseSecurityHeaders },
