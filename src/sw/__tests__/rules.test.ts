@@ -6,6 +6,9 @@ const O = 'https://gastroordu.com', R2 = 'https://media.example.com'
 const req = (url: string, init: Partial<{ method: string; mode: string; destination: string; headers: Record<string, string> }> = {}) =>
   ({ url, method: init.method ?? 'GET', mode: init.mode, destination: init.destination, headers: new Headers(init.headers) })
 
+// A pages cache with no saved entries, for tests that are not about deleting.
+const emptyCache = async () => ({ delete: async () => false }) as unknown as Cache
+
 // Request.mode can't be 'navigate' from a constructor; the worker sees it on real page loads.
 function navRequest(url: string) {
   const request = new Request(url)
@@ -108,7 +111,7 @@ describe('isCacheableResponse', () => {
 
 describe('pagesPlugin', () => {
   it('turns a 5xx into a cache fallback, and returns that 5xx when nothing is cached', async () => {
-    const p = pagesPlugin({ offlinePage: async () => new Response('offline') })
+    const p = pagesPlugin({ offlinePage: async () => new Response('offline'), pagesCache: emptyCache })
     const request = new Request('https://gastroordu.com/etkinlikler/x', { mode: 'same-origin' })
     const res503 = new Response('down', { status: 503 })
     await expect(p.fetchDidSucceed!({ request, response: res503 } as never)).rejects.toThrow()
@@ -117,19 +120,19 @@ describe('pagesPlugin', () => {
   })
 
   it('shows the offline page for a page load that failed without a server answer', async () => {
-    const p = pagesPlugin({ offlinePage: async () => new Response('offline') })
+    const p = pagesPlugin({ offlinePage: async () => new Response('offline'), pagesCache: emptyCache })
     const out = await p.handlerDidError!({ request: navRequest('https://gastroordu.com/yeni'), error: new TypeError('Failed to fetch') } as never)
     expect(await out!.text()).toBe('offline')
   })
 
   it('returns a network error for a failed RSC request with nothing cached', async () => {
-    const p = pagesPlugin({ offlinePage: async () => new Response('offline') })
+    const p = pagesPlugin({ offlinePage: async () => new Response('offline'), pagesCache: emptyCache })
     const out = await p.handlerDidError!({ request: new Request(`${O}/yeni?_rsc=1`), error: new TypeError('Failed to fetch') } as never)
     expect(out?.type).toBe('error')
   })
 
   it('passes a good answer through and forgets an earlier 5xx for that URL', async () => {
-    const p = pagesPlugin({ offlinePage: async () => new Response('offline') })
+    const p = pagesPlugin({ offlinePage: async () => new Response('offline'), pagesCache: emptyCache })
     const request = navRequest(`${O}/etkinlikler/x`)
     await expect(p.fetchDidSucceed!({ request, response: new Response('down', { status: 502 }) } as never)).rejects.toThrow()
     const ok = new Response('ok')
@@ -139,7 +142,7 @@ describe('pagesPlugin', () => {
   })
 
   it('forgets a 5xx once the request is complete (served from the cache)', async () => {
-    const p = pagesPlugin({ offlinePage: async () => new Response('offline') })
+    const p = pagesPlugin({ offlinePage: async () => new Response('offline'), pagesCache: emptyCache })
     const request = navRequest(`${O}/etkinlikler/x`)
     await expect(p.fetchDidSucceed!({ request, response: new Response('down', { status: 500 }) } as never)).rejects.toThrow()
     await p.handlerDidComplete!({ request } as never)
@@ -149,16 +152,47 @@ describe('pagesPlugin', () => {
 
   // Next sends `stale-while-revalidate` for static pages, so the browser's own HTTP cache would
   // answer the worker's "network" fetch with an old copy when the server is down: the page then
-  // shows without the offline-copy mark. Revalidating skips that (a 304 still saves bandwidth).
-  it('asks the server to revalidate instead of taking a stale browser-cache copy', async () => {
-    const p = pagesPlugin({ offlinePage: async () => undefined })
+  // shows without the offline-copy mark. And an editor's first draft preview of a page seen before
+  // would show the published version from that cache. `no-cache` was not enough in Chrome (live check).
+  it('never lets the browser HTTP cache answer for the server', async () => {
+    const p = pagesPlugin({ offlinePage: async () => undefined, pagesCache: emptyCache })
     const out = await p.requestWillFetch!({ request: new Request(`${O}/etkinlikler`) } as never)
     expect(out.url).toBe(`${O}/etkinlikler`)
-    expect(out.cache).toBe('no-cache')
+    expect(out.cache).toBe('no-store')
+  })
+
+  describe('a page the server no longer has', () => {
+    const run = async (status: number, url = `${O}/haberler/x`) => {
+      const del = vi.fn().mockResolvedValue(true)
+      const p = pagesPlugin({ offlinePage: async () => undefined, pagesCache: async () => ({ delete: del }) as unknown as Cache })
+      const response = new Response('x', { status })
+      const out = await Promise.resolve(p.fetchDidSucceed!({ request: new Request(url), response } as never)).catch(() => 'threw')
+      return { del, out, response }
+    }
+
+    it.each([404, 410])('a %s deletes its saved copies (HTML and RSC) and still shows the answer', async (status) => {
+      for (const url of [`${O}/haberler/x`, `${O}/haberler/x?_rsc=abc`]) {
+        const { del, out, response } = await run(status, url)
+        expect(del).toHaveBeenCalledTimes(1)
+        // Any ?_rsc= hash, and whatever router headers the copy was saved with (Next sends `Vary`).
+        expect(del).toHaveBeenCalledWith(url, { ignoreSearch: true, ignoreVary: true })
+        expect(out).toBe(response)
+      }
+    })
+
+    it.each([200, 500, 502, 503])('a %s deletes nothing', async (status) => {
+      expect((await run(status)).del).not.toHaveBeenCalled()
+    })
+
+    it('still shows the 404 when the cache cannot be opened', async () => {
+      const p = pagesPlugin({ offlinePage: async () => undefined, pagesCache: async () => Promise.reject(new Error('no cache')) })
+      const response = new Response('x', { status: 404 })
+      expect(await p.fetchDidSucceed!({ request: new Request(`${O}/haberler/x`), response } as never)).toBe(response)
+    })
   })
 
   it('keeps only cacheable answers', async () => {
-    const p = pagesPlugin({ offlinePage: async () => undefined })
+    const p = pagesPlugin({ offlinePage: async () => undefined, pagesCache: emptyCache })
     const ok = new Response('x')
     expect(await p.cacheWillUpdate!({ response: ok } as never)).toBe(ok)
     const draft = new Response('x', { headers: { 'Cache-Control': 'private, no-cache, no-store, max-age=0, must-revalidate' } })
@@ -166,7 +200,7 @@ describe('pagesPlugin', () => {
   })
 
   it('marks HTML served from the cache', async () => {
-    const p = pagesPlugin({ offlinePage: async () => undefined })
+    const p = pagesPlugin({ offlinePage: async () => undefined, pagesCache: emptyCache })
     const cachedResponse = new Response('<html><head></head></html>', { headers: { 'content-type': 'text/html' } })
     const out: Response = await p.cachedResponseWillBeUsed!({ cachedResponse } as never)
     expect(await out.text()).toContain('gastro-offline-copy')
@@ -189,9 +223,9 @@ describe('visitors only', () => {
     const wrapped = visitorsOnly({ handle }, async () => clientUrl, fetchFn)
     return { handle, fetchFn, wrapped }
   }
-  const run = (wrapped: ReturnType<typeof visitorsOnly>, clientId: string) => {
+  const run = (wrapped: ReturnType<typeof visitorsOnly>, clientId: string | undefined, type = 'fetch') => {
     const request = new Request(`${O}/_next/static/chunks/admin.js`)
-    return wrapped.handle({ request, url: new URL(request.url), event: { clientId } } as never)
+    return wrapped.handle({ request, url: new URL(request.url), event: { type, clientId } } as never)
   }
 
   it('never saves a file an admin page asked for (its JS, CSS or fonts): straight to the network', async () => {
@@ -204,6 +238,15 @@ describe('visitors only', () => {
   it('goes to the network when the asking page is unknown', async () => {
     const { handle, fetchFn, wrapped } = setup(undefined)
     await run(wrapped, 'gone')
+    expect(handle).not.toHaveBeenCalled()
+    expect(fetchFn).toHaveBeenCalledTimes(1)
+  })
+
+  // Serwist always listens for `CACHE_URLS` messages; a message event has no clientId, so the
+  // admin check cannot run on it.
+  it('never saves what a message asks for: straight to the network', async () => {
+    const { handle, fetchFn, wrapped } = setup(`${O}/`)
+    expect(await (await run(wrapped, undefined, 'message')).text()).toBe('from network')
     expect(handle).not.toHaveBeenCalled()
     expect(fetchFn).toHaveBeenCalledTimes(1)
   })

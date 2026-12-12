@@ -1,5 +1,5 @@
 import { CacheFirst, ExpirationPlugin, NetworkFirst } from 'serwist'
-import { PAGES_CACHE, STATIC_CACHE, cacheableOnly, pagesPlugin } from './rules'
+import { PAGES_CACHE, type PagesOptions, STATIC_CACHE, cacheableOnly, pagesPlugin } from './rules'
 
 // The worker's page and file strategies, built here (no service-worker globals) so their
 // limits are unit-tested.
@@ -11,7 +11,7 @@ export const PAGES_LIMIT = { maxEntries: 60, maxAgeSeconds: MONTH }
 /** Site files: hashed chunks change every deploy, so old ones must not pile up. */
 export const STATIC_LIMIT = { maxEntries: 120, maxAgeSeconds: MONTH }
 
-export function pagesStrategy(opts: { offlinePage: () => Promise<Response | undefined> }): NetworkFirst {
+export function pagesStrategy(opts: PagesOptions): NetworkFirst {
   return new NetworkFirst({
     cacheName: PAGES_CACHE,
     networkTimeoutSeconds: 3,

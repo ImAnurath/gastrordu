@@ -52,23 +52,39 @@ export const cacheableOnly: SerwistPlugin = {
   cacheWillUpdate: async ({ response }) => (isCacheableResponse(response) ? response : null),
 }
 
+export type PagesOptions = {
+  offlinePage: () => Promise<Response | undefined>
+  /** The cache of saved pages, for deleting a page the server no longer has. */
+  pagesCache: () => Promise<Cache>
+}
+
 /**
  * For pages and RSC answers (network first). A 5xx counts as a failure, so a saved copy is
  * served instead; with no saved copy, the visitor gets that 5xx, or the offline page when
  * a page load got no answer at all.
  */
-export function pagesPlugin(opts: { offlinePage: () => Promise<Response | undefined> }): SerwistPlugin {
+export function pagesPlugin(opts: PagesOptions): SerwistPlugin {
   const serverErrors = new Map<string, Response>()
   return {
-    // Next marks static pages `stale-while-revalidate`; without this the browser's HTTP cache
-    // answers with an old copy when the server is down, and the saved (marked) copy is skipped.
-    requestWillFetch: async ({ request }) => new Request(request, { cache: 'no-cache' }),
+    // The browser's HTTP cache must never answer for the server. Next marks static pages
+    // `stale-while-revalidate`, so that cache would (1) give an unmarked old copy when the server
+    // is down, skipping the saved copy, and (2) show an editor the published page on the first
+    // draft preview. `no-cache` did not stop (2) in Chrome; `no-store` does.
+    requestWillFetch: async ({ request }) => new Request(request, { cache: 'no-store' }),
     fetchDidSucceed: async ({ request, response }) => {
       if (response.status >= 500) {
         serverErrors.set(request.url, response)
         throw new Error(`Server answered ${response.status}`)
       }
       serverErrors.delete(request.url)
+      if (response.status === 404 || response.status === 410) {
+        // Unpublished: forget the page, its RSC answers (?_rsc=) included. A cache error is
+        // swallowed, or the saved copy would be shown in place of this answer.
+        await opts
+          .pagesCache()
+          .then((cache) => cache.delete(request.url, { ignoreSearch: true, ignoreVary: true }))
+          .catch(() => {})
+      }
       return response
     },
     cacheWillUpdate: cacheableOnly.cacheWillUpdate,
@@ -98,7 +114,8 @@ export function isAdminClient(clientUrl: string | undefined): boolean {
 /**
  * Wraps a caching rule so that files an admin page asks for (shared JS, CSS, fonts, photos)
  * go straight to the network and are never saved. Page loads have no client yet and are
- * classified by URL alone.
+ * classified by URL alone. Serwist also runs the rules for `CACHE_URLS` messages, which have no
+ * client to check, so anything that is not a fetch event is never saved.
  */
 export function visitorsOnly(
   handler: RouteHandlerObject,
@@ -107,6 +124,7 @@ export function visitorsOnly(
 ): RouteHandlerObject {
   return {
     handle: async (options) => {
+      if (options.event.type !== 'fetch') return fetchFn(options.request)
       const { clientId } = options.event as { clientId?: string }
       if (clientId && isAdminClient(await clientUrl(clientId))) return fetchFn(options.request)
       return handler.handle(options)

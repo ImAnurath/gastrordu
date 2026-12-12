@@ -14,7 +14,7 @@ const expiration = (plugins: SerwistPlugin[]) => {
 describe('pagesStrategy', () => {
   it('caps the pages cache at 60 entries for 30 days, and keeps the page rules', () => {
     expect(PAGES_LIMIT).toEqual({ maxEntries: 60, maxAgeSeconds: MONTH })
-    const s = pagesStrategy({ offlinePage: async () => undefined })
+    const s = pagesStrategy({ offlinePage: async () => undefined, pagesCache: async () => ({}) as Cache })
     expect(s.cacheName).toBe(PAGES_CACHE)
     expect(expiration(s.plugins)).toMatchObject(PAGES_LIMIT)
     // pagesPlugin: 5xx fallback, cacheable-only saves, offline mark.

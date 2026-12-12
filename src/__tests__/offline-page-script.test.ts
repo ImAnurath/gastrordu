@@ -13,7 +13,7 @@ function page(title: string) {
 async function run(entries: Record<string, Response>, festival: string | null) {
   document.body.innerHTML = '<ul id="list"></ul><p id="empty" hidden></p>'
   const all: Record<string, Response> = { ...entries }
-  if (festival !== undefined) all[`${O}/offline-urls.json`] = Response.json({ urls: [], festival })
+  all[`${O}/offline-urls.json`] = Response.json({ urls: festival ? ['/', festival] : ['/'], festival })
   const cache = {
     keys: async () => Object.keys(all).map((u) => new Request(u)),
     match: async (k: string | Request) => all[typeof k === 'string' ? (k.startsWith('/') ? O + k : k) : k.url]?.clone(),
