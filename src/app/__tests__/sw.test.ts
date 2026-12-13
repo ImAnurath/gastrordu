@@ -114,6 +114,17 @@ describe('the offline worker', () => {
     expect(await (await visit('/yeni'))!.text()).toBe('offline page')
   })
 
+  // Typing changes the address to /arama?q=…, but the page itself is the same for every search.
+  it('opens the saved search page whatever was searched', async () => {
+    await saveOfflinePage()
+    await visit('/arama')
+    await visit('/arama?q=pide')
+    expect([...stores.get('gastro-pages')!.keys()]).toEqual([`${O}/arama`])
+    fetchFn.mockRejectedValue(new TypeError('Failed to fetch'))
+    expect(await (await visit('/arama?q=findik'))!.text()).toMatch(/^network \/arama/)
+    expect(await (await visit('/haberler?q=findik'))!.text()).toBe('offline page')
+  })
+
   it('forgets a saved page once the server answers 404', async () => {
     await visit('/haberler/x')
     expect([...stores.get('gastro-pages')!.keys()]).toEqual([`${O}/haberler/x`])

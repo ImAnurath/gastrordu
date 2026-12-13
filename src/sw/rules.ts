@@ -52,6 +52,15 @@ export const cacheableOnly: SerwistPlugin = {
   cacheWillUpdate: async ({ response }) => (isCacheableResponse(response) ? response : null),
 }
 
+/**
+ * The address a page is saved under. The search page is the same for every ?q= and changes its
+ * address while the visitor types, so it has one copy; every other page keeps its full address.
+ */
+export function pageCacheKey(request: Request): Request | string {
+  const url = new URL(request.url)
+  return request.mode === 'navigate' && url.pathname === '/arama' ? url.origin + url.pathname : request
+}
+
 export type PagesOptions = {
   offlinePage: () => Promise<Response | undefined>
   /** The cache of saved pages, for deleting a page the server no longer has. */
@@ -87,6 +96,7 @@ export function pagesPlugin(opts: PagesOptions): SerwistPlugin {
       }
       return response
     },
+    cacheKeyWillBeUsed: async ({ request }) => pageCacheKey(request),
     cacheWillUpdate: cacheableOnly.cacheWillUpdate,
     cachedResponseWillBeUsed: async ({ cachedResponse }) => (cachedResponse ? markOfflineCopy(cachedResponse) : cachedResponse),
     handlerDidError: async ({ request }) => {
