@@ -44,6 +44,10 @@ describe('deadline labels', () => {
     expect(deadlineLabelTR('2026-07-24T18:00:00+03:00', now)).toBe('Son gün 24 Temmuz')
   })
 
+  it('counts days across New Year', () => {
+    expect(deadlineLabelTR('2027-01-01T18:00:00+03:00', new Date('2026-12-31T12:00:00+03:00'))).toBe('Yarın son gün')
+  })
+
   it('counts days in Istanbul, not UTC', () => {
     expect(deadlineLabelTR('2026-07-21T18:00:00+03:00', new Date('2026-07-20T22:30:00Z'))).toBe('Bugün son gün, saat 18:00')
   })

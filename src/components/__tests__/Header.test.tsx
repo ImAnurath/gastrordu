@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { createEvent, fireEvent, render, screen } from '@testing-library/react'
+import { createEvent, fireEvent, render, screen, within } from '@testing-library/react'
 
 const nav = vi.hoisted(() => ({ usePathname: vi.fn(() => '/') }))
 vi.mock('next/navigation', () => nav)
@@ -121,5 +121,14 @@ describe('Header', () => {
       rerender(<Header {...base} />)
       expect(toggle()).toHaveAttribute('aria-expanded', 'false')
     })
+  })
+
+  it('keeps the whole sticky bar, address line and phone menu included, in the page header', () => {
+    render(<Header {...base} topBar={{ text: 'Tayfun Gürsoy Parkı', socials: [] }} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Menü' }))
+    const header = screen.getByRole('banner') // exactly one
+    expect(header.className).toContain('sticky')
+    expect(within(header).getByText('Tayfun Gürsoy Parkı')).toBeInTheDocument()
+    expect(within(header).getAllByRole('navigation')).toHaveLength(2)
   })
 })

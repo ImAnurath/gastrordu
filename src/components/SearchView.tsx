@@ -3,9 +3,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
-import { highlight, isSearchable, queryWords, searchEntries, snippet, type SearchEntry } from '@/lib/search'
+import { foldEntry, highlight, isSearchable, queryWords, searchFolded, snippet, type FoldedEntry, type SearchEntry } from '@/lib/search'
 
-type Load = { state: 'loading' } | { state: 'error' } | { state: 'ready'; entries: SearchEntry[] }
+type Load = { state: 'loading' } | { state: 'error' } | { state: 'ready'; entries: FoldedEntry[] }
+
+const MAX_SHOWN = 50
 
 const KIND_LABEL = { event: 'Etkinlik', news: 'Haber' } as const
 
@@ -51,7 +53,7 @@ export function SearchView() {
         if (!res.ok) throw new Error(String(res.status))
         return res.json() as Promise<{ entries: SearchEntry[] }>
       })
-      .then((data) => setLoad({ state: 'ready', entries: data.entries }))
+      .then((data) => setLoad({ state: 'ready', entries: data.entries.map(foldEntry) }))
       .catch(() => setLoad({ state: 'error' }))
   }, [])
 
@@ -77,7 +79,7 @@ export function SearchView() {
   const query = value.trim()
   const words = useMemo(() => queryWords(query), [query])
   const results = useMemo(
-    () => (load.state === 'ready' ? searchEntries(load.entries, query) : []),
+    () => (load.state === 'ready' ? searchFolded(load.entries, query) : []),
     [load, query],
   )
   const searchable = isSearchable(query)
@@ -134,7 +136,7 @@ export function SearchView() {
 
       {searching && results.length === 0 && (
         <div className="mt-4 rounded-2xl bg-white p-6 shadow-sm">
-          <p className="m-0 font-body text-lg text-navy">&quot;{query}&quot; için sonuç bulunamadı.</p>
+          <p className="m-0 font-body text-lg text-navy [overflow-wrap:anywhere]">&quot;{query}&quot; için sonuç bulunamadı.</p>
           <p className="mb-0 mt-3 font-body text-base text-[#556578]">
             Başka bir sözcük deneyebilir ya da{' '}
             <Link href="/etkinlikler" className="font-semibold text-navy underline underline-offset-4">
@@ -149,15 +151,22 @@ export function SearchView() {
         </div>
       )}
 
+      {results.length > MAX_SHOWN && (
+        <p className="mb-0 mt-2 font-body text-base text-[#556578]">
+          İlk {MAX_SHOWN} sonuç gösteriliyor. Aramanızı daraltmak için bir sözcük daha ekleyin.
+        </p>
+      )}
+
       {results.length > 0 && (
         <ul className="m-0 mt-4 list-none space-y-4 p-0">
-          {results.map((r) => {
-            const text = snippet(r, words)
+          {results.slice(0, MAX_SHOWN).map((folded) => {
+            const r = folded.entry
+            const text = snippet(folded, words)
             return (
               <li key={r.href}>
                 <Link
                   href={r.href}
-                  className="block rounded-2xl bg-white px-6 py-5 text-navy no-underline shadow-sm transition-transform hover:-translate-y-0.5"
+                  className="block rounded-2xl bg-white px-6 py-5 text-navy no-underline shadow-sm [overflow-wrap:anywhere] transition-transform hover:-translate-y-0.5"
                 >
                   <span className="flex flex-wrap items-center gap-3 font-heading text-sm font-semibold text-[#556578]">
                     <span className="rounded-full bg-navy px-3 py-1 text-xs font-bold tracking-wide text-cream">

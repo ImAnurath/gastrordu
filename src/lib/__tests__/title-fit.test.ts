@@ -9,6 +9,10 @@ describe('titleWidthEm', () => {
   it('counts lower case narrower, so a mixed-case title is not shrunk for nothing', () => {
     expect(titleWidthEm('Gastronomi')).toBeLessThan(titleWidthEm('GASTRONOMİ') * 0.9)
   })
+  it('never estimates lower case or wide signs too narrow', () => {
+    expect(titleWidthEm('oooo')).toBeCloseTo(2.68, 5)
+    for (const sign of ['&', '%', '@', '—', '…']) expect(titleWidthEm(sign.repeat(4))).toBe(titleWidthEm('WWWW'))
+  })
   it('picks the widest word by estimate, not the longest', () => {
     expect(titleWidthEm('WWWW iiii')).toBe(titleWidthEm('WWWW'))
   })

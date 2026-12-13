@@ -54,7 +54,7 @@ export function Header({ siteName, logoUrl, menu, topBar }: HeaderProps) {
   return (
     // Sticky, so the bar takes its own room in the flow (no spacer, no jump).
     // Named so it stays put (and above the page) while the page fades during a transition.
-    <div className="sticky top-0 z-[80]" style={{ viewTransitionName: 'site-header' }}>
+    <header className="sticky top-0 z-[80]" style={{ viewTransitionName: 'site-header' }}>
       {showTopBar && (
         <div className="bg-navy text-[#E9EEF4] font-heading text-[12.5px] tracking-[0.04em]">
           <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-[26px] gap-y-[10px] px-7 py-[9px]">
@@ -72,7 +72,7 @@ export function Header({ siteName, logoUrl, menu, topBar }: HeaderProps) {
         </div>
       )}
 
-      <header
+      <div
         className="relative border-b border-[#DED6C0] bg-cream/95 backdrop-blur-[10px]"
         style={{
           boxShadow: scrolled ? '0 10px 30px -16px rgba(22,38,63,.45)' : 'none',
@@ -152,7 +152,7 @@ export function Header({ siteName, logoUrl, menu, topBar }: HeaderProps) {
             transition: 'width .1s linear',
           }}
         />
-      </header>
+      </div>
 
       {/* Mobile dropdown */}
       {menuOpen && (
@@ -175,6 +175,6 @@ export function Header({ siteName, logoUrl, menu, topBar }: HeaderProps) {
           })}
         </nav>
       )}
-    </div>
+    </header>
   )
 }

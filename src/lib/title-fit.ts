@@ -1,11 +1,12 @@
-// Advance widths of the heading font (Archivo, weight 900) in em, measured per letter and rounded up.
+// Advance widths of the heading font (Archivo, weight 900) in em. Each group has the width of its widest
+// character, so a word may be estimated too wide, never too narrow (o is 0.67, G 0.83, m and % are 1).
 const CAPITAL = 0.84
-const LOWER = 0.64
+const LOWER = 0.67
 const NARROW = 0.45
 const WIDE = 1
 
 const widthOf = (ch: string): number => {
-  if (/[mwMW]/.test(ch)) return WIDE
+  if (/[mwMW&%@—…]/u.test(ch)) return WIDE
   if (/[iıİIljtfr.,'’:;!|-]/u.test(ch)) return NARROW
   if (/[\p{Lu}\p{N}]/u.test(ch)) return CAPITAL
   return LOWER

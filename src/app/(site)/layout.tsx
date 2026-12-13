@@ -18,7 +18,8 @@ export async function generateMetadata(): Promise<Metadata> {
     // resolves relative media URLs in openGraph images
     ...(server ? { metadataBase: new URL(server) } : {}),
     title: { default: header.siteName, template: `%s | ${header.siteName}` },
-    // only for pages that set no metadata of their own: a page's own metadata resets it, so every doc page passes siteDescription itself
+    // The default for every page. Only an explicit `description` key replaces it, even an undefined one,
+    // so pages that set the key fall back to siteDescription themselves.
     description: siteDescription(footer.about),
     // default for list pages; docs with their own image override it
     openGraph: { images: [{ url: '/og/site' }] },

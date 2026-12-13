@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { foldTR, highlight, isSearchable, queryWords, searchEntries, snippet, type SearchEntry } from '../search'
+import { foldEntry, foldTR, highlight, isSearchable, queryWords, searchEntries, searchFolded, snippet, type SearchEntry } from '../search'
 
 const entry = (o: Partial<SearchEntry> & { title: string }): SearchEntry => ({
   kind: 'event',
@@ -89,6 +89,15 @@ describe('searchEntries', () => {
   })
 })
 
+describe('searchFolded', () => {
+  it('finds the same entries in the same order as searchEntries', () => {
+    const folded = E.map(foldEntry)
+    for (const q of ['FINDIK', 'pide', 'findik yarisma', 'hasat yarisma', 'a', '.*(']) {
+      expect(searchFolded(folded, q).map((f) => f.entry)).toEqual(searchEntries(E, q))
+    }
+  })
+})
+
 describe('highlight', () => {
   it('splits the original string on the folded match', () => {
     expect(highlight('Fındık Hasat Şenliği', ['senlig'])).toEqual([
@@ -113,11 +122,11 @@ describe('snippet', () => {
   const long = `${'Bu bir uzun metindir. '.repeat(15)}Fındık hasadı burada geçer ${'ve devam eder. '.repeat(15)}`
 
   it('uses the summary when it holds a hit', () => {
-    expect(snippet(entry({ title: 'x', summary: 'Hasat zamanı', text: long }), ['hasat'])).toBe('Hasat zamanı')
+    expect(snippet(foldEntry(entry({ title: 'x', summary: 'Hasat zamanı', text: long })), ['hasat'])).toBe('Hasat zamanı')
   })
 
   it('shows the text around a body hit with ellipses', () => {
-    const s = snippet(entry({ title: 'x', summary: 'Başka şey', text: long }), ['findik'])
+    const s = snippet(foldEntry(entry({ title: 'x', summary: 'Başka şey', text: long })), ['findik'])
     expect(s.startsWith('…')).toBe(true)
     expect(s.endsWith('…')).toBe(true)
     expect(s).toContain('Fındık')
@@ -125,11 +134,11 @@ describe('snippet', () => {
   })
 
   it('falls back to the summary when nothing matches the text', () => {
-    expect(snippet(entry({ title: 'x', summary: 'Özet', text: 'hiç' }), ['findik'])).toBe('Özet')
-    expect(snippet(entry({ title: 'x', summary: 'Özet', text: '' }), ['findik'])).toBe('Özet')
+    expect(snippet(foldEntry(entry({ title: 'x', summary: 'Özet', text: 'hiç' })), ['findik'])).toBe('Özet')
+    expect(snippet(foldEntry(entry({ title: 'x', summary: 'Özet', text: '' })), ['findik'])).toBe('Özet')
   })
 
   it('does not put an ellipsis where nothing was cut', () => {
-    expect(snippet(entry({ title: 'x', summary: '', text: 'Kısa fındık metni' }), ['findik'])).toBe('Kısa fındık metni')
+    expect(snippet(foldEntry(entry({ title: 'x', summary: '', text: 'Kısa fındık metni' })), ['findik'])).toBe('Kısa fındık metni')
   })
 })

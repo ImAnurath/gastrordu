@@ -133,6 +133,57 @@ describe('SearchView', () => {
     await waitFor(() => expect(fetch).toHaveBeenCalledWith('/arama-indeks.json', { cache: 'no-cache' }))
   })
 
+  const pides = (n: number): SearchEntry[] =>
+    Array.from({ length: n }, (_, i) => ({ ...entries[1], href: `/haberler/${i}`, title: `Pide ${i}`, sort: n - i }))
+  const useEntries = (list: SearchEntry[]) =>
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({ entries: list }) }) as unknown as Response))
+  const LIMIT_NOTE = 'İlk 50 sonuç gösteriliyor. Aramanızı daraltmak için bir sözcük daha ekleyin.'
+
+  it('shows the first 50 of many results and says so; the status keeps the full number', async () => {
+    useEntries(pides(51))
+    nav.q = 'pide'
+    render(<SearchView />)
+    expect(await screen.findByText(LIMIT_NOTE)).toBeInTheDocument()
+    expect(screen.getAllByRole('listitem')).toHaveLength(50)
+    expect(screen.getByRole('status')).toHaveTextContent('51 sonuç bulundu')
+  })
+
+  it('shows all 50 of 50 results without the note', async () => {
+    useEntries(pides(50))
+    nav.q = 'pide'
+    render(<SearchView />)
+    expect(await screen.findAllByRole('listitem')).toHaveLength(50)
+    expect(screen.queryByText(LIMIT_NOTE)).toBeNull()
+  })
+
+  it('reads the body texts once, not again on every letter', async () => {
+    let reads = 0
+    const counted = { ...entries[2] }
+    Object.defineProperty(counted, 'text', { get: () => (reads++, 'gövde') })
+    useEntries([entries[0], counted])
+    render(<SearchView />)
+    await userEvent.type(box(), 'pi')
+    await screen.findByRole('link', { name: /Pide Yarışması/ })
+    const after = reads
+    expect(after).toBeGreaterThan(0)
+    await userEvent.type(box(), 'de yaris')
+    expect(screen.getByRole('status')).toHaveTextContent('1 sonuç bulundu')
+    expect(reads).toBe(after)
+  })
+
+  it('lets long unbroken words wrap in the query, the titles and the snippets', async () => {
+    const long = 'a'.repeat(100)
+    useEntries([{ ...entries[0], title: long, summary: long }])
+    nav.q = long
+    const { unmount } = render(<SearchView />)
+    const link = await screen.findByRole('link', { name: new RegExp(long) })
+    expect(link.className).toContain('[overflow-wrap:anywhere]')
+    unmount()
+    nav.q = 'b'.repeat(100)
+    render(<SearchView />)
+    expect((await screen.findByText(/için sonuç bulunamadı/)).className).toContain('[overflow-wrap:anywhere]')
+  })
+
   it('does not lose letters or a trailing space when the address catches up late', async () => {
     const { rerender } = render(<SearchView />)
     await waitFor(() => expect(fetch).toHaveBeenCalled())

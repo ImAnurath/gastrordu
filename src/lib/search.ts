@@ -49,15 +49,23 @@ const wordScore = (word: string, title: string, summary: string, text: string): 
   return best
 }
 
-export const searchEntries = (entries: SearchEntry[], q: string): SearchEntry[] => {
+/** An entry with its texts already folded, so a search does not fold them again on every letter. */
+export type FoldedEntry = { entry: SearchEntry; title: string; summary: string; text: string }
+
+export const foldEntry = (entry: SearchEntry): FoldedEntry => ({
+  entry,
+  title: foldTR(entry.title),
+  summary: foldTR(entry.summary),
+  text: foldTR(entry.text),
+})
+
+export const searchFolded = (entries: FoldedEntry[], q: string): FoldedEntry[] => {
   if (!isSearchable(q)) return []
   const words = queryWords(q)
   if (words.length === 0) return []
-  const scored: { entry: SearchEntry; score: number }[] = []
-  for (const entry of entries) {
-    const title = foldTR(entry.title)
-    const summary = foldTR(entry.summary)
-    const text = foldTR(entry.text)
+  const scored: { folded: FoldedEntry; score: number }[] = []
+  for (const folded of entries) {
+    const { title, summary, text } = folded
     let score = 0
     for (const word of words) {
       const s = wordScore(word, title, summary, text)
@@ -67,10 +75,13 @@ export const searchEntries = (entries: SearchEntry[], q: string): SearchEntry[] 
       }
       score += s
     }
-    if (score > 0) scored.push({ entry, score })
+    if (score > 0) scored.push({ folded, score })
   }
-  return scored.sort((a, b) => b.score - a.score || b.entry.sort - a.entry.sort).map((x) => x.entry)
+  return scored.sort((a, b) => b.score - a.score || b.folded.entry.sort - a.folded.entry.sort).map((x) => x.folded)
 }
+
+export const searchEntries = (entries: SearchEntry[], q: string): SearchEntry[] =>
+  searchFolded(entries.map(foldEntry), q).map((f) => f.entry)
 
 /** The original string cut into plain and matching parts; the parts join back to the input. */
 export const highlight = (s: string, words: string[]): { text: string; hit: boolean }[] => {
@@ -102,11 +113,10 @@ export const highlight = (s: string, words: string[]): { text: string; hit: bool
 const SNIPPET_LENGTH = 140
 
 /** What to show under a result: the summary, or the body text around the first hit. */
-export const snippet = (entry: SearchEntry, words: string[]): string => {
-  const inSummary = words.some((w) => foldTR(entry.summary).includes(w))
+export const snippet = ({ entry, summary, text }: FoldedEntry, words: string[]): string => {
+  const inSummary = words.some((w) => summary.includes(w))
   if (inSummary) return entry.summary
-  const folded = foldTR(entry.text)
-  const hits = words.map((w) => folded.indexOf(w)).filter((i) => i !== -1)
+  const hits = words.map((w) => text.indexOf(w)).filter((i) => i !== -1)
   if (hits.length === 0) return entry.summary
   const hit = Math.min(...hits)
   let start = Math.max(0, hit - Math.floor(SNIPPET_LENGTH / 3))
