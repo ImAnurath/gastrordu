@@ -1,4 +1,5 @@
 import type { Announcement } from '@/payload-types'
+import { deadlineDayTR } from '@/lib/format'
 import { resolveLinkHref } from '@/payload/fields/link'
 
 /** How long an ended announcement keeps showing its "ended" state. */
@@ -21,18 +22,23 @@ export type AnnouncementView = {
   endedTitle: string
   deadline: string | null
   deadlineLabel: string
+  /** Filled from the deadline when the editor typed no label; '' otherwise. */
+  autoLabel: string
   href: string | null
   linkLabel: string | null
 }
 
-export const toAnnouncementView = (a: Announcement): AnnouncementView => {
+export const toAnnouncementView = (a: Announcement, now: Date = new Date()): AnnouncementView => {
   const href = resolveLinkHref(a.link)
+  const deadlineLabel = a.deadlineLabel?.trim() ?? ''
   return {
     id: String(a.id),
     title: a.title,
     endedTitle: a.endedTitle || a.title,
     deadline: a.deadline ?? null,
-    deadlineLabel: a.deadlineLabel ?? '',
+    deadlineLabel,
+    // Day form only: the HTML can be an hour old, so no today/tomorrow here.
+    autoLabel: !deadlineLabel && a.deadline ? deadlineDayTR(a.deadline, now) : '',
     href,
     linkLabel: href ? a.link?.label || 'Detaylar' : null,
   }

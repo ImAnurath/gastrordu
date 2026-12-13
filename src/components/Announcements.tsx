@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { deadlineLabelTR } from '@/lib/format'
 import type { AnnouncementView } from '@/lib/announcements'
 import { useNowMinute } from '@/lib/use-now'
 
@@ -19,20 +20,21 @@ export function Announcements({ items }: { items: AnnouncementView[] }) {
       <div className="mx-auto flex max-w-[1440px] flex-wrap gap-x-12 gap-y-4 px-7 py-[22px]">
         <div className="flex items-center font-heading text-[13px] font-bold tracking-[0.24em] text-blue">DUYURULAR</div>
         {items.map((a) => {
+          const label = a.deadlineLabel || (now > 0 && a.deadline ? deadlineLabelTR(a.deadline, new Date(now)) : a.autoLabel)
           const ended = !!a.deadline && now > 0 && now > new Date(a.deadline).getTime()
           return (
             <div key={a.id} className="flex flex-wrap items-center gap-x-4 gap-y-1">
               <span className="font-heading text-[15px] font-bold text-cream" suppressHydrationWarning>
                 {ended ? a.endedTitle : a.title}
               </span>
-              {(ended || a.deadlineLabel) && (
+              {(ended || label) && (
                 <span
                   className={`rounded-full px-[11px] py-[5px] font-heading text-[12px] font-bold tracking-[0.04em] ${
                     ended ? 'bg-[#3C4A5C] text-[#B8C2D4]' : 'bg-coral text-[#F7F4EA]'
                   }`}
                   suppressHydrationWarning
                 >
-                  {ended ? 'Başvurular sona erdi' : a.deadlineLabel}
+                  {ended ? 'Başvurular sona erdi' : label}
                 </span>
               )}
               {a.href && a.linkLabel && (

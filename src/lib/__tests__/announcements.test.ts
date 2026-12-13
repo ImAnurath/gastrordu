@@ -43,4 +43,11 @@ describe('toAnnouncementView', () => {
     const v = toAnnouncementView({ id: 1, title: 'x', link: { type: 'external', url: 'javascript:alert(1)' } } as Announcement)
     expect(v.href).toBeNull()
   })
+  it('fills autoLabel from the deadline only when the editor typed no label', () => {
+    const base = { id: 1, title: 'x', deadline: '2026-07-24T23:59:59+03:00' } as Announcement
+    const now = new Date('2026-07-20T12:00:00+03:00')
+    expect(toAnnouncementView({ ...base, deadlineLabel: '  ' }, now)).toMatchObject({ deadlineLabel: '', autoLabel: 'Son gün 24 Temmuz' })
+    expect(toAnnouncementView({ ...base, deadlineLabel: 'Son başvuru' }, now)).toMatchObject({ deadlineLabel: 'Son başvuru', autoLabel: '' })
+    expect(toAnnouncementView({ id: 1, title: 'x' } as Announcement, now)).toMatchObject({ deadlineLabel: '', autoLabel: '' })
+  })
 })

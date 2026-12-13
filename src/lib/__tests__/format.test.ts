@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { relativeTimeTR } from '../format'
+import { deadlineDayTR, deadlineLabelTR, relativeTimeTR } from '../format'
 
 describe('relativeTimeTR', () => {
   it.each([
@@ -19,5 +19,32 @@ describe('relativeTimeTR', () => {
     const now = new Date('2026-12-11T12:00:00Z')
     expect(relativeTimeTR('2026-12-11T10:00:00Z', now)).toBe('2 saat önce')
     expect(relativeTimeTR('nope', now)).toBe('')
+  })
+})
+
+describe('deadline labels', () => {
+  const now = new Date('2026-07-20T12:00:00+03:00')
+
+  it('names the last usable day, with the year only when it differs', () => {
+    expect(deadlineDayTR('2026-07-24T23:59:59+03:00', now)).toBe('Son gün 24 Temmuz')
+    expect(deadlineDayTR('2027-01-05T18:00:00+03:00', now)).toBe('Son gün 5 Ocak 2027')
+    expect(deadlineDayTR('garbage', now)).toBe('')
+  })
+
+  it('treats midnight as the end of the day before', () => {
+    expect(deadlineDayTR('2026-07-25T00:00:00+03:00', now)).toBe('Son gün 24 Temmuz')
+    expect(deadlineDayTR('2027-01-01T00:00:00+03:00', now)).toBe('Son gün 31 Aralık')
+  })
+
+  it('says today and tomorrow, with the hour when it is not a day end', () => {
+    expect(deadlineLabelTR('2026-07-20T18:00:00+03:00', now)).toBe('Bugün son gün, saat 18:00')
+    expect(deadlineLabelTR('2026-07-20T23:59:59+03:00', now)).toBe('Bugün son gün')
+    expect(deadlineLabelTR('2026-07-21T00:00:00+03:00', now)).toBe('Bugün son gün')
+    expect(deadlineLabelTR('2026-07-21T18:00:00+03:00', now)).toBe('Yarın son gün')
+    expect(deadlineLabelTR('2026-07-24T18:00:00+03:00', now)).toBe('Son gün 24 Temmuz')
+  })
+
+  it('counts days in Istanbul, not UTC', () => {
+    expect(deadlineLabelTR('2026-07-21T18:00:00+03:00', new Date('2026-07-20T22:30:00Z'))).toBe('Bugün son gün, saat 18:00')
   })
 })

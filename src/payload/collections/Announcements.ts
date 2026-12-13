@@ -36,7 +36,7 @@ export const Announcements: CollectionConfig = {
       name: 'deadlineLabel',
       type: 'text',
       label: 'Son tarih etiketi',
-      admin: { description: 'Örn. "Son başvuru"' },
+      admin: { description: 'Boş bırakırsanız son tarihten otomatik yazılır (örn. "Son gün 24 Temmuz"). Kendi metninizi yazarsanız o gösterilir.' },
     },
     linkGroup('link'),
     { name: 'relatedEvent', type: 'relationship', relationTo: 'events', label: 'İlgili etkinlik' },

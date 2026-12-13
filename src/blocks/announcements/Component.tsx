@@ -9,5 +9,5 @@ export async function AnnouncementsBlockComponent({ block }: { block: BlockOf<'a
     block.mode === 'selected'
       ? (block.items ?? []).filter((a): a is Announcement => typeof a === 'object' && a !== null)
       : await listActiveAnnouncements()
-  return <Announcements items={docs.map(toAnnouncementView)} />
+  return <Announcements items={docs.map((a) => toAnnouncementView(a))} />
 }

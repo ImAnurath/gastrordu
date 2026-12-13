@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
+import { renderToString } from 'react-dom/server'
 import { Announcements } from '../Announcements'
 
 const announcements = [
@@ -21,7 +22,7 @@ const announcements = [
   },
 ]
 
-const items = announcements.map((a) => ({ ...a, id: a.href }))
+const items = announcements.map((a) => ({ ...a, id: a.href, autoLabel: '' }))
 
 // The band reads the live clock, so pin Date (and only Date — intervals stay
 // real) to make expiry behavior deterministic.
@@ -56,5 +57,44 @@ describe('Announcements', () => {
     expect(screen.getByText('Stant başvuruları sona erdi')).toBeInTheDocument()
     expect(screen.getAllByText('Başvurular sona erdi')).toHaveLength(2)
     expect(screen.getByRole('link', { name: /Yarışma Detayları/ })).toHaveAttribute('href', '/yarisma')
+  })
+
+  describe('without a typed label', () => {
+    const auto = [
+      {
+        id: 'a',
+        title: 'Başvurular açık',
+        endedTitle: 'Başvurular kapandı',
+        deadline: '2026-07-24T18:00:00+03:00',
+        deadlineLabel: '',
+        autoLabel: 'Son gün 24 Temmuz',
+        href: null,
+        linkLabel: null,
+      },
+    ]
+
+    it('counts down to the last day and then ends', () => {
+      vi.setSystemTime(new Date('2026-07-23T12:00:00+03:00'))
+      const { unmount } = render(<Announcements items={auto} />)
+      expect(screen.getByText('Yarın son gün')).toBeInTheDocument()
+      unmount()
+      vi.setSystemTime(new Date('2026-07-24T12:00:00+03:00'))
+      const r = render(<Announcements items={auto} />)
+      expect(screen.getByText('Bugün son gün, saat 18:00')).toBeInTheDocument()
+      r.unmount()
+      vi.setSystemTime(new Date('2026-07-25T12:00:00+03:00'))
+      render(<Announcements items={auto} />)
+      expect(screen.getByText('Başvurular sona erdi')).toBeInTheDocument()
+    })
+
+    it('lets a typed label win on the last day', () => {
+      vi.setSystemTime(new Date('2026-07-24T12:00:00+03:00'))
+      render(<Announcements items={[{ ...auto[0], deadlineLabel: 'Son başvuru', autoLabel: '' }]} />)
+      expect(screen.getByText('Son başvuru')).toBeInTheDocument()
+    })
+
+    it('server render shows autoLabel', () => {
+      expect(renderToString(<Announcements items={auto} />)).toContain('Son gün 24 Temmuz')
+    })
   })
 })

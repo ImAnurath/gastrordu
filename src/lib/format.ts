@@ -41,3 +41,46 @@ export const relativeTimeTR = (date: string | Date, now: Date): string => {
   const days = Math.floor(hours / 24)
   return days === 1 ? 'dün' : `${days} gün önce`
 }
+
+const istanbulDay = (d: Date) => {
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat('en-US', { timeZone: TZ, day: 'numeric', month: 'numeric', year: 'numeric' })
+      .formatToParts(d)
+      .map((x) => [x.type, x.value]),
+  )
+  return { year: Number(p.year), month: Number(p.month), day: Number(p.day) }
+}
+
+const dayNumber = (d: Date) => {
+  const { year, month, day } = istanbulDay(d)
+  return Date.UTC(year, month - 1, day) / 86400e3
+}
+
+// A deadline of exactly midnight ends the day before, so the last usable instant is 1 ms earlier.
+const lastUsable = (deadline: string) => {
+  const t = new Date(deadline).getTime()
+  return Number.isNaN(t) ? null : new Date(t - 1)
+}
+
+/** "Son gün 24 Temmuz"; the year is added when it differs from `now`'s (Istanbul). Empty for an unreadable date. */
+export const deadlineDayTR = (deadline: string, now: Date): string => {
+  const last = lastUsable(deadline)
+  if (!last) return ''
+  const p = parts(last.toISOString())
+  if (!p) return ''
+  const sameYear = istanbulDay(last).year === istanbulDay(now).year
+  return `Son gün ${p.day} ${p.month}${sameYear ? '' : ` ${p.year}`}`
+}
+
+/** "Bugün son gün, saat 18:00", "Bugün son gün", "Yarın son gün", otherwise the dated form. */
+export const deadlineLabelTR = (deadline: string, now: Date): string => {
+  const last = lastUsable(deadline)
+  if (!last) return ''
+  const diff = dayNumber(last) - dayNumber(now)
+  if (diff === 0) {
+    const time = new Intl.DateTimeFormat('tr-TR', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(deadline))
+    return time === '00:00' || time === '23:59' ? 'Bugün son gün' : `Bugün son gün, saat ${time}`
+  }
+  if (diff === 1) return 'Yarın son gün'
+  return deadlineDayTR(deadline, now)
+}
