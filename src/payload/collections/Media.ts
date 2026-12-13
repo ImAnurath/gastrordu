@@ -12,7 +12,7 @@ export const Media: CollectionConfig = {
   slug: 'media',
   labels: { singular: 'Medya', plural: 'Medya Dosyaları' },
   admin: { group: 'Medya',
-    description: 'Görseller ve videolar. Her görsele kısa bir açıklama (alt metin) yazın.', useAsTitle: 'filename', defaultColumns: ['filename', 'alt', 'category', 'updatedAt'] },
+    description: 'Görseller ve videolar. Her görsele kısa bir açıklama (alt metin) yazın. Fotoğrafın hangi bölümünün görünür kalacağını "Görüntüyü Düzenle" içindeki odak noktasıyla seçebilirsiniz.', useAsTitle: 'filename', defaultColumns: ['filename', 'alt', 'category', 'updatedAt'] },
   access: {
     read: () => true,
     create: isLoggedIn,

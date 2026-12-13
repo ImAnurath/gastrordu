@@ -25,6 +25,15 @@ const flat = (o: Record<string, unknown>, out: string[] = []): string[] => {
 }
 
 describe('trOverrides', () => {
+  it('names the focal point picker in plain Turkish', () => {
+    expect(trOverrides.upload).toEqual({
+      crop: 'Kırp',
+      setCropArea: 'Kırpma alanını ayarla',
+      focalPointDescription:
+        'Noktayı fotoğrafın en önemli yerine sürükleyin. Site fotoğrafı kırparken bu yeri görünür tutar.',
+    })
+  })
+
   it.each(AUDITED_KEYS)('overrides %s with a Turkish value', (key) => {
     const v = get(trOverrides as Record<string, unknown>, key)
     expect(typeof v).toBe('string')

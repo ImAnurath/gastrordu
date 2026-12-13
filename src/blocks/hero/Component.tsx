@@ -1,5 +1,5 @@
 import { ImageLightbox } from '@/components/ImageLightbox'
-import { isVideoMedia, mediaAlt, mediaUrl } from '@/lib/media'
+import { isVideoMedia, mediaAlt, mediaPosition, mediaUrl } from '@/lib/media'
 import type { BlockOf } from '../types'
 import { CmsLink } from '../CmsLink'
 
@@ -18,6 +18,7 @@ export function HeroBlockComponent({ block }: { block: BlockOf<'hero'> }) {
   const isVideo = isVideoMedia(block.media)
   const src = mediaUrl(block.media, 'hero')
   const alt = mediaAlt(block.media)
+  const position = mediaPosition(block.media)
   const badge = block.badge
   const hasBadge = !!(badge?.line1 || badge?.line2 || badge?.line3)
   const lines = (block.title ?? '').split('\n')
@@ -81,7 +82,7 @@ export function HeroBlockComponent({ block }: { block: BlockOf<'hero'> }) {
         )}
         {src && !isVideo && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={src} alt={alt} className="absolute inset-0 -z-10 h-full w-full object-cover opacity-50" />
+          <img src={src} alt={alt} style={position ? { objectPosition: position } : undefined} className="absolute inset-0 -z-10 h-full w-full object-cover opacity-50" />
         )}
         <div className="relative mx-auto flex max-w-[1440px] flex-wrap items-center gap-12 px-7 py-[clamp(64px,10vw,140px)]">
           {text}
@@ -104,6 +105,7 @@ export function HeroBlockComponent({ block }: { block: BlockOf<'hero'> }) {
               <ImageLightbox
                 src={src}
                 alt={alt}
+                position={position}
                 triggerClassName="group relative block aspect-[1000/606] w-full cursor-zoom-in overflow-hidden rounded-[18px] shadow-[0_30px_60px_-30px_rgba(22,38,63,.4)]"
                 imgClassName="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
               />

@@ -14,12 +14,15 @@ export function ImageLightbox({
   triggerClassName,
   imgClassName,
   blur,
+  position,
 }: {
   src: string
   alt: string
   triggerClassName?: string
   imgClassName?: string
   blur?: string
+  /** Crops the thumbnail only; the overlay shows the whole photo. */
+  position?: string
 }) {
   const [index, setIndex] = useState<number | null>(null)
 
@@ -35,7 +38,7 @@ export function ImageLightbox({
         aria-label={alt ? `${alt} — büyütmek için tıklayın` : 'Görseli büyüt'}
         className={triggerClassName}
       >
-        <BlurImage src={src} alt={alt} blur={blur} loading="eager" imgClassName={imgClassName} />
+        <BlurImage src={src} alt={alt} blur={blur} loading="eager" imgClassName={imgClassName} position={position} />
       </button>
       <Lightbox items={[{ src, alt }]} index={index} onClose={() => setIndex(null)} onIndexChange={setIndex} />
     </>

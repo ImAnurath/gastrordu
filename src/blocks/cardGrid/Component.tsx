@@ -1,4 +1,4 @@
-import { mediaAlt, mediaUrl } from '@/lib/media'
+import { mediaAlt, mediaPosition, mediaUrl } from '@/lib/media'
 import type { BlockOf } from '../types'
 import { CmsLink, hasLink } from '../CmsLink'
 
@@ -38,7 +38,12 @@ export function CardGridBlockComponent({ block }: { block: BlockOf<'cardGrid'> }
               {src && (
                 <div className="relative aspect-[4/3] w-full bg-[#E7E1D2]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={src} alt={mediaAlt(c.image)} loading="lazy" className="h-full w-full object-cover" />
+                  <img
+                    src={src}
+                    alt={mediaAlt(c.image)}
+                    loading="lazy"
+                    style={{ objectPosition: mediaPosition(c.image) }}
+                    className="h-full w-full object-cover" />
                   {c.tag && (
                     <span className="absolute left-3 top-3 rounded-full bg-coral px-[11px] py-[6px] font-heading text-[11px] font-bold tracking-[0.06em] text-[#F7F4EA]">
                       {c.tag}

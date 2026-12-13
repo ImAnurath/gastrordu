@@ -16,6 +16,7 @@ export function BlurImage({
   className,
   imgClassName,
   loading = 'lazy',
+  position,
 }: {
   src: string
   alt: string
@@ -23,14 +24,22 @@ export function BlurImage({
   className?: string
   imgClassName?: string
   loading?: 'lazy' | 'eager'
+  /** CSS object-position (the editor's focal point) for the photo and its blur. */
+  position?: string
 }) {
   return (
     <span
       className={`block ${blur ? BLUR_LAYER : ''} ${className ?? ''}`}
-      style={blur ? { backgroundImage: `url("${blur}")`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}
+      style={blur ? { backgroundImage: `url("${blur}")`, backgroundSize: 'cover', backgroundPosition: position ?? 'center' } : undefined}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt={alt} loading={loading} className={blur ? `relative ${imgClassName ?? ''}` : imgClassName} />
+      <img
+        src={src}
+        alt={alt}
+        loading={loading}
+        style={position ? { objectPosition: position } : undefined}
+        className={blur ? `relative ${imgClassName ?? ''}` : imgClassName}
+      />
     </span>
   )
 }

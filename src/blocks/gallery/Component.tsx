@@ -1,5 +1,5 @@
 import { Gallery, type GalleryEntry } from '@/components/Gallery'
-import { mediaAlt, mediaUrl } from '@/lib/media'
+import { mediaAlt, mediaPosition, mediaUrl } from '@/lib/media'
 import type { Media } from '@/payload-types'
 import type { BlockOf } from '../types'
 
@@ -20,6 +20,7 @@ export function GalleryBlockComponent({ block, images }: { block: BlockOf<'galle
       caption: m.caption || mediaAlt(m),
       category: m.category ?? undefined,
       blur: m.blurDataURL ?? undefined,
+      position: mediaPosition(m),
     })
   }
   if (items.length === 0) return null

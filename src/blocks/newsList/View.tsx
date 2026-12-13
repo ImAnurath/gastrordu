@@ -2,7 +2,7 @@ import Link from 'next/link'
 import type { News } from '@/payload-types'
 import { formatDateTR } from '@/lib/format'
 import { BlurImage } from '@/components/BlurImage'
-import { mediaAlt, mediaBlur, mediaUrl } from '@/lib/media'
+import { mediaAlt, mediaBlur, mediaPosition, mediaUrl } from '@/lib/media'
 
 /** `limit` 0/empty = all. Cards without a cover simply omit the image. */
 export function NewsListView({
@@ -37,6 +37,7 @@ export function NewsListView({
                   src={src}
                   alt={mediaAlt(n.coverImage)}
                   blur={mediaBlur(n.coverImage)}
+                  position={mediaPosition(n.coverImage)}
                   className="aspect-[16/10] w-full"
                   imgClassName="h-full w-full object-cover"
                 />

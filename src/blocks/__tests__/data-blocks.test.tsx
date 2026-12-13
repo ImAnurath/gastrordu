@@ -16,6 +16,41 @@ import type { BlockOf } from '../types'
 const ev = (id: number, title: string, start: string, end: string, extra: Partial<Event> = {}) =>
   ({ id, title, slug: `e-${id}`, startDate: start, endDate: end, venue: 'Park', ...extra }) as Event
 
+describe('focal point in lists', () => {
+  const at = (id: number, x?: number, y?: number) => ({ ...image(id), focalX: x, focalY: y }) as ReturnType<typeof image>
+  const now = new Date('2026-06-10T12:00:00+03:00')
+
+  it('event card crops around it, and has no object-position without one', () => {
+    const e = (cover: ReturnType<typeof image>) =>
+      ev(1, 'Şenlik', '2026-07-30T12:00:00.000Z', '2026-07-31T12:00:00.000Z', { coverImage: cover })
+    const a = render(<EventsListView mode="upcoming" events={[e(at(1, 30, 70))]} now={now} />)
+    expect(a.container.querySelector('img')?.style.objectPosition).toBe('30% 70%')
+    a.unmount()
+    const b = render(<EventsListView mode="upcoming" events={[e(at(1))]} now={now} />)
+    expect(b.container.querySelector('img')?.getAttribute('style') ?? '').not.toContain('object-position')
+  })
+
+  it('news card crops around it, and has no object-position without one', () => {
+    const n = (cover: ReturnType<typeof image>) =>
+      ({ id: 1, slug: 'h', title: 'Haber', date: '2026-07-11T12:00:00.000Z', coverImage: cover }) as News
+    const a = render(<NewsListView news={[n(at(1, 30, 70))]} limit={0} />)
+    expect(a.container.querySelector('img')?.style.objectPosition).toBe('30% 70%')
+    a.unmount()
+    const b = render(<NewsListView news={[n(at(1))]} limit={0} />)
+    expect(b.container.querySelector('img')?.getAttribute('style') ?? '').not.toContain('object-position')
+  })
+
+  it('competition poster crops around it', () => {
+    const c = (poster: ReturnType<typeof image>) =>
+      ({ id: 'c', blockType: 'competition', title: 'Yarışma', poster }) as unknown as BlockOf<'competition'>
+    const a = render(<CompetitionView block={c(at(1, 30, 70))} />)
+    expect(a.container.querySelector('button img')?.getAttribute('style')).toContain('object-position: 30% 70%')
+    a.unmount()
+    const b = render(<CompetitionView block={c(at(1))} />)
+    expect(b.container.querySelector('button img')?.getAttribute('style') ?? '').not.toContain('object-position')
+  })
+})
+
 describe('eventsList', () => {
   const events = [
     ev(1, 'Geçmiş Şenlik', '2026-05-01T12:00:00.000Z', '2026-05-02T12:00:00.000Z'),

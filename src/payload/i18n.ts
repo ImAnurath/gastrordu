@@ -14,6 +14,11 @@ export const trOverrides = {
     itemsAndMore: '{{items}} ve {{count}} tane daha',
     relationTo: 'İlişki türü',
   },
+  upload: {
+    crop: 'Kırp',
+    setCropArea: 'Kırpma alanını ayarla',
+    focalPointDescription: 'Noktayı fotoğrafın en önemli yerine sürükleyin. Site fotoğrafı kırparken bu yeri görünür tutar.',
+  },
   version: {
     confirmRevertToSaved: 'Kaydedilmiş sürüme dönmeyi onaylayın',
   },

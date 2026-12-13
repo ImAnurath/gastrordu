@@ -1,5 +1,5 @@
 import { RichText } from '@/components/RichText'
-import { mediaAlt, mediaUrl } from '@/lib/media'
+import { mediaAlt, mediaPosition, mediaUrl } from '@/lib/media'
 import type { BlockOf } from '../types'
 import { CmsLink } from '../CmsLink'
 
@@ -32,7 +32,12 @@ export function ImageTextBlockComponent({ block }: { block: BlockOf<'imageText'>
           <div className="flex-[1_1_360px] [animation:revealUp_both] [animation-timeline:view()] [animation-range:entry_0%_cover_30%]">
             <div className="relative aspect-square w-full overflow-hidden rounded-[18px] bg-[#E7E1D2]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={src} alt={mediaAlt(block.image)} loading="lazy" className="h-full w-full object-cover" />
+              <img
+                src={src}
+                alt={mediaAlt(block.image)}
+                loading="lazy"
+                style={{ objectPosition: mediaPosition(block.image) }}
+                className="h-full w-full object-cover" />
             </div>
           </div>
         )}

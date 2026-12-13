@@ -7,7 +7,48 @@ import { CardGridBlockComponent } from '../cardGrid/Component'
 import { GalleryBlockComponent } from '../gallery/Component'
 import { ImageTextBlockComponent } from '../imageText/Component'
 import { VideoBlockComponent } from '../video/Component'
+import { CollageBlockComponent } from '../collage/Component'
+import type { Media } from '@/payload-types'
+import type { BlockOf } from '../types'
 import * as fx from './fixtures'
+
+const focal = (id: number, x?: number, y?: number) => ({ ...fx.image(id), focalX: x, focalY: y }) as Media
+const posOf = (el: Element | null) => (el as HTMLElement | null)?.style.objectPosition
+
+describe('focal point', () => {
+  it('hero split and background crop around it', () => {
+    for (const variant of ['split', 'background'] as const) {
+      const at = render(<HeroBlockComponent block={{ ...fx.heroFull, variant, media: focal(1, 30, 70) } as BlockOf<'hero'>} />)
+      expect(posOf(at.container.querySelector('img'))).toBe('30% 70%')
+      at.unmount()
+      const none = render(<HeroBlockComponent block={{ ...fx.heroFull, variant } as BlockOf<'hero'>} />)
+      expect(none.container.querySelector('img')?.getAttribute('style') ?? '').not.toContain('object-position')
+      none.unmount()
+    }
+  })
+
+  it('card grid, image + text, collage and gallery tile crop around it', () => {
+    const cards = { ...fx.cardsImage, cards: [{ id: 'c', title: 'T', image: focal(2, 30, 70) }] } as unknown as BlockOf<'cardGrid'>
+    expect(posOf(render(<CardGridBlockComponent block={cards} />).container.querySelector('img'))).toBe('30% 70%')
+
+    const it1 = { ...fx.imageTextNullImage, image: focal(2, 30, 70) } as BlockOf<'imageText'>
+    expect(posOf(render(<ImageTextBlockComponent block={it1} />).container.querySelector('img'))).toBe('30% 70%')
+
+    const collage = { id: 'k', blockType: 'collage', images: [focal(2, 30, 70), focal(3)] } as unknown as BlockOf<'collage'>
+    const imgs = render(<CollageBlockComponent block={collage} />).container.querySelectorAll('img')
+    expect(posOf(imgs[0])).toBe('30% 70%')
+    expect(imgs[1].getAttribute('style') ?? '').not.toContain('object-position')
+
+    const gallery = { id: 'g', blockType: 'gallery', source: 'selected', images: [focal(2, 30, 70)] } as unknown as BlockOf<'gallery'>
+    const tile = render(<GalleryBlockComponent block={gallery} />).container.querySelector('figure img')
+    expect(posOf(tile)).toBe('30% 70%')
+  })
+
+  it('cards without a focal point (or at 50/50) have no object-position', () => {
+    const cards = { ...fx.cardsImage, cards: [{ id: 'c', title: 'T', image: focal(2, 50, 50) }] } as unknown as BlockOf<'cardGrid'>
+    expect(render(<CardGridBlockComponent block={cards} />).container.querySelector('img')?.getAttribute('style') ?? '').not.toContain('object-position')
+  })
+})
 
 describe('hero', () => {
   it('split renders title, badge lines and the media image', () => {

@@ -3,7 +3,7 @@ import type { Event } from '@/payload-types'
 import { isPastEvent } from '@/lib/events'
 import { formatDateRangeTR } from '@/lib/format'
 import { BlurImage } from '@/components/BlurImage'
-import { mediaAlt, mediaBlur, mediaUrl } from '@/lib/media'
+import { mediaAlt, mediaBlur, mediaPosition, mediaUrl } from '@/lib/media'
 
 export type EventsMode = 'upcoming' | 'past' | 'featured' | 'all'
 
@@ -19,6 +19,7 @@ function EventCard({ event }: { event: Event }) {
           src={src}
           alt={mediaAlt(event.coverImage)}
           blur={mediaBlur(event.coverImage)}
+          position={mediaPosition(event.coverImage)}
           className="aspect-[4/3] w-full"
           imgClassName="h-full w-full object-cover"
         />

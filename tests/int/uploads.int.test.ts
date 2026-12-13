@@ -112,6 +112,26 @@ describe('media uploads', () => {
     expect((word as unknown as { blurDataURL?: string }).blurDataURL).toBeUndefined()
   })
 
+  it('keeps the file, sizes and blur when the focal point is moved', async () => {
+    const sharp = (await import('sharp')).default
+    const png = await sharp({ create: { width: 900, height: 600, channels: 3, background: '#2850c8' } })
+      .png()
+      .toBuffer()
+    const doc = await payload.create({
+      collection: 'media',
+      data: { alt: 'Odak' },
+      file: { data: png, mimetype: 'image/png', name: 'focal-test.png', size: png.length },
+    })
+    ids.push(doc.id)
+    const moved = await payload.update({ collection: 'media', id: doc.id, data: { focalX: 20, focalY: 80 } })
+    expect(moved.focalX).toBe(20)
+    expect(moved.focalY).toBe(80)
+    expect(moved.url).toBeTruthy()
+    expect(moved.filename).toBeTruthy()
+    expect(moved.sizes?.card?.url).toBeTruthy()
+    expect((moved as { blurDataURL?: string }).blurDataURL).toMatch(/^data:image\/webp;base64,/)
+  })
+
   it('sets a server-side upload ceiling (signed R2 URLs only carry Content-Length when set)', () => {
     expect(payload.config.upload.limits?.fileSize).toBe(500 * MB)
   })

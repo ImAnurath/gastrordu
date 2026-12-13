@@ -11,6 +11,7 @@ export type GalleryEntry = {
   category?: string
   tag?: string
   blur?: string
+  position?: string
   /** Larger image for the lightbox; falls back to `image`. */
   full?: string
 }
@@ -85,6 +86,7 @@ export function Gallery({ items }: { items: GalleryEntry[] }) {
                 src={item.image}
                 alt={item.caption}
                 blur={item.blur}
+                position={item.position}
                 className="h-full w-full"
                 imgClassName="h-full w-full object-cover"
               />

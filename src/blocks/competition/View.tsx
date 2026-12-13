@@ -1,7 +1,7 @@
 import type { Document } from '@/payload-types'
 import { DeadlineText } from '@/components/DeadlineText'
 import { ImageLightbox } from '@/components/ImageLightbox'
-import { mediaAlt, mediaUrl } from '@/lib/media'
+import { mediaAlt, mediaPosition, mediaUrl } from '@/lib/media'
 import { isSafeUrl } from '@/payload/validation/url'
 import type { BlockOf } from '../types'
 
@@ -70,6 +70,7 @@ export function CompetitionView({ block }: { block: BlockOf<'competition'> }) {
               <ImageLightbox
                 src={mediaUrl(block.poster) ?? poster}
                 alt={mediaAlt(block.poster)}
+                position={mediaPosition(block.poster)}
                 triggerClassName="group relative block w-full max-w-[460px] cursor-zoom-in overflow-hidden rounded-[18px] shadow-[0_30px_60px_-30px_rgba(22,38,63,.4)]"
                 imgClassName="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]"
               />

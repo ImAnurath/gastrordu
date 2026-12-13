@@ -6,7 +6,7 @@ export function CollageStrip({
   title = 'Festivalde Neler Var?',
   cta,
 }: {
-  images: string[]
+  images: { src: string; position?: string }[]
   labels: string[]
   title?: string
   cta?: { href: string; label: string }
@@ -34,12 +34,12 @@ export function CollageStrip({
           className="collageTrack flex w-max gap-[18px] px-[9px]"
           style={{ animation: 'marquee 46s linear infinite' }}
         >
-          {row1.map((src, i) => (
+          {row1.map(({ src, position }, i) => (
             <div
               key={i}
               className="relative aspect-[4/3] w-[clamp(196px,21vw,250px)] flex-none overflow-hidden rounded-[14px] bg-[#E7E1D2] shadow-[0_16px_30px_-18px_rgba(0,0,0,.6)]"
             >
-              <img src={src} alt="" className="h-full w-full object-cover" />
+              <img src={src} alt="" style={position ? { objectPosition: position } : undefined} className="h-full w-full object-cover" />
               {/* Gradient overlay */}
               <span className="absolute inset-0 bg-gradient-to-b from-transparent from-[38%] to-[rgba(22,38,63,.6)]" />
               {/* Numbered badge */}

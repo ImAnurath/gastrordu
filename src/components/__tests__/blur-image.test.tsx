@@ -17,6 +17,20 @@ describe('BlurImage', () => {
   })
 })
 
+describe('BlurImage position', () => {
+  it('crops the photo and the blur around the same point', () => {
+    const { container } = render(<BlurImage src="/a.jpg" alt="A" blur="data:image/webp;base64,AAAA" position="30% 70%" />)
+    expect(container.querySelector('img')?.style.objectPosition).toBe('30% 70%')
+    expect((container.firstElementChild as HTMLElement).style.backgroundPosition).toBe('30% 70%')
+  })
+
+  it('has no object-position by default, and the blur stays centred', () => {
+    const { container } = render(<BlurImage src="/a.jpg" alt="A" blur="data:image/webp;base64,AAAA" />)
+    expect(container.querySelector('img')?.getAttribute('style')).toBeNull()
+    expect((container.firstElementChild as HTMLElement).style.backgroundPosition).toMatch(/^center/)
+  })
+})
+
 describe('BlurImage server markup', () => {
   it('ships the image visible (no opacity-0) with the blur behind it, in a span', () => {
     const html = renderToStaticMarkup(<BlurImage src="/a.jpg" alt="A" blur="data:image/webp;base64,AAAA" />)
