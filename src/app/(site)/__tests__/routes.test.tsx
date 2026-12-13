@@ -176,9 +176,36 @@ describe('page descriptions', () => {
   it('the home page has one without SEO fields, and an editor\'s wins', async () => {
     cms.getSiteSettings.mockResolvedValue({ siteName: 'Festival', ...FOOTER })
     cms.getPageBySlug.mockResolvedValueOnce({ id: 1, title: 'Anasayfa', slug: 'home' })
-    expect(await homeRoute.generateMetadata()).toMatchObject({ description: fallback })
+    expect(await homeRoute.generateMetadata()).toMatchObject({ description: fallback, openGraph: { description: fallback } })
     cms.getPageBySlug.mockResolvedValueOnce({ id: 1, title: 'Anasayfa', slug: 'home', seo: { description: 'Benim' } })
     expect(await homeRoute.generateMetadata()).toMatchObject({ description: 'Benim' })
+  })
+})
+
+describe('detail page descriptions', () => {
+  const FOOTER = { footer: { about: 'Ordu Büyükşehir Belediyesi ve Valiliği ortak festivali.' } }
+  const site = 'Ordu Büyükşehir Belediyesi ve Valiliği ortak festivali.'
+  const news = { id: 3, title: 'Haber', slug: 'haber', date: '2026-07-11T12:00:00.000Z' }
+  const ev = { id: 5, title: 'Şenlik', slug: 'senlik', startDate: '2026-07-30T09:00:00.000Z', endDate: '2026-07-31T09:00:00.000Z' }
+
+  it('news and event pages fall back to the site text, in the meta and the share card', async () => {
+    cms.getSiteSettings.mockResolvedValue({ siteName: 'Festival', ...FOOTER })
+    cms.getNewsBySlug.mockResolvedValueOnce(news)
+    expect(await newsRoute.generateMetadata(params('haber'))).toMatchObject({ description: site, openGraph: { description: site } })
+    cms.getEventBySlug.mockResolvedValueOnce(ev)
+    expect(await eventRoute.generateMetadata(params('senlik'))).toMatchObject({ description: site, openGraph: { description: site } })
+  })
+
+  it('a summary wins over the site text, and an SEO text over both', async () => {
+    cms.getSiteSettings.mockResolvedValue({ siteName: 'Festival', ...FOOTER })
+    cms.getNewsBySlug.mockResolvedValueOnce({ ...news, summary: 'Özet' })
+    expect(await newsRoute.generateMetadata(params('haber'))).toMatchObject({ description: 'Özet' })
+    cms.getNewsBySlug.mockResolvedValueOnce({ ...news, summary: 'Özet', seo: { description: 'Benim' } })
+    expect(await newsRoute.generateMetadata(params('haber'))).toMatchObject({ description: 'Benim', openGraph: { description: 'Benim' } })
+    cms.getEventBySlug.mockResolvedValueOnce({ ...ev, summary: 'Özet' })
+    expect(await eventRoute.generateMetadata(params('senlik'))).toMatchObject({ description: 'Özet' })
+    cms.getEventBySlug.mockResolvedValueOnce({ ...ev, summary: 'Özet', seo: { description: 'Benim' } })
+    expect(await eventRoute.generateMetadata(params('senlik'))).toMatchObject({ description: 'Benim' })
   })
 })
 

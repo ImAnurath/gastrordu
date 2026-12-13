@@ -1,4 +1,5 @@
 import { ImageLightbox } from '@/components/ImageLightbox'
+import { titleWidthEm } from '@/lib/title-fit'
 import { isVideoMedia, mediaAlt, mediaDims, mediaPosition, mediaSrcSet, mediaUrl } from '@/lib/media'
 import type { BlockOf } from '../types'
 import { CmsLink } from '../CmsLink'
@@ -24,8 +25,7 @@ export function HeroBlockComponent({ block }: { block: BlockOf<'hero'> }) {
   const badge = block.badge
   const hasBadge = !!(badge?.line1 || badge?.line2 || badge?.line3)
   const lines = (block.title ?? '').split('\n')
-  // Lines wrap between words, so the longest word is what must fit the column.
-  const longestWord = Math.max(1, ...lines.flatMap((l) => l.split(/\s+/)).map((w) => [...w].length))
+  const titleEm = titleWidthEm(lines.join(' '))
 
   const buttons = (block.buttons ?? []).map((b, i) => (
     <CmsLink
@@ -49,9 +49,9 @@ export function HeroBlockComponent({ block }: { block: BlockOf<'hero'> }) {
         </div>
       )}
       <h1
-        // never wider than the column: about 0.78em per capital letter of the longest word
-        style={{ '--longest-word': longestWord } as React.CSSProperties}
-        className={`m-0 font-heading text-[length:min(clamp(34px,8.5vw,104px),calc(100cqi/(var(--longest-word)*0.78)))] font-black leading-[.92] tracking-[-.01em] ${background ? 'text-cream' : 'text-navy'} ${ANIM.a12}`}
+        // never wider than the column where container units exist; the plain clamp is the base
+        style={{ '--title-em': titleEm } as React.CSSProperties}
+        className={`m-0 font-heading text-[clamp(34px,8.5vw,104px)] supports-[font-size:1cqi]:text-[length:min(clamp(34px,8.5vw,104px),calc(100cqi/var(--title-em)))] font-black leading-[.92] tracking-[-.01em] ${background ? 'text-cream' : 'text-navy'} ${ANIM.a12}`}
       >
         {lines.map((l, i) => (
           <span key={i}>

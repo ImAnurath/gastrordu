@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const description = siteDescription(toShell(settings).footer.about)
   const meta = metadataFor(page.seo, { title: page.title, description }, ogImagePath('site', undefined, page.updatedAt))
   // Without SEO fields the home page keeps the site-wide titles; only the description and share image are its own.
-  if (!page.seo?.title && !page.seo?.description) return { description, openGraph: { images: meta.openGraph?.images }, twitter: meta.twitter }
+  if (!page.seo?.title && !page.seo?.description) return { description, openGraph: { description, images: meta.openGraph?.images }, twitter: meta.twitter }
   // The home page keeps the bare site name unless the editor set an SEO title.
   return page.seo?.title ? { ...meta, title: { absolute: page.seo.title } } : { ...meta, title: undefined }
 }

@@ -37,6 +37,13 @@ describe('siteDescription', () => {
   it('keeps a text of exactly 160 characters whole', () => {
     expect(siteDescription('a'.repeat(160))).toBe('a'.repeat(160))
   })
+  it('cuts a long text with no spaces at 160 characters', () => {
+    expect(siteDescription('a'.repeat(300))).toBe('a'.repeat(160))
+  })
+  it('never splits a surrogate pair', () => {
+    const d = siteDescription(`a${'😀'.repeat(100)}`)
+    expect(d).toBe(`a${'😀'.repeat(79)}`)
+  })
   it('falls back to a fixed sentence without a footer text', () => {
     for (const about of [null, undefined, '', '  \n ']) expect(siteDescription(about)).toBe(DEFAULT_DESCRIPTION)
   })

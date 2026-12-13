@@ -60,16 +60,20 @@ describe('hero', () => {
     expect(screen.getByRole('link', { name: 'Programı İncele' })).toHaveAttribute('href', 'https://example.com')
   })
 
-  it('tells the title its longest word, so the size can fit the column', () => {
-    const longest = (title: string) => {
+  it('tells the title how wide its widest word is, and only caps the size where container units work', () => {
+    const h1 = (title: string) => {
       const { container, unmount } = render(<HeroBlockComponent block={{ ...fx.heroFull, title } as BlockOf<'hero'>} />)
-      const value = container.querySelector('h1')?.style.getPropertyValue('--longest-word')
+      const el = container.querySelector('h1') as HTMLElement
+      const out = { em: el.style.getPropertyValue('--title-em'), cls: el.className }
       unmount()
-      return value
+      return out
     }
-    expect(longest('ORDU GASTRONOMİ')).toBe('10')
-    expect(longest('ORDU\nFINDIK ŞENLİĞİ\nHASAT')).toBe('7')
-    expect(longest('')).toBe('1')
+    expect(h1('ORDU GASTRONOMİ').em).toBe('8.17')
+    expect(h1('Ordu Gastronomi').em).not.toBe('8.17')
+    // the plain clamp is the base; the cqi cap sits behind @supports
+    const { cls } = h1('ORDU')
+    expect(cls).toContain('text-[clamp(34px,8.5vw,104px)]')
+    expect(cls).toContain('supports-[font-size:1cqi]:text-[length:min(')
   })
 
   it('hero without image renders text-only', () => {

@@ -6,13 +6,14 @@ import { ImageLightbox } from '@/components/ImageLightbox'
 import { PageHeader } from '@/components/PageHeader'
 import { RichText } from '@/components/RichText'
 import { ShareButtons } from '@/components/ShareButtons'
-import { findRedirect, getNewsBySlug, listAllSlugs } from '@/lib/cms'
+import { findRedirect, getNewsBySlug, getSiteSettings, listAllSlugs } from '@/lib/cms'
 import { formatDateTR } from '@/lib/format'
 import { mediaAlt, mediaBlur, mediaDims, mediaSrcSet, mediaUrl } from '@/lib/media'
 import { docPath } from '@/lib/preview'
 import { ogImagePath } from '@/lib/og'
 import { PageTransition } from '@/components/PageTransition'
-import { isDraftRequest, metadataFor } from '@/lib/route-helpers'
+import { isDraftRequest, metadataFor, siteDescription } from '@/lib/route-helpers'
+import { toShell } from '@/lib/site'
 import { siteUrl } from '@/lib/site-url'
 import type { LinkValue } from '@/payload/fields/link'
 
@@ -28,11 +29,11 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
-  const item = await getNewsBySlug(slug, { draft: await isDraftRequest() })
+  const [item, settings] = await Promise.all([getNewsBySlug(slug, { draft: await isDraftRequest() }), getSiteSettings()])
   if (!item) return {}
   return metadataFor(
     item.seo,
-    { title: item.title, description: item.summary, image: item.coverImage },
+    { title: item.title, description: item.summary || siteDescription(toShell(settings).footer.about), image: item.coverImage },
     ogImagePath('haber', item.slug, item.updatedAt),
   )
 }

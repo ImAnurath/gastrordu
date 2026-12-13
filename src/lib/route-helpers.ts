@@ -36,6 +36,9 @@ export const siteDescription = (about?: string | null): string => {
   if (!text) return DEFAULT_DESCRIPTION
   if (text.length <= MAX_DESCRIPTION) return text
   const head = text.slice(0, MAX_DESCRIPTION)
-  const cut = /\s/.test(text[MAX_DESCRIPTION]) ? head : head.slice(0, Math.max(head.lastIndexOf(' '), 1))
+  const space = head.lastIndexOf(' ')
+  // no space at all: keep the cut text, without half of a surrogate pair
+  const whole = /[\uD800-\uDBFF]$/.test(head) ? head.slice(0, -1) : head
+  const cut = text[MAX_DESCRIPTION] === ' ' ? head : space > 0 ? head.slice(0, space) : whole
   return cut.replace(/[\s,;:.!?-]+$/, '')
 }

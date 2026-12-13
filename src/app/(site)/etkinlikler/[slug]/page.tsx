@@ -4,12 +4,13 @@ import { ProgramView } from '@/blocks/program/View'
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { PageHeader } from '@/components/PageHeader'
 import { ShareButtons } from '@/components/ShareButtons'
-import { findRedirect, getEventBySlug, getGalleryImages, listAllSlugs } from '@/lib/cms'
+import { findRedirect, getEventBySlug, getGalleryImages, getSiteSettings, listAllSlugs } from '@/lib/cms'
 import { formatDateRangeTR } from '@/lib/format'
 import { ogImagePath } from '@/lib/og'
 import { PageTransition } from '@/components/PageTransition'
 import { docPath } from '@/lib/preview'
-import { isDraftRequest, metadataFor } from '@/lib/route-helpers'
+import { isDraftRequest, metadataFor, siteDescription } from '@/lib/route-helpers'
+import { toShell } from '@/lib/site'
 import { siteUrl } from '@/lib/site-url'
 
 type Props = { params: Promise<{ slug: string }> }
@@ -24,11 +25,11 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
-  const event = await getEventBySlug(slug, { draft: await isDraftRequest() })
+  const [event, settings] = await Promise.all([getEventBySlug(slug, { draft: await isDraftRequest() }), getSiteSettings()])
   if (!event) return {}
   return metadataFor(
     event.seo,
-    { title: event.title, description: event.summary, image: event.coverImage },
+    { title: event.title, description: event.summary || siteDescription(toShell(settings).footer.about), image: event.coverImage },
     ogImagePath('etkinlik', event.slug, event.updatedAt),
   )
 }
