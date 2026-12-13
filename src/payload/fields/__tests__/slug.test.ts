@@ -11,6 +11,10 @@ describe('slugify', () => {
 })
 
 describe('validateSlug', () => {
+  it('reserves the search and system routes', () => {
+    for (const s of ['arama', 'og', 'offline', 'serwist']) expect(RESERVED_SLUGS).toContain(s)
+  })
+
   it('rejects reserved slugs', () => {
     expect(typeof validateSlug('festival', RESERVED_SLUGS)).toBe('string')
   })

@@ -10,6 +10,10 @@ export const RESERVED_SLUGS: readonly string[] = [
   'festival',
   'program',
   'yarisma',
+  'arama',
+  'og',
+  'offline',
+  'serwist',
 ]
 
 const TR_MAP: Record<string, string> = {

@@ -120,6 +120,26 @@ describe('revalidateCollection', () => {
     expect(revalidatePath).toHaveBeenCalledWith('/(site)/etkinlikler/[slug]', 'layout')
   })
 
+  it.each(['events', 'news'])('%s: publishing revalidates the search index', async (c) => {
+    await callChange(c, { doc: { slug: 'x', _status: 'published' }, previousDoc: { slug: 'x', _status: 'published' } })
+    expect(revalidatePath).toHaveBeenCalledWith('/arama-indeks.json')
+  })
+
+  it('unpublishing a news item revalidates the search index', async () => {
+    await callChange('news', { doc: { slug: 'x', _status: 'draft' }, previousDoc: { slug: 'x', _status: 'published' } })
+    expect(revalidatePath).toHaveBeenCalledWith('/arama-indeks.json')
+  })
+
+  it('pages never touch the search index', async () => {
+    await callChange('pages', { doc: { slug: 'x', _status: 'published' }, previousDoc: { slug: 'x', _status: 'published' } })
+    expect(revalidatePath).not.toHaveBeenCalledWith('/arama-indeks.json')
+  })
+
+  it.each(['events', 'news'])('%s: deleting revalidates the search index', (c) => {
+    callDelete(c, { doc: { slug: 'x' } })
+    expect(revalidatePath).toHaveBeenCalledWith('/arama-indeks.json')
+  })
+
   it('afterDelete revalidates the deleted doc paths and every page (dangling links)', () => {
     callDelete('news', { doc: { slug: 'silinen' } })
     expect(revalidatePath).toHaveBeenCalledWith('/haberler/silinen')

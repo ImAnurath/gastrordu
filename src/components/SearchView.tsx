@@ -1,0 +1,164 @@
+'use client'
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
+import { highlight, queryWords, searchEntries, snippet, type SearchEntry } from '@/lib/search'
+
+type Load = { state: 'loading' } | { state: 'error' } | { state: 'ready'; entries: SearchEntry[] }
+
+const KIND_LABEL = { event: 'Etkinlik', news: 'Haber' } as const
+
+function Marked({ text, words }: { text: string; words: string[] }) {
+  return (
+    <>
+      {highlight(text, words).map((part, i) =>
+        part.hit ? (
+          <mark key={i} className="rounded-sm bg-[#F8D98B] px-0.5 text-navy">
+            {part.text}
+          </mark>
+        ) : (
+          part.text
+        ),
+      )}
+    </>
+  )
+}
+
+export function SearchView() {
+  const params = useSearchParams()
+  // The box keeps its own text: reading it back from the address would drop letters while typing fast.
+  const [value, setValue] = useState(() => params.get('q') ?? '')
+  const [load, setLoad] = useState<Load>({ state: 'loading' })
+  const inputRef = useRef<HTMLInputElement>(null)
+
+  const fetchIndex = useCallback(() => {
+    fetch('/arama-indeks.json')
+      .then((res) => {
+        if (!res.ok) throw new Error(String(res.status))
+        return res.json() as Promise<{ entries: SearchEntry[] }>
+      })
+      .then((data) => setLoad({ state: 'ready', entries: data.entries }))
+      .catch(() => setLoad({ state: 'error' }))
+  }, [])
+
+  useEffect(() => {
+    fetchIndex()
+    if (!value) inputRef.current?.focus()
+    // Once, on arrival.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const retry = () => {
+    setLoad({ state: 'loading' })
+    fetchIndex()
+  }
+
+  const onChange = (next: string) => {
+    setValue(next)
+    const q = next.trim()
+    window.history.replaceState(null, '', q ? `/arama?q=${encodeURIComponent(q)}` : '/arama')
+  }
+
+  const query = value.trim()
+  const words = useMemo(() => queryWords(query), [query])
+  const results = useMemo(
+    () => (load.state === 'ready' ? searchEntries(load.entries, query) : []),
+    [load, query],
+  )
+  const searching = words.length > 0 && load.state === 'ready'
+  const status =
+    load.state === 'ready' && query && results.length > 0
+      ? `${results.length} sonuç bulundu`
+      : load.state === 'loading' && query
+        ? 'Aranıyor…'
+        : ''
+
+  return (
+    <div>
+      <form role="search" onSubmit={(e) => e.preventDefault()}>
+        <label htmlFor="site-search" className="mb-3 block font-heading text-lg font-bold text-navy">
+          Haberlerde ve etkinliklerde arayın
+        </label>
+        <input
+          ref={inputRef}
+          id="site-search"
+          type="search"
+          name="q"
+          maxLength={100}
+          autoComplete="off"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="w-full rounded-2xl border-2 border-[#C9C0A6] bg-white px-5 py-4 font-body text-lg text-navy outline-none focus:border-coral"
+        />
+      </form>
+
+      <p role="status" className="mb-0 mt-5 min-h-6 font-body text-base text-[#5A6B7E]">
+        {status}
+      </p>
+
+      {load.state === 'error' && (
+        <div className="mt-4 rounded-2xl bg-white p-6 shadow-sm">
+          <p className="m-0 font-body text-lg text-navy">
+            Arama şu an çalışmıyor. İnternet bağlantınızı kontrol edip tekrar deneyin.
+          </p>
+          <button
+            type="button"
+            onClick={retry}
+            className="mt-4 rounded-full border-none bg-coral px-7 py-3 font-heading text-base font-bold text-[#F7F4EA]"
+          >
+            Tekrar dene
+          </button>
+        </div>
+      )}
+
+      {searching && results.length === 0 && (
+        <div className="mt-4 rounded-2xl bg-white p-6 shadow-sm">
+          <p className="m-0 font-body text-lg text-navy">&quot;{query}&quot; için sonuç bulunamadı.</p>
+          <p className="mb-0 mt-3 font-body text-base text-[#5A6B7E]">
+            Başka bir sözcük deneyebilir ya da{' '}
+            <Link href="/etkinlikler" className="font-semibold text-navy underline underline-offset-4">
+              Etkinlikler
+            </Link>{' '}
+            ve{' '}
+            <Link href="/haberler" className="font-semibold text-navy underline underline-offset-4">
+              Haberler
+            </Link>{' '}
+            sayfalarına göz atabilirsiniz.
+          </p>
+        </div>
+      )}
+
+      {results.length > 0 && (
+        <ul className="m-0 mt-4 list-none space-y-4 p-0">
+          {results.map((r) => {
+            const text = snippet(r, words)
+            return (
+              <li key={r.href}>
+                <Link
+                  href={r.href}
+                  className="block rounded-2xl bg-white px-6 py-5 text-navy no-underline shadow-sm transition-transform hover:-translate-y-0.5"
+                >
+                  <span className="flex flex-wrap items-center gap-3 font-heading text-sm font-semibold text-[#5A6B7E]">
+                    <span className="rounded-full bg-navy px-3 py-1 text-xs font-bold tracking-wide text-cream">
+                      {KIND_LABEL[r.kind]}
+                    </span>
+                    {r.dateLabel}
+                  </span>
+                  <span className="mt-2 block font-heading text-xl font-extrabold">
+                    <Marked text={r.title} words={words} />
+                  </span>
+                  {text && (
+                    <span className="mt-2 block font-body text-base text-[#3D4F66]">
+                      <Marked text={text} words={words} />
+                    </span>
+                  )}
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </div>
+  )
+}

@@ -48,6 +48,11 @@ export function NotFoundView({
       >
         {copy.cta}
       </Link>
+      <p className="mb-0 mt-6 font-body text-base">
+        <Link href="/arama" className="font-semibold text-navy underline underline-offset-4">
+          Sitede arayın
+        </Link>
+      </p>
       {suggestions && suggestions.length > 0 && (
         <div className="mx-auto mt-14 max-w-[560px] text-left">
           <h2 className="m-0 font-heading text-xl font-extrabold text-navy">Bunlar ilginizi çekebilir</h2>

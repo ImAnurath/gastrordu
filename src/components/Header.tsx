@@ -90,7 +90,7 @@ export function Header({ siteName, logoUrl, menu, topBar }: HeaderProps) {
           transition: 'box-shadow .3s ease',
         }}
       >
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-5 px-7 py-[13px]">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-[13px] sm:gap-5 sm:px-7">
           <Link href="/" className="flex items-center gap-[13px] no-underline">
             {logoUrl && (
               // eslint-disable-next-line @next/next/no-img-element
@@ -123,18 +123,34 @@ export function Header({ siteName, logoUrl, menu, topBar }: HeaderProps) {
             })}
           </nav>
 
-          {/* Mobile hamburger */}
-          <button
-            type="button"
-            onClick={() => setMenuOpen((s) => !s)}
-            aria-label="Menü"
-            aria-expanded={menuOpen}
-            className="flex h-[46px] w-[46px] flex-col items-center justify-center gap-[5px] rounded-xl border-none bg-coral lg:hidden"
-          >
-            <span className="block h-[2px] w-5 bg-[#F7F4EA]" />
-            <span className="block h-[2px] w-5 bg-[#F7F4EA]" />
-            <span className="block h-[2px] w-5 bg-[#F7F4EA]" />
-          </button>
+          <div className="flex items-center gap-2">
+            <Link
+              href="/arama"
+              aria-label="Sitede ara"
+              aria-current={isActive(pathname, '/arama') ? 'page' : undefined}
+              className={`flex h-11 w-11 items-center justify-center rounded-xl no-underline ${
+                isActive(pathname, '/arama') ? 'bg-[#EFE6CC] text-coral-deep' : 'text-navy'
+              }`}
+            >
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+                <circle cx="10.5" cy="10.5" r="6.5" />
+                <path d="M15.5 15.5 21 21" />
+              </svg>
+            </Link>
+
+            {/* Mobile hamburger */}
+            <button
+              type="button"
+              onClick={() => setMenuOpen((s) => !s)}
+              aria-label="Menü"
+              aria-expanded={menuOpen}
+              className="flex h-[46px] w-[46px] flex-col items-center justify-center gap-[5px] rounded-xl border-none bg-coral lg:hidden"
+            >
+              <span className="block h-[2px] w-5 bg-[#F7F4EA]" />
+              <span className="block h-[2px] w-5 bg-[#F7F4EA]" />
+              <span className="block h-[2px] w-5 bg-[#F7F4EA]" />
+            </button>
+          </div>
         </div>
 
         {/* Scroll-progress bar */}

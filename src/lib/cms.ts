@@ -6,7 +6,10 @@ import { getPayload, type Payload, type Where } from 'payload'
 import { cache } from 'react'
 import { isAnnouncementActive } from '@/lib/announcements'
 import { isPastEvent } from '@/lib/events'
+import { formatDateRangeTR, formatDateTR } from '@/lib/format'
+import { lexicalText } from '@/lib/lexical-text'
 import { docPath, isSafeRedirectPath } from '@/lib/preview'
+import type { SearchEntry } from '@/lib/search'
 import type { Announcement, Event, GiProduct, Media, News, Page, SiteSetting } from '@/payload-types'
 
 /**
@@ -243,4 +246,53 @@ export async function listSitemapEntries(): Promise<{ path: string; updatedAt: s
     }),
   )
   return lists.flat()
+}
+
+const TEXT_CAP = 3000
+
+const capText = (parts: (string | null | undefined)[]): string =>
+  parts.filter(Boolean).join(' ').replace(/\s+/g, ' ').trim().slice(0, TEXT_CAP)
+
+/** Published events and news for the search index: what visitors can already read, nothing else. */
+export async function listSearchEntries(): Promise<SearchEntry[]> {
+  const payload = await getPayloadClient()
+  const [events, news] = await Promise.all(
+    (['events', 'news'] as const).map((collection) =>
+      payload.find({ collection, pagination: false, depth: 0, ...access(false) }),
+    ),
+  )
+  const eventEntries = (events.docs as Event[]).flatMap((e): SearchEntry[] => {
+    if (!e.slug) return []
+    const blockText = (e.layout ?? []).map((b) =>
+      b.blockType === 'richText' || b.blockType === 'imageText' ? lexicalText(b.content) : '',
+    )
+    const programText = (e.program ?? []).flatMap((p) => [p.title, p.description, p.location])
+    return [
+      {
+        kind: 'event',
+        href: docPath('events', e.slug),
+        title: e.title,
+        dateLabel: formatDateRangeTR(e.startDate, e.endDate),
+        sort: new Date(e.startDate).getTime() || 0,
+        summary: e.summary ?? '',
+        text: capText([e.venue, ...programText, ...blockText]),
+      },
+    ]
+  })
+  const newsEntries = (news.docs as News[]).flatMap((n): SearchEntry[] =>
+    n.slug
+      ? [
+          {
+            kind: 'news',
+            href: docPath('news', n.slug),
+            title: n.title,
+            dateLabel: formatDateTR(n.date),
+            sort: new Date(n.date).getTime() || 0,
+            summary: n.summary ?? '',
+            text: capText([lexicalText(n.body)]),
+          },
+        ]
+      : [],
+  )
+  return [...eventEntries, ...newsEntries]
 }

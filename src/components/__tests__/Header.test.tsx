@@ -55,4 +55,18 @@ describe('Header', () => {
     expect(screen.getByText('Tayfun Gürsoy Parkı')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Instagram' })).toHaveAttribute('href', 'https://instagram.com/x')
   })
+
+  it('has a search link on every screen size', () => {
+    render(<Header {...base} />)
+    const link = screen.getByRole('link', { name: 'Sitede ara' })
+    expect(link).toHaveAttribute('href', '/arama')
+    expect(link).not.toHaveAttribute('aria-current')
+    expect(link.closest('nav')).toBeNull()
+  })
+
+  it('marks the search link as current on /arama', () => {
+    nav.usePathname.mockReturnValue('/arama')
+    render(<Header {...base} />)
+    expect(screen.getByRole('link', { name: 'Sitede ara' })).toHaveAttribute('aria-current', 'page')
+  })
 })

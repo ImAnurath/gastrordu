@@ -49,4 +49,9 @@ describe('NotFoundView', () => {
     expect(screen.queryByRole('list')).toBeNull()
     expect(screen.queryByText('Bunlar ilginizi çekebilir')).toBeNull()
   })
+
+  it.each(['event', 'news', 'page', 'generic'] as const)('%s: offers the site search', (section) => {
+    render(<NotFoundView section={section} />)
+    expect(screen.getByRole('link', { name: 'Sitede arayın' }).getAttribute('href')).toBe('/arama')
+  })
 })
