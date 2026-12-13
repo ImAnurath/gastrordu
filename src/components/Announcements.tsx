@@ -30,7 +30,7 @@ export function Announcements({ items }: { items: AnnouncementView[] }) {
               {(ended || label) && (
                 <span
                   className={`rounded-full px-[11px] py-[5px] font-heading text-[12px] font-bold tracking-[0.04em] ${
-                    ended ? 'bg-[#3C4A5C] text-[#B8C2D4]' : 'bg-coral text-[#F7F4EA]'
+                    ended ? 'bg-[#3C4A5C] text-[#B8C2D4]' : 'bg-coral-deep text-[#F7F4EA]'
                   }`}
                   suppressHydrationWarning
                 >

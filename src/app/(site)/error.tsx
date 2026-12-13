@@ -19,17 +19,17 @@ export default function SiteError({ error, retry }: { error: unknown; retry: () 
   return (
     <section className="mx-auto max-w-[1440px] px-7 py-[clamp(72px,10vw,140px)] text-center">
       <h1 className="m-0 font-heading text-[clamp(28px,3.6vw,42px)] font-extrabold text-navy">Bir sorun oluştu</h1>
-      <p className="mx-auto mt-4 max-w-[560px] font-body text-lg text-[#5A6B7E]">
+      <p className="mx-auto mt-4 max-w-[560px] font-body text-lg text-[#556578]">
         Sayfa şu anda yüklenemedi. Lütfen tekrar deneyin; sorun sürerse biraz sonra yeniden ziyaret edin.
       </p>
-      <p className="mx-auto mt-3 max-w-[560px] font-body text-base text-[#5A6B7E]">
+      <p className="mx-auto mt-3 max-w-[560px] font-body text-base text-[#556578]">
         Sitemiz şu an yanıt vermiyor olabilir. Lütfen birkaç dakika sonra tekrar deneyin.
       </p>
       <div className="mt-8 flex flex-wrap justify-center gap-[14px]">
         <button
           type="button"
           onClick={() => retry()}
-          className="cursor-pointer rounded-full border-none bg-coral px-8 py-[15px] font-heading text-base font-bold text-[#F7F4EA] transition-transform hover:-translate-y-0.5"
+          className="cursor-pointer rounded-full border-none bg-coral-deep px-8 py-[15px] font-heading text-base font-bold text-[#F7F4EA] transition-transform hover:-translate-y-0.5"
         >
           Tekrar dene
         </button>

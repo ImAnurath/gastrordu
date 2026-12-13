@@ -73,7 +73,7 @@ export function CollageStrip({
               key={i}
               className="inline-flex flex-none items-center gap-[11px] whitespace-nowrap rounded-full border border-[rgba(72,180,214,.32)] bg-[rgba(244,240,229,.07)] px-5 py-[11px]"
             >
-              <span className="flex h-[26px] w-[26px] flex-none items-center justify-center rounded-full bg-coral font-heading text-[12px] font-black text-cream">
+              <span className="flex h-[26px] w-[26px] flex-none items-center justify-center rounded-full bg-coral-deep font-heading text-[12px] font-black text-cream">
                 {String((i % labels.length) + 1).padStart(2, '0')}
               </span>
               <span className="font-heading text-[15px] font-semibold tracking-[.02em] text-[#EFF2F7]">
@@ -89,7 +89,7 @@ export function CollageStrip({
         <div className="mt-[30px] flex justify-center">
           <Link
             href={cta.href}
-            className="inline-flex items-center gap-[9px] rounded-full bg-coral px-7 py-[13px] font-heading text-[15px] font-bold text-cream no-underline shadow-[0_10px_22px_-12px_rgba(0,0,0,.55)] transition-transform hover:-translate-y-[2px]"
+            className="inline-flex items-center gap-[9px] rounded-full bg-coral-deep px-7 py-[13px] font-heading text-[15px] font-bold text-cream no-underline shadow-[0_10px_22px_-12px_rgba(0,0,0,.55)] transition-transform hover:-translate-y-[2px]"
           >
             {cta.label}
           </Link>

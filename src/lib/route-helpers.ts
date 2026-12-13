@@ -25,3 +25,17 @@ export const metadataFor = (
     ...(image ? { twitter: { card: 'summary_large_image' as const } } : {}),
   }
 }
+
+export const DEFAULT_DESCRIPTION = "Ordu'nun lezzetleri, etkinlikleri ve festival haberleri."
+
+const MAX_DESCRIPTION = 160
+
+/** Site-wide description: the footer's "about" text cut at a word end, else a fixed sentence. */
+export const siteDescription = (about?: string | null): string => {
+  const text = about?.replace(/\s+/g, ' ').trim()
+  if (!text) return DEFAULT_DESCRIPTION
+  if (text.length <= MAX_DESCRIPTION) return text
+  const head = text.slice(0, MAX_DESCRIPTION)
+  const cut = /\s/.test(text[MAX_DESCRIPTION]) ? head : head.slice(0, Math.max(head.lastIndexOf(' '), 1))
+  return cut.replace(/[\s,;:.!?-]+$/, '')
+}

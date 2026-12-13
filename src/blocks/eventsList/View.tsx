@@ -11,7 +11,9 @@ export type EventsMode = 'upcoming' | 'past' | 'featured' | 'all'
 const CARD =
   'overflow-hidden rounded-2xl border border-[#E4DDC9] bg-[#FCFBF6] transition hover:-translate-y-[5px] hover:shadow-[0_18px_34px_-22px_rgba(22,38,63,.45)]'
 
-function EventCard({ event, morph, priority }: { event: Event; morph: boolean; priority: boolean }) {
+type Level = 'h2' | 'h3' | 'h4'
+
+function EventCard({ event, morph, priority, Heading }: { event: Event; morph: boolean; priority: boolean; Heading: Level }) {
   const src = mediaUrl(event.coverImage, 'card')
   return (
     <article className={CARD}>
@@ -35,37 +37,49 @@ function EventCard({ event, morph, priority }: { event: Event; morph: boolean; p
         <div className="mb-2 font-heading text-[13px] font-bold uppercase tracking-[0.1em] text-blue-deep">
           {formatDateRangeTR(event.startDate, event.endDate)}
         </div>
-        <h3 className="m-0 font-heading text-[19px] font-extrabold text-navy">
+        <Heading className="m-0 font-heading text-[19px] font-extrabold text-navy">
           <Link href={`/etkinlikler/${event.slug}`} className="text-navy no-underline hover:text-coral-deep">
             {event.title}
           </Link>
-        </h3>
-        {event.venue && <div className="mt-[6px] font-body text-[14px] text-[#5A6B7E]">
+        </Heading>
+        {event.venue && <div className="mt-[6px] font-body text-[14px] text-[#556578]">
             <span aria-hidden="true">📍 </span>
             {event.venue}
           </div>}
-        {event.summary && <p className="mb-0 mt-[9px] font-body text-[14.5px] leading-[1.5] text-[#5A6B7E]">{event.summary}</p>}
+        {event.summary && <p className="mb-0 mt-[9px] font-body text-[14.5px] leading-[1.5] text-[#556578]">{event.summary}</p>}
       </div>
     </article>
   )
 }
 
-function Grid({ events, morph, priorityId }: { events: Event[]; morph: boolean; priorityId?: number }) {
+function Grid({ events, morph, priorityId, Heading }: { events: Event[]; morph: boolean; priorityId?: number; Heading: Level }) {
   return (
-    <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-[22px]">
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(min(280px,100%),1fr))] gap-[22px]">
       {events.map((e) => (
-        <EventCard key={e.id} event={e} morph={morph} priority={e.id === priorityId} />
+        <EventCard key={e.id} event={e} morph={morph} priority={e.id === priorityId} Heading={Heading} />
       ))}
     </div>
   )
 }
 
-function Group({ label, events, morph, priorityId }: { label: string; events: Event[]; morph: boolean; priorityId?: number }) {
+function Group({
+  label,
+  events,
+  morph,
+  priorityId,
+  Heading,
+}: {
+  label: string
+  events: Event[]
+  morph: boolean
+  priorityId?: number
+  Heading: 'h2' | 'h3'
+}) {
   if (events.length === 0) return null
   return (
     <section aria-label={label} className="mb-[38px]">
-      <h3 className="mb-[18px] mt-0 font-heading text-[clamp(22px,2.6vw,28px)] font-extrabold text-navy">{label}</h3>
-      <Grid events={events} morph={morph} priorityId={priorityId} />
+      <Heading className="mb-[18px] mt-0 font-heading text-[clamp(22px,2.6vw,28px)] font-extrabold text-navy">{label}</Heading>
+      <Grid events={events} morph={morph} priorityId={priorityId} Heading={Heading === 'h2' ? 'h3' : 'h4'} />
     </section>
   )
 }
@@ -93,6 +107,8 @@ export function EventsListView({
   // In `all` mode the first card on the page is the first upcoming one.
   const first = mode === 'all' ? [...upcoming, ...past][0] : events[0]
   const priorityId = priorityFirst ? first?.id : undefined
+  // No skipped levels: the page title is the h1, the block's own title (if any) the h2.
+  const group = title ? 'h3' : 'h2'
 
   return (
     <div className="mx-auto max-w-[1440px] px-7 py-[clamp(56px,7vw,96px)]">
@@ -100,14 +116,14 @@ export function EventsListView({
         <h2 className="mb-[34px] mt-0 font-heading text-[clamp(30px,4vw,46px)] font-extrabold leading-[1.05] text-navy">{title}</h2>
       )}
       {events.length === 0 ? (
-        <p className="m-0 font-body text-lg text-[#5A6B7E]">Yakında yeni etkinlikler eklenecek.</p>
+        <p className="m-0 font-body text-lg text-[#556578]">Yakında yeni etkinlikler eklenecek.</p>
       ) : mode === 'all' ? (
         <>
-          <Group label="Yaklaşan etkinlikler" events={upcoming} morph={morph} priorityId={priorityId} />
-          <Group label="Geçmiş etkinlikler" events={past} morph={morph} priorityId={priorityId} />
+          <Group label="Yaklaşan etkinlikler" events={upcoming} morph={morph} priorityId={priorityId} Heading={group} />
+          <Group label="Geçmiş etkinlikler" events={past} morph={morph} priorityId={priorityId} Heading={group} />
         </>
       ) : (
-        <Grid events={events} morph={morph} priorityId={priorityId} />
+        <Grid events={events} morph={morph} priorityId={priorityId} Heading={group} />
       )}
     </div>
   )

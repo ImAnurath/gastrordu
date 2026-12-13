@@ -47,7 +47,7 @@ export function CompetitionView({ block }: { block: BlockOf<'competition'> }) {
         <div className="mx-auto max-w-[1440px] px-7 py-[clamp(44px,5vw,68px)]">
           <h2 className="mb-[14px] mt-0 font-heading text-[clamp(38px,5.5vw,66px)] font-black leading-none text-cream">{block.title}</h2>
           {block.motto && (
-            <p className="m-0 max-w-[720px] font-script text-[clamp(24px,3.4vw,38px)] leading-tight text-blue">{block.motto}</p>
+            <p className="m-0 max-w-[720px] font-script text-[clamp(24px,3.4vw,38px)] font-semibold leading-tight text-blue">{block.motto}</p>
           )}
           {meta.length > 0 && (
             <div className="mt-6 flex flex-wrap gap-x-8 gap-y-2 font-heading text-[15px] font-semibold text-[#B8C2D4]">
@@ -120,7 +120,7 @@ export function CompetitionView({ block }: { block: BlockOf<'competition'> }) {
                       </a>
                     </div>
                   )}
-                  {app?.note && <p className="m-0 font-body text-[15.5px] leading-relaxed text-[#5A6B7E]">{app.note}</p>}
+                  {app?.note && <p className="m-0 font-body text-[15.5px] leading-relaxed text-[#556578]">{app.note}</p>}
                 </div>
               </>
             )}
@@ -132,7 +132,7 @@ export function CompetitionView({ block }: { block: BlockOf<'competition'> }) {
                     href={d.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="rounded-full bg-coral px-8 py-[15px] font-heading text-base font-bold text-[#F7F4EA] no-underline transition-transform hover:-translate-y-0.5"
+                    className="rounded-full bg-coral-deep px-8 py-[15px] font-heading text-base font-bold text-[#F7F4EA] no-underline transition-transform hover:-translate-y-0.5"
                   >
                     {d.title} ↓
                   </a>
@@ -153,7 +153,7 @@ export function CompetitionView({ block }: { block: BlockOf<'competition'> }) {
                 <div className="flex flex-col gap-[14px]">
                   {categories.map((c, i) => (
                     <div key={c.id ?? i} className="flex items-center gap-[18px] rounded-2xl border border-[#E4DDC9] bg-[#FCFBF6] px-6 py-5">
-                      <span className="font-heading text-[28px] font-black leading-none text-[#DCD2B6]">{String(i + 1).padStart(2, '0')}</span>
+                      <span className="font-heading text-[28px] font-black leading-none text-[#978A66]">{String(i + 1).padStart(2, '0')}</span>
                       <span className="font-heading text-[17px] font-bold text-navy">{c.text}</span>
                     </div>
                   ))}
@@ -166,7 +166,7 @@ export function CompetitionView({ block }: { block: BlockOf<'competition'> }) {
                 <div className="flex flex-col gap-[14px]">
                   {prizes.map((p, i) => (
                     <div key={p.id ?? i} className="flex items-center justify-between rounded-2xl border border-[#E4DDC9] bg-[#FCFBF6] px-6 py-5">
-                      <span className="font-heading text-[15px] font-bold uppercase tracking-[0.06em] text-[#5A6B7E]">
+                      <span className="font-heading text-[15px] font-bold uppercase tracking-[0.06em] text-[#556578]">
                         {MEDALS[i] ? <span aria-hidden="true">{MEDALS[i]} </span> : null}
                         {p.rank}
                       </span>
@@ -184,7 +184,7 @@ export function CompetitionView({ block }: { block: BlockOf<'competition'> }) {
       {rules.length > 0 && (
         <div className="mx-auto max-w-[1440px] px-7 py-[clamp(56px,7vw,90px)]">
           <div className={`${EYEBROW} text-blue-deep`}>KATILIM KURALLARI</div>
-          <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-[14px] p-0">
+          <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(320px,100%),1fr))] gap-[14px] p-0">
             {rules.map((r, i) => (
               <li
                 key={r.id ?? i}

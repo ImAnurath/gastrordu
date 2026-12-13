@@ -24,6 +24,8 @@ export function HeroBlockComponent({ block }: { block: BlockOf<'hero'> }) {
   const badge = block.badge
   const hasBadge = !!(badge?.line1 || badge?.line2 || badge?.line3)
   const lines = (block.title ?? '').split('\n')
+  // Lines wrap between words, so the longest word is what must fit the column.
+  const longestWord = Math.max(1, ...lines.flatMap((l) => l.split(/\s+/)).map((w) => [...w].length))
 
   const buttons = (block.buttons ?? []).map((b, i) => (
     <CmsLink
@@ -31,7 +33,7 @@ export function HeroBlockComponent({ block }: { block: BlockOf<'hero'> }) {
       link={b.link}
       className={
         i === 0 && background
-          ? 'rounded-full bg-coral px-8 py-[15px] font-heading text-base font-bold text-cream no-underline transition-transform hover:-translate-y-0.5'
+          ? 'rounded-full bg-coral-deep px-8 py-[15px] font-heading text-base font-bold text-cream no-underline transition-transform hover:-translate-y-0.5'
           : `rounded-full border-[1.5px] px-8 py-[15px] font-heading text-base font-bold no-underline transition-transform hover:-translate-y-0.5 ${
               background ? 'border-cream text-cream' : 'border-navy text-navy'
             }`
@@ -40,13 +42,17 @@ export function HeroBlockComponent({ block }: { block: BlockOf<'hero'> }) {
   ))
 
   const text = (
-    <div className="min-w-0 max-w-[620px] flex-[1_1_460px]">
+    <div className="min-w-0 max-w-[620px] flex-[1_1_460px] [container-type:inline-size]">
       {block.eyebrow && (
         <div className={`mb-[22px] font-heading text-[13px] font-bold tracking-[0.28em] ${background ? 'text-coral' : 'text-coral-deep'} ${ANIM.a04}`}>
           {block.eyebrow}
         </div>
       )}
-      <h1 className={`m-0 font-heading text-[clamp(34px,8.5vw,104px)] font-black leading-[.92] tracking-[-.01em] ${background ? 'text-cream' : 'text-navy'} ${ANIM.a12}`}>
+      <h1
+        // never wider than the column: about 0.78em per capital letter of the longest word
+        style={{ '--longest-word': longestWord } as React.CSSProperties}
+        className={`m-0 font-heading text-[length:min(clamp(34px,8.5vw,104px),calc(100cqi/(var(--longest-word)*0.78)))] font-black leading-[.92] tracking-[-.01em] ${background ? 'text-cream' : 'text-navy'} ${ANIM.a12}`}
+      >
         {lines.map((l, i) => (
           <span key={i}>
             {i > 0 && <br />}
@@ -69,10 +75,10 @@ export function HeroBlockComponent({ block }: { block: BlockOf<'hero'> }) {
   )
 
   const badgeEl = hasBadge && (
-    <div className="absolute -bottom-[26px] -left-[26px] flex h-[158px] w-[158px] flex-col items-center justify-center rounded-full border-[5px] border-cream bg-coral text-center text-[#F7F4EA] shadow-[0_14px_30px_-10px_rgba(201,85,60,.55)]">
+    <div className="absolute -bottom-[26px] -left-[26px] flex h-[158px] w-[158px] flex-col items-center justify-center rounded-full border-[5px] border-cream bg-coral-deep text-center text-[#F7F4EA] shadow-[0_14px_30px_-10px_rgba(201,85,60,.55)]">
       {badge?.line1 && <div className="font-heading text-[34px] font-black leading-none">{badge.line1}</div>}
       {badge?.line2 && <div className="mt-[5px] font-heading text-[15px] font-bold tracking-[0.14em]">{badge.line2}</div>}
-      {badge?.line3 && <div className="font-heading text-[13px] font-semibold tracking-[0.1em] opacity-85">{badge.line3}</div>}
+      {badge?.line3 && <div className="font-heading text-[13px] font-semibold tracking-[0.1em]">{badge.line3}</div>}
     </div>
   )
 

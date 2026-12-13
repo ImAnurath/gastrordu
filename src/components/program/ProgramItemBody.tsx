@@ -13,7 +13,7 @@ export function ProgramItemBody({ item, badge }: { item: ProgramItem; badge?: Re
           {item.title}
           {badge}
         </div>
-        {item.description && <div className="mt-1 font-body text-[15px] leading-snug text-[#5A6B7E]">{item.description}</div>}
+        {item.description && <div className="mt-1 font-body text-[15px] leading-snug text-[#556578]">{item.description}</div>}
         {item.location && <div className="mt-1 font-body text-[14px] text-blue-deep">
             <span aria-hidden="true">📍 </span>
             {item.location}

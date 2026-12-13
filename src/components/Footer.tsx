@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import type { FooterData, NavLink } from '@/lib/site'
 
-const HEADING = 'mb-4 font-heading text-[13px] font-bold uppercase tracking-[0.14em] text-[#6E7C92]'
+const HEADING = 'mb-4 font-heading text-[13px] font-bold uppercase tracking-[0.14em] text-[#8794AA]'
 const LINK = 'text-[#C3CCDB] no-underline hover:text-blue'
 
 const QuickLink = ({ link }: { link: NavLink }) =>
@@ -100,7 +100,7 @@ export function Footer({ siteName, about, quickLinks, socials, contact, sponsors
           )}
         </div>
 
-        <div className="mt-11 flex flex-wrap justify-between gap-x-[18px] gap-y-2 border-t border-[#2A3B54] pt-[22px] font-heading text-[13px] text-[#6E7C92]">
+        <div className="mt-11 flex flex-wrap justify-between gap-x-[18px] gap-y-2 border-t border-[#2A3B54] pt-[22px] font-heading text-[13px] text-[#8794AA]">
           <span>
             {siteName} © {new Date().getFullYear()} · Tüm hakları saklıdır.
           </span>

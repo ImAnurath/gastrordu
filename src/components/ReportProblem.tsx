@@ -114,7 +114,7 @@ export function ReportProblem({ digest: serverDigest, fingerprint = '' }: { dige
             Gönder
           </button>
           {status === 'failed' && (
-            <p role="alert" className="m-0 text-sm text-coral">
+            <p role="alert" className="m-0 text-sm text-coral-deep">
               Bildirim gönderilemedi. Lütfen biraz sonra tekrar deneyin.
             </p>
           )}

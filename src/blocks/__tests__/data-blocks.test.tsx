@@ -364,3 +364,43 @@ describe('cover photo morph names', () => {
     expect(names).toEqual([])
   })
 })
+
+describe('heading order in lists', () => {
+  const now = new Date('2026-06-10T12:00:00+03:00')
+  const events = [
+    ev(1, 'Geçmiş Şenlik', '2026-05-01T12:00:00.000Z', '2026-05-02T12:00:00.000Z'),
+    ev(2, 'Yaklaşan Festival', '2026-07-30T12:00:00.000Z', '2026-07-31T12:00:00.000Z'),
+  ]
+  const news = [{ id: 1, slug: 'h-1', title: 'Haber 1', date: '2026-07-11T12:00:00.000Z' }] as News[]
+  const levels = () => screen.getAllByRole('heading').map((h) => `${h.tagName.toLowerCase()}:${h.textContent}`)
+
+  it('event groups are h2 without a title and h3 with one; cards sit one level below', () => {
+    const { unmount } = render(<EventsListView mode="all" events={events} now={now} />)
+    expect(levels()).toEqual(['h2:Yaklaşan etkinlikler', 'h3:Yaklaşan Festival', 'h2:Geçmiş etkinlikler', 'h3:Geçmiş Şenlik'])
+    unmount()
+    render(<EventsListView title="Etkinlikler" mode="all" events={events} now={now} />)
+    expect(levels()).toEqual([
+      'h2:Etkinlikler',
+      'h3:Yaklaşan etkinlikler',
+      'h4:Yaklaşan Festival',
+      'h3:Geçmiş etkinlikler',
+      'h4:Geçmiş Şenlik',
+    ])
+  })
+
+  it('a flat event list has cards at h2 without a title, h3 with one', () => {
+    const { unmount } = render(<EventsListView mode="upcoming" events={[events[1]]} now={now} />)
+    expect(levels()).toEqual(['h2:Yaklaşan Festival'])
+    unmount()
+    render(<EventsListView title="Yaklaşan" mode="upcoming" events={[events[1]]} now={now} />)
+    expect(levels()).toEqual(['h2:Yaklaşan', 'h3:Yaklaşan Festival'])
+  })
+
+  it('news cards are h2 without a title and h3 with one', () => {
+    const { unmount } = render(<NewsListView news={news} limit={3} showMoreLink={false} />)
+    expect(levels()).toEqual(['h2:Haber 1'])
+    unmount()
+    render(<NewsListView title="Haberler" news={news} limit={3} showMoreLink={false} />)
+    expect(levels()).toEqual(['h2:Haberler', 'h3:Haber 1'])
+  })
+})

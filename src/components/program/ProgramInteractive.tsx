@@ -13,7 +13,7 @@ export type ProgramEvent = { slug: string; title: string; venue?: string | null 
 
 const chip = (active: boolean) =>
   `cursor-pointer rounded-full px-[18px] py-[9px] font-heading text-[13px] font-bold tracking-[0.04em] transition ${
-    active ? 'border border-coral bg-coral text-[#F7F4EA]' : 'border border-[#DED6C0] bg-[#FCFBF6] text-navy hover:border-coral'
+    active ? 'border border-coral-deep bg-coral-deep text-[#F7F4EA]' : 'border border-[#DED6C0] bg-[#FCFBF6] text-navy hover:border-coral'
   }`
 
 function downloadIcs(filename: string, ics: string) {
@@ -90,7 +90,7 @@ export function ProgramInteractive({ program, event }: { program: ProgramItem[];
                       item={item}
                       badge={
                         isNow && (
-                          <span className="ml-[10px] inline-block rounded-full bg-coral px-[10px] py-[2px] align-middle font-heading text-[12px] font-bold uppercase tracking-[0.06em] text-[#F7F4EA]">
+                          <span className="ml-[10px] inline-block rounded-full bg-coral-deep px-[10px] py-[2px] align-middle font-heading text-[12px] font-bold uppercase tracking-[0.06em] text-[#F7F4EA]">
                             Şimdi
                           </span>
                         )

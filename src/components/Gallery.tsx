@@ -51,7 +51,7 @@ export function Gallery({ items }: { items: GalleryEntry[] }) {
 
   const chip = (active: boolean) =>
     `rounded-full px-[18px] py-[9px] font-heading text-[13px] font-bold tracking-[0.04em] transition ${
-      active ? 'bg-coral text-[#F7F4EA]' : 'border border-[#DED6C0] bg-[#FCFBF6] text-navy hover:border-coral'
+      active ? 'bg-coral-deep text-[#F7F4EA]' : 'border border-[#DED6C0] bg-[#FCFBF6] text-navy hover:border-coral'
     }`
 
   return (
@@ -69,7 +69,7 @@ export function Gallery({ items }: { items: GalleryEntry[] }) {
         </div>
       )}
 
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-[22px]">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(260px,100%),1fr))] gap-[22px]">
         {shown.map((item, idx) => (
           <figure
             key={item.id}
@@ -98,7 +98,7 @@ export function Gallery({ items }: { items: GalleryEntry[] }) {
                 imgClassName="h-full w-full object-cover"
               />
               {(item.tag || item.category) && (
-                <span className="absolute left-3 top-3 rounded-full bg-coral px-[11px] py-[6px] font-heading text-[11px] font-bold tracking-[0.06em] text-[#F7F4EA]">
+                <span className="absolute left-3 top-3 rounded-full bg-coral-deep px-[11px] py-[6px] font-heading text-[11px] font-bold tracking-[0.06em] text-[#F7F4EA]">
                   {item.tag ?? labelOf(item.category as string)}
                 </span>
               )}

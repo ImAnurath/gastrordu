@@ -6,17 +6,20 @@ import { Header } from '@/components/Header'
 import { OfflineBanner } from '@/components/OfflineBanner'
 import { ServiceWorker } from '@/components/ServiceWorker'
 import { getSiteSettings } from '@/lib/cms'
+import { siteDescription } from '@/lib/route-helpers'
 import { toShell } from '@/lib/site'
 import { fontVariables } from '../fonts'
 import '../globals.css'
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { header } = toShell(await getSiteSettings())
+  const { header, footer } = toShell(await getSiteSettings())
   const server = process.env.NEXT_PUBLIC_SERVER_URL
   return {
     // resolves relative media URLs in openGraph images
     ...(server ? { metadataBase: new URL(server) } : {}),
     title: { default: header.siteName, template: `%s | ${header.siteName}` },
+    // pages without a description of their own inherit this one
+    description: siteDescription(footer.about),
     // default for list pages; docs with their own image override it
     openGraph: { images: [{ url: '/og/site' }] },
     twitter: { card: 'summary_large_image' },
@@ -26,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Shown only to editors who entered preview through /next/preview. */
 function PreviewBanner() {
   return (
-    <div className="sticky bottom-0 z-[90] bg-coral px-7 py-3 text-center font-heading text-[14px] font-bold text-[#F7F4EA]">
+    <div className="sticky bottom-0 z-[90] bg-coral-deep px-7 py-3 text-center font-heading text-[14px] font-bold text-[#F7F4EA]">
       Önizleme modu: yayınlanmamış taslaklar gösteriliyor.{' '}
       <ExitPreviewForm />
     </div>

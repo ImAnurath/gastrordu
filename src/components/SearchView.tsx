@@ -108,11 +108,11 @@ export function SearchView() {
           autoComplete="off"
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="w-full rounded-2xl border-2 border-[#C9C0A6] bg-white px-5 py-4 font-body text-lg text-navy outline-none focus:border-coral"
+          className="w-full rounded-2xl border-2 border-[#C9C0A6] bg-white px-5 py-4 font-body text-lg text-navy outline-none focus:border-coral-deep"
         />
       </form>
 
-      <p role="status" className="mb-0 mt-5 min-h-6 font-body text-base text-[#5A6B7E]">
+      <p role="status" className="mb-0 mt-5 min-h-6 font-body text-base text-[#556578]">
         {status}
       </p>
 
@@ -124,7 +124,7 @@ export function SearchView() {
           <button
             type="button"
             onClick={retry}
-            className="mt-4 rounded-full border-none bg-coral px-7 py-3 font-heading text-base font-bold text-[#F7F4EA]"
+            className="mt-4 rounded-full border-none bg-coral-deep px-7 py-3 font-heading text-base font-bold text-[#F7F4EA]"
           >
             Tekrar dene
           </button>
@@ -134,7 +134,7 @@ export function SearchView() {
       {searching && results.length === 0 && (
         <div className="mt-4 rounded-2xl bg-white p-6 shadow-sm">
           <p className="m-0 font-body text-lg text-navy">&quot;{query}&quot; için sonuç bulunamadı.</p>
-          <p className="mb-0 mt-3 font-body text-base text-[#5A6B7E]">
+          <p className="mb-0 mt-3 font-body text-base text-[#556578]">
             Başka bir sözcük deneyebilir ya da{' '}
             <Link href="/etkinlikler" className="font-semibold text-navy underline underline-offset-4">
               Etkinlikler
@@ -158,7 +158,7 @@ export function SearchView() {
                   href={r.href}
                   className="block rounded-2xl bg-white px-6 py-5 text-navy no-underline shadow-sm transition-transform hover:-translate-y-0.5"
                 >
-                  <span className="flex flex-wrap items-center gap-3 font-heading text-sm font-semibold text-[#5A6B7E]">
+                  <span className="flex flex-wrap items-center gap-3 font-heading text-sm font-semibold text-[#556578]">
                     <span className="rounded-full bg-navy px-3 py-1 text-xs font-bold tracking-wide text-cream">
                       {KIND_LABEL[r.kind]}
                     </span>

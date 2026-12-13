@@ -20,7 +20,7 @@ export default async function NewsList() {
       {news.length > 0 ? (
         <NewsListView news={news} morph priorityFirst />
       ) : (
-        <p className="mx-auto max-w-[1440px] px-7 py-[clamp(56px,7vw,96px)] font-body text-lg text-[#5A6B7E]">
+        <p className="mx-auto max-w-[1440px] px-7 py-[clamp(56px,7vw,96px)] font-body text-lg text-[#556578]">
           Henüz haber yayınlanmadı.
         </p>
       )}

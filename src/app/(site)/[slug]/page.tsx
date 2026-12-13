@@ -2,11 +2,12 @@ import type { Metadata } from 'next'
 import { notFound, permanentRedirect } from 'next/navigation'
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { PageHeader } from '@/components/PageHeader'
-import { findRedirect, getGalleryImages, getPageBySlug, listAllSlugs } from '@/lib/cms'
+import { findRedirect, getGalleryImages, getPageBySlug, getSiteSettings, listAllSlugs } from '@/lib/cms'
 import { PageTransition } from '@/components/PageTransition'
 import { docPath } from '@/lib/preview'
 import { ogImagePath } from '@/lib/og'
-import { isDraftRequest, metadataFor } from '@/lib/route-helpers'
+import { isDraftRequest, metadataFor, siteDescription } from '@/lib/route-helpers'
+import { toShell } from '@/lib/site'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -26,11 +27,11 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   if (slug === HOME) return {}
-  const page = await getPageBySlug(slug, { draft: await isDraftRequest() })
+  const [page, settings] = await Promise.all([getPageBySlug(slug, { draft: await isDraftRequest() }), getSiteSettings()])
   if (!page) return {}
   return metadataFor(
     page.seo,
-    { title: page.title, description: page.subtitle, image: page.headerImage },
+    { title: page.title, description: page.subtitle || siteDescription(toShell(settings).footer.about), image: page.headerImage },
     ogImagePath('sayfa', page.slug, page.updatedAt),
   )
 }

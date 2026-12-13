@@ -9,7 +9,7 @@ export function StatsBlockComponent({ block }: { block: BlockOf<'stats'> }) {
         {items.map((s, i) => (
           <div key={s.id ?? i} className="text-center">
             <div className="font-heading text-[clamp(40px,5vw,56px)] font-black leading-none text-blue-deep">{s.value}</div>
-            <div className="mt-[9px] font-heading text-[13px] font-semibold uppercase tracking-[0.06em] text-[#5A6B7E]">{s.label}</div>
+            <div className="mt-[9px] font-heading text-[13px] font-semibold uppercase tracking-[0.06em] text-[#556578]">{s.label}</div>
           </div>
         ))}
       </div>

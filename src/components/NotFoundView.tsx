@@ -39,12 +39,12 @@ export function NotFoundView({
   const copy = COPY[section]
   return (
     <section className="mx-auto max-w-[1440px] px-7 py-[clamp(72px,10vw,140px)] text-center">
-      <div className="font-heading text-[clamp(64px,10vw,120px)] font-black leading-none text-coral">404</div>
+      <div className="font-heading text-[clamp(64px,10vw,120px)] font-black leading-none text-coral-deep">404</div>
       <h1 className="mb-0 mt-4 font-heading text-[clamp(28px,3.6vw,42px)] font-extrabold text-navy">{copy.title}</h1>
-      <p className="mx-auto mt-4 max-w-[560px] font-body text-lg text-[#5A6B7E]">{copy.text}</p>
+      <p className="mx-auto mt-4 max-w-[560px] font-body text-lg text-[#556578]">{copy.text}</p>
       <Link
         href={copy.href}
-        className="mt-8 inline-block rounded-full bg-coral px-8 py-[15px] font-heading text-base font-bold text-[#F7F4EA] no-underline transition-transform hover:-translate-y-0.5"
+        className="mt-8 inline-block rounded-full bg-coral-deep px-8 py-[15px] font-heading text-base font-bold text-[#F7F4EA] no-underline transition-transform hover:-translate-y-0.5"
       >
         {copy.cta}
       </Link>
@@ -64,7 +64,7 @@ export function NotFoundView({
                   className="block rounded-2xl bg-white px-5 py-4 font-heading font-bold text-navy no-underline shadow-sm transition-transform hover:-translate-y-0.5"
                 >
                   {s.title}
-                  {s.meta && <span className="mt-1 block font-body text-sm font-normal text-[#5A6B7E]">{s.meta}</span>}
+                  {s.meta && <span className="mt-1 block font-body text-sm font-normal text-[#556578]">{s.meta}</span>}
                 </Link>
               </li>
             ))}

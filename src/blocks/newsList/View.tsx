@@ -25,13 +25,15 @@ export function NewsListView({
 }) {
   const items = limit && limit > 0 ? news.slice(0, limit) : news
   if (items.length === 0) return null
+  // No skipped levels: the page title is the h1, the block's own title (if any) the h2.
+  const Heading = title ? 'h3' : 'h2'
 
   return (
     <div className="mx-auto max-w-[1440px] px-7 py-[clamp(56px,7vw,96px)]">
       {title && (
         <h2 className="mb-[34px] mt-0 font-heading text-[clamp(30px,4vw,46px)] font-extrabold leading-[1.05] text-navy">{title}</h2>
       )}
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-[22px]">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(300px,100%),1fr))] gap-[22px]">
         {items.map((n, i) => {
           const src = mediaUrl(n.coverImage, 'card')
           return (
@@ -59,12 +61,12 @@ export function NewsListView({
                 <div className="mb-2 font-heading text-[13px] font-bold uppercase tracking-[0.1em] text-blue-deep">
                   {formatDateTR(n.date)}
                 </div>
-                <h3 className="mb-[10px] mt-0 font-heading text-[clamp(19px,2vw,23px)] font-extrabold leading-tight text-navy">
+                <Heading className="mb-[10px] mt-0 font-heading text-[clamp(19px,2vw,23px)] font-extrabold leading-tight text-navy">
                   <Link href={`/haberler/${n.slug}`} className="text-navy no-underline hover:text-coral-deep">
                     {n.title}
                   </Link>
-                </h3>
-                {n.summary && <p className="mb-4 mt-0 font-body text-[15px] leading-relaxed text-[#5A6B7E]">{n.summary}</p>}
+                </Heading>
+                {n.summary && <p className="mb-4 mt-0 font-body text-[15px] leading-relaxed text-[#556578]">{n.summary}</p>}
                 <Link
                   href={`/haberler/${n.slug}`}
                   className="border-b-2 border-coral pb-[3px] font-heading text-[14px] font-bold text-coral-deep no-underline"

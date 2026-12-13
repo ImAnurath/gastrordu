@@ -14,7 +14,7 @@ export function DocumentListView({ title, documents }: { title?: string | null; 
       {title && (
         <h2 className="mb-[34px] mt-0 font-heading text-[clamp(30px,4vw,46px)] font-extrabold leading-[1.05] text-navy">{title}</h2>
       )}
-      <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-[14px] p-0">
+      <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(300px,100%),1fr))] gap-[14px] p-0">
         {docs.map((d) => (
           <li key={d.id}>
             <a

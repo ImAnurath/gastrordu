@@ -151,6 +151,37 @@ describe('/[slug]', () => {
   })
 })
 
+describe('page descriptions', () => {
+  const FOOTER = { footer: { about: 'Ordu Büyükşehir Belediyesi ve Valiliği ortak festivali.' } }
+  const fallback = 'Ordu Büyükşehir Belediyesi ve Valiliği ortak festivali.'
+
+  it('a CMS page uses the editor\'s description, then its subtitle, then the site text', async () => {
+    cms.getSiteSettings.mockResolvedValue({ siteName: 'Festival', ...FOOTER })
+    const page = { id: 2, title: 'Lezzetler', slug: 'lezzetler' }
+    cms.getPageBySlug.mockResolvedValueOnce({ ...page, subtitle: 'Alt', seo: { description: 'Benim' } })
+    expect(await generateMetadata(params('lezzetler'))).toMatchObject({ description: 'Benim' })
+    cms.getPageBySlug.mockResolvedValueOnce({ ...page, subtitle: 'Alt' })
+    expect(await generateMetadata(params('lezzetler'))).toMatchObject({ description: 'Alt' })
+    cms.getPageBySlug.mockResolvedValueOnce({ ...page, subtitle: '', seo: { description: '' } })
+    expect(await generateMetadata(params('lezzetler'))).toMatchObject({ description: fallback })
+  })
+
+  it('a CMS page with no site text at all still has a description', async () => {
+    cms.getPageBySlug.mockResolvedValueOnce({ id: 2, title: 'Lezzetler', slug: 'lezzetler' })
+    expect(await generateMetadata(params('lezzetler'))).toMatchObject({
+      description: "Ordu'nun lezzetleri, etkinlikleri ve festival haberleri.",
+    })
+  })
+
+  it('the home page has one without SEO fields, and an editor\'s wins', async () => {
+    cms.getSiteSettings.mockResolvedValue({ siteName: 'Festival', ...FOOTER })
+    cms.getPageBySlug.mockResolvedValueOnce({ id: 1, title: 'Anasayfa', slug: 'home' })
+    expect(await homeRoute.generateMetadata()).toMatchObject({ description: fallback })
+    cms.getPageBySlug.mockResolvedValueOnce({ id: 1, title: 'Anasayfa', slug: 'home', seo: { description: 'Benim' } })
+    expect(await homeRoute.generateMetadata()).toMatchObject({ description: 'Benim' })
+  })
+})
+
 describe('/etkinlikler/[slug]', () => {
   const event = {
     id: 5,

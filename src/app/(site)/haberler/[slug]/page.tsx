@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 const PRIMARY =
-  'rounded-full bg-coral px-8 py-[15px] font-heading text-base font-bold text-[#F7F4EA] no-underline transition-transform hover:-translate-y-0.5'
+  'rounded-full bg-coral-deep px-8 py-[15px] font-heading text-base font-bold text-[#F7F4EA] no-underline transition-transform hover:-translate-y-0.5'
 const SECONDARY =
   'rounded-full border-[1.5px] border-navy px-8 py-[15px] font-heading text-base font-bold text-navy no-underline transition-transform hover:-translate-y-0.5'
 
@@ -81,7 +81,7 @@ export default async function NewsArticle({ params }: Props) {
           </div>
 
           {related && (
-            <p className="mt-8 font-body text-[15.5px] text-[#5A6B7E]">
+            <p className="mt-8 font-body text-[15.5px] text-[#556578]">
               İlgili etkinlik:{' '}
               <Link href={`/etkinlikler/${related.slug}`} className="font-semibold text-coral-deep">
                 {related.title}
