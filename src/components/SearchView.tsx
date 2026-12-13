@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
-import { highlight, queryWords, searchEntries, snippet, type SearchEntry } from '@/lib/search'
+import { highlight, isSearchable, queryWords, searchEntries, snippet, type SearchEntry } from '@/lib/search'
 
 type Load = { state: 'loading' } | { state: 'error' } | { state: 'ready'; entries: SearchEntry[] }
 
@@ -31,6 +31,18 @@ export function SearchView() {
   const [value, setValue] = useState(() => params.get('q') ?? '')
   const [load, setLoad] = useState<Load>({ state: 'loading' })
   const inputRef = useRef<HTMLInputElement>(null)
+  // The address text we last wrote ourselves; a different one means a link or Back changed it.
+  const written = useRef(value.trim())
+  const addressQ = params.get('q') ?? ''
+
+  useEffect(() => {
+    // useSearchParams lags behind fast typing: only a value that matches the real address and
+    // is not ours is a navigation, and only then does the box follow it.
+    const now = new URLSearchParams(window.location.search).get('q') ?? ''
+    if (addressQ !== now || addressQ === written.current) return
+    written.current = addressQ
+    setValue(addressQ)
+  }, [addressQ])
 
   const fetchIndex = useCallback(() => {
     fetch('/arama-indeks.json')
@@ -57,6 +69,7 @@ export function SearchView() {
   const onChange = (next: string) => {
     setValue(next)
     const q = next.trim()
+    written.current = q
     window.history.replaceState(null, '', q ? `/arama?q=${encodeURIComponent(q)}` : '/arama')
   }
 
@@ -66,13 +79,19 @@ export function SearchView() {
     () => (load.state === 'ready' ? searchEntries(load.entries, query) : []),
     [load, query],
   )
-  const searching = words.length > 0 && load.state === 'ready'
-  const status =
-    load.state === 'ready' && query && results.length > 0
-      ? `${results.length} sonuç bulundu`
-      : load.state === 'loading' && query
-        ? 'Aranıyor…'
-        : ''
+  const searchable = isSearchable(query)
+  const searching = searchable && load.state === 'ready'
+  const status = !query
+    ? ''
+    : !searchable
+      ? 'En az iki harf yazın.'
+      : load.state === 'ready'
+        ? results.length > 0
+          ? `${results.length} sonuç bulundu`
+          : 'Sonuç bulunamadı'
+        : load.state === 'loading'
+          ? 'Aranıyor…'
+          : ''
 
   return (
     <div>

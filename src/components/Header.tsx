@@ -90,7 +90,7 @@ export function Header({ siteName, logoUrl, menu, topBar }: HeaderProps) {
           transition: 'box-shadow .3s ease',
         }}
       >
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-[13px] sm:gap-5 sm:px-7">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-7 py-[13px] min-[400px]:gap-5 max-[359px]:px-4">
           <Link href="/" className="flex items-center gap-[13px] no-underline">
             {logoUrl && (
               // eslint-disable-next-line @next/next/no-img-element

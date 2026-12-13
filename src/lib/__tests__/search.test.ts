@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { foldTR, highlight, queryWords, searchEntries, snippet, type SearchEntry } from '../search'
+import { foldTR, highlight, isSearchable, queryWords, searchEntries, snippet, type SearchEntry } from '../search'
 
 const entry = (o: Partial<SearchEntry> & { title: string }): SearchEntry => ({
   kind: 'event',
@@ -24,6 +24,28 @@ describe('foldTR', () => {
     expect(foldTR('İSTANBUL Iğdır')).toHaveLength('İSTANBUL Iğdır'.length)
     expect(foldTR('ÇĞİÖŞÜ çğıöşü âîû ÂÎÛ')).toBe('cgiosu cgiosu aiu aiu')
     expect(foldTR('😀 Ş')).toHaveLength('😀 Ş'.length)
+  })
+})
+
+describe('isSearchable', () => {
+  it('needs two letters or digits', () => {
+    expect(isSearchable('pi')).toBe(true)
+    expect(isSearchable('2026')).toBe(true)
+    for (const q of ['', 'a', ' a ', '..', '! ?', '😀😀']) expect(isSearchable(q)).toBe(false)
+  })
+})
+
+describe('decomposed accents', () => {
+  const dec = 's\u0327enlik'
+  it('foldTR and highlight keep the length and join back with emoji and combining marks', () => {
+    const s = `😀 ${dec} İ`
+    expect(foldTR(s)).toHaveLength(s.length)
+    expect(highlight(s, ['enlik']).map((p) => p.text).join('')).toBe(s)
+    expect(highlight(s, ['😀']).map((p) => p.text).join('')).toBe(s)
+  })
+  it('queryWords and searchEntries treat a decomposed query like the composed one', () => {
+    expect(queryWords(dec)).toEqual(['senlik'])
+    expect(titles(searchEntries([entry({ title: 'Hasat Şenlik' })], dec))).toEqual(['Hasat Şenlik'])
   })
 })
 

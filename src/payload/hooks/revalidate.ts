@@ -60,9 +60,9 @@ const revalidateDoc = (collection: string, doc: SlugDoc) => {
   const blockData = BLOCK_DATA.has(collection)
   for (const path of pathsFor(collection, doc)) revalidateOne(path, blockData)
   if (LINK_TARGETS.has(collection)) safeRevalidate('/sitemap.xml')
-  if (collection === 'events' || collection === 'news') safeRevalidate('/arama-indeks.json')
   // Event / news lists and program blocks can sit on any page or event page.
   if (collection === 'events' || collection === 'news') {
+    safeRevalidate('/arama-indeks.json')
     for (const path of BLOCK_HOSTS.filter(isPattern)) revalidateOne(path, true)
   }
 }

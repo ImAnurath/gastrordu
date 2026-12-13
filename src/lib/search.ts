@@ -29,10 +29,14 @@ export const foldTR = (s: string): string => {
 const NOT_WORD = /[^\p{L}\p{N}]+/u
 const isWordChar = (ch: string | undefined) => !!ch && !NOT_WORD.test(ch)
 
+// NFC first: a letter typed as s + combining cedilla must equal the one-character ş.
 export const queryWords = (q: string): string[] =>
-  foldTR(q).split(NOT_WORD).filter(Boolean).slice(0, 8)
+  foldTR(q.normalize('NFC')).split(NOT_WORD).filter(Boolean).slice(0, 8)
 
 const lettersIn = (s: string) => (s.match(/[\p{L}\p{N}]/gu) ?? []).length
+
+/** A query is searched only with at least two letters or digits; the page and the search share this rule. */
+export const isSearchable = (q: string): boolean => lettersIn(q.normalize('NFC')) >= 2
 
 const wordScore = (word: string, title: string, summary: string, text: string): number => {
   let best = 0
@@ -46,8 +50,7 @@ const wordScore = (word: string, title: string, summary: string, text: string): 
 }
 
 export const searchEntries = (entries: SearchEntry[], q: string): SearchEntry[] => {
-  const folded = foldTR(q)
-  if (lettersIn(folded) < 2) return []
+  if (!isSearchable(q)) return []
   const words = queryWords(q)
   if (words.length === 0) return []
   const scored: { entry: SearchEntry; score: number }[] = []

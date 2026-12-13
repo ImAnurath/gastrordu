@@ -251,7 +251,10 @@ export async function listSitemapEntries(): Promise<{ path: string; updatedAt: s
 const TEXT_CAP = 3000
 
 const capText = (parts: (string | null | undefined)[]): string =>
-  parts.filter(Boolean).join(' ').replace(/\s+/g, ' ').trim().slice(0, TEXT_CAP)
+  parts.filter(Boolean).join(' ').replace(/\s+/g, ' ').trim().normalize('NFC').slice(0, TEXT_CAP)
+
+// Composed letters only, so what is shown and highlighted matches the folded query.
+const nfc = (s: string | null | undefined): string => (s ?? '').normalize('NFC')
 
 /** Published events and news for the search index: what visitors can already read, nothing else. */
 export async function listSearchEntries(): Promise<SearchEntry[]> {
@@ -271,10 +274,10 @@ export async function listSearchEntries(): Promise<SearchEntry[]> {
       {
         kind: 'event',
         href: docPath('events', e.slug),
-        title: e.title,
+        title: nfc(e.title),
         dateLabel: formatDateRangeTR(e.startDate, e.endDate),
         sort: new Date(e.startDate).getTime() || 0,
-        summary: e.summary ?? '',
+        summary: nfc(e.summary),
         text: capText([e.venue, ...programText, ...blockText]),
       },
     ]
@@ -285,10 +288,10 @@ export async function listSearchEntries(): Promise<SearchEntry[]> {
           {
             kind: 'news',
             href: docPath('news', n.slug),
-            title: n.title,
+            title: nfc(n.title),
             dateLabel: formatDateTR(n.date),
             sort: new Date(n.date).getTime() || 0,
-            summary: n.summary ?? '',
+            summary: nfc(n.summary),
             text: capText([lexicalText(n.body)]),
           },
         ]

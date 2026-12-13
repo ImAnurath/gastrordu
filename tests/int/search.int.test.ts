@@ -82,4 +82,13 @@ describe('search entries', () => {
       expect(e.text).toContain(word)
     }
   })
+
+  it('stores composed letters even when the editor typed decomposed ones', async () => {
+    await payload.create({
+      collection: 'news',
+      data: { title: 's\u0327enlik', slug: 'senlik', date: '2026-07-20T09:00:00.000Z', summary: 'c\u0327ay', body: lexical('g\u0306'), _status: 'published' } as never,
+    })
+    const [e] = await listSearchEntries()
+    expect(e).toMatchObject({ title: 'şenlik', summary: 'çay', text: 'ğ' })
+  })
 })

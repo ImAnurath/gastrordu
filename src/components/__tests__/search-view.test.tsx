@@ -93,4 +93,53 @@ describe('SearchView', () => {
     render(<SearchView />)
     expect(await screen.findByRole('button', { name: 'Tekrar dene' })).toBeInTheDocument()
   })
+
+  it('asks for two letters instead of reporting no results', async () => {
+    render(<SearchView />)
+    await waitFor(() => expect(fetch).toHaveBeenCalled())
+    await userEvent.type(box(), 'a')
+    expect(screen.getByRole('status')).toHaveTextContent('En az iki harf yazın.')
+    expect(screen.queryByText(/için sonuç bulunamadı/)).toBeNull()
+    fireEvent.change(box(), { target: { value: '..' } })
+    expect(screen.getByRole('status')).toHaveTextContent('En az iki harf yazın.')
+    expect(screen.queryByText(/için sonuç bulunamadı/)).toBeNull()
+  })
+
+  it('announces "Sonuç bulunamadı" in the status line', async () => {
+    nav.q = 'xyz'
+    render(<SearchView />)
+    await screen.findByText('"xyz" için sonuç bulunamadı.')
+    expect(screen.getByRole('status')).toHaveTextContent('Sonuç bulunamadı')
+  })
+
+  it('follows the address when it changes by a link or Back', async () => {
+    nav.q = 'pide'
+    const { rerender } = render(<SearchView />)
+    await screen.findByRole('link', { name: /Pide Yarışması/ })
+    window.history.replaceState(null, '', '/arama')
+    nav.q = ''
+    rerender(<SearchView />)
+    expect(box()).toHaveValue('')
+    expect(screen.queryByRole('link', { name: /Pide Yarışması/ })).toBeNull()
+    window.history.replaceState(null, '', '/arama?q=findik')
+    nav.q = 'findik'
+    rerender(<SearchView />)
+    expect(box()).toHaveValue('findik')
+    expect(await screen.findByRole('link', { name: /Fındık hasadı/ })).toBeInTheDocument()
+  })
+
+  it('does not lose letters or a trailing space when the address catches up late', async () => {
+    const { rerender } = render(<SearchView />)
+    await waitFor(() => expect(fetch).toHaveBeenCalled())
+    await userEvent.type(box(), 'pide ')
+    // the router still reports an older value of what was typed
+    nav.q = 'pid'
+    rerender(<SearchView />)
+    expect(box()).toHaveValue('pide ')
+    nav.q = 'pide'
+    rerender(<SearchView />)
+    expect(box()).toHaveValue('pide ')
+    await userEvent.type(box(), 'yar')
+    expect(box()).toHaveValue('pide yar')
+  })
 })

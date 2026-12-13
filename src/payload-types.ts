@@ -680,7 +680,7 @@ export interface Page {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Görseller ve videolar. Her görsele kısa bir açıklama (alt metin) yazın.
+ * Görseller ve videolar. Her görsele kısa bir açıklama (alt metin) yazın. Fotoğrafın hangi bölümünün görünür kalacağını "Görüntüyü Düzenle" içindeki odak noktasıyla seçebilirsiniz.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
@@ -1447,7 +1447,7 @@ export interface Announcement {
   deadline?: string | null;
   deadline_tz?: 'Europe/Istanbul' | null;
   /**
-   * Örn. "Son başvuru"
+   * Boş bırakırsanız son tarihten otomatik yazılır (örn. "Son gün 24 Temmuz"). Kendi metninizi yazarsanız o gösterilir.
    */
   deadlineLabel?: string | null;
   link?: {
