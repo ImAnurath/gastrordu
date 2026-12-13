@@ -39,7 +39,7 @@ try {
           doc.filename && fs.existsSync(local)
             ? fs.readFileSync(local)
             : doc.filename
-              ? await fetchPublicFile(doc.filename)
+              ? await fetchPublicFile({ ...doc, filename: doc.filename })
               : null;
         if (!buffer) throw new Error("no file");
         await payload.update({

@@ -68,6 +68,8 @@ export default buildConfig({
   plugins: [
     s3Storage({
       enabled: Boolean(process.env.R2_BUCKET),
+      // The plugin's own columns must exist without R2 too: migrations are generated locally.
+      alwaysInsertFields: true,
       clientUploads: true,
       collections: {
         media: { disablePayloadAccessControl: true, generateFileURL: publicFileURL },

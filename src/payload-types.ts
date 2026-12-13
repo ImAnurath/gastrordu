@@ -695,6 +695,8 @@ export interface Media {
   category?: ('food' | 'scenic' | 'poster' | 'event' | 'other') | null;
   blurDataURL?: string | null;
   updatedBy?: (number | null) | User;
+  prefix?: string | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -1416,6 +1418,8 @@ export interface Document {
   id: number;
   title: string;
   updatedBy?: (number | null) | User;
+  prefix?: string | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -2365,6 +2369,8 @@ export interface MediaSelect<T extends boolean = true> {
   category?: T;
   blurDataURL?: T;
   updatedBy?: T;
+  prefix?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -2418,6 +2424,8 @@ export interface MediaSelect<T extends boolean = true> {
 export interface DocumentsSelect<T extends boolean = true> {
   title?: T;
   updatedBy?: T;
+  prefix?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;

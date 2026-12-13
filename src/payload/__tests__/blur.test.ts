@@ -26,7 +26,16 @@ describe('fetchPublicFile', () => {
     vi.stubEnv('R2_PUBLIC_URL', 'https://r2.example')
     const fetchMock = vi.fn<typeof fetch>(async () => new Response('x'))
     vi.stubGlobal('fetch', fetchMock)
-    expect((await fetchPublicFile('Şenlik, 50% #1.webp'))?.toString()).toBe('x')
+    expect((await fetchPublicFile({ filename: 'Şenlik, 50% #1.webp' }))?.toString()).toBe('x')
     expect(fetchMock.mock.calls[0][0]).toBe('https://r2.example/%C5%9Eenlik%2C%2050%25%20%231.webp')
+  })
+
+  it('looks in the folder the storage plugin chose', async () => {
+    vi.stubEnv('R2_PUBLIC_URL', 'https://r2.example')
+    const fetchMock = vi.fn<typeof fetch>(async () => new Response('x'))
+    vi.stubGlobal('fetch', fetchMock)
+    await fetchPublicFile({ filename: 'a b.webp', prefix: '', _objectKey: 'k1' })
+    await fetchPublicFile({ filename: 'a b.webp', prefix: 'foto', _objectKey: 'k1' })
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(['https://r2.example/k1/a%20b.webp', 'https://r2.example/foto/k1/a%20b.webp'])
   })
 })
