@@ -95,6 +95,14 @@ describe('mediaDims', () => {
     expect(mediaDims(photo())).toEqual({ width: 4000, height: 3000 })
   })
 
+  // Payload stores a phone photo's size as the camera wrote it, before turning it upright.
+  it('swaps the sides of a photo that was turned upright', () => {
+    const turned = photo({ sizes: { card: { url: '/c.webp', width: 800, height: 1067 } } })
+    expect(mediaDims(turned)).toEqual({ width: 3000, height: 4000 })
+    const upright = photo({ sizes: { card: { url: '/c.webp', width: 800, height: 600 } } })
+    expect(mediaDims(upright)).toEqual({ width: 4000, height: 3000 })
+  })
+
   it('is undefined when the size is unknown, or for ids and missing media', () => {
     expect(mediaDims(photo({ height: null }))).toBeUndefined()
     expect(mediaDims(photo({ width: 0 }))).toBeUndefined()

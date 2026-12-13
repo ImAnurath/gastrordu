@@ -71,6 +71,16 @@ describe('first screen', () => {
   })
 })
 
+describe('hero photo frame', () => {
+  it('fills its fixed frame, so the focal point decides what is cropped', () => {
+    const media = { ...image(8), focalX: 50, focalY: 100 }
+    const { container } = render(<HeroBlockComponent block={{ ...fx.heroFull, variant: 'split', media } as BlockOf<'hero'>} />)
+    const wrapper = container.querySelector('button > span')!
+    expect(wrapper).toHaveClass('h-full', 'w-full')
+    expect(wrapper.querySelector('img')!.style.objectPosition).toBe('50% 100%')
+  })
+})
+
 describe('below the first screen', () => {
   it('competition poster, collage, card grid, image + text and gallery tiles are lazy and sized', () => {
     const poster = render(<CompetitionView block={{ id: 'c', blockType: 'competition', title: 'Y', poster: image(1) } as unknown as BlockOf<'competition'>} />)

@@ -1,8 +1,10 @@
 // @vitest-environment node
 import config from '@payload-config'
 import { getPayload, type Payload } from 'payload'
+import sharp from 'sharp'
 import zlib from 'zlib'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { mediaSrcSet } from '../../src/lib/media'
 import { enforceFileSize } from '../../src/payload/validation/uploads'
 
 let payload: Payload
@@ -130,6 +132,19 @@ describe('media uploads', () => {
     expect(moved.filename).toBeTruthy()
     expect(moved.sizes?.card?.url).toBeTruthy()
     expect((moved as { blurDataURL?: string }).blurDataURL).toMatch(/^data:image\/webp;base64,/)
+  })
+
+  // Without a WebP of its own, a 1080 px PNG poster of several MB went to phones as it is.
+  it.each([1080, 800])('makes a light WebP of a %i px photo at its own size, and deletes cleanly', async (width) => {
+    const data = await sharp({ create: { width, height: 600, channels: 3, background: '#c53' } }).png().toBuffer()
+    const doc = await payload.create({
+      collection: 'media',
+      data: { alt: 'Afiş' } as never,
+      file: { name: `afis-${width}.png`, data, mimetype: 'image/png', size: data.length },
+    })
+    expect(doc.sizes?.hero).toMatchObject({ width, height: 600, mimeType: 'image/webp' })
+    expect(mediaSrcSet(doc)).not.toContain('.png')
+    await payload.delete({ collection: 'media', id: doc.id })
   })
 
   it('sets a server-side upload ceiling (signed R2 URLs only carry Content-Length when set)', () => {

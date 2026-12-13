@@ -127,6 +127,7 @@ export function HeroBlockComponent({ block }: { block: BlockOf<'hero'> }) {
                 sizes="(min-width: 640px) 520px, 92vw"
                 {...dims}
                 priority
+                fill
                 alt={alt}
                 position={position}
                 triggerClassName="group relative block aspect-[1000/606] w-full cursor-zoom-in overflow-hidden rounded-[18px] shadow-[0_30px_60px_-30px_rgba(22,38,63,.4)]"

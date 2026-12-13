@@ -23,6 +23,7 @@ export function ImageLightbox({
   width,
   height,
   priority,
+  fill = false,
 }: {
   src: string
   alt: string
@@ -41,6 +42,8 @@ export function ImageLightbox({
   height?: number
   /** The photo on the first screen: load it now. Otherwise it is lazy. */
   priority?: boolean
+  /** The trigger has a fixed shape: the photo fills it and is cropped around `position`. */
+  fill?: boolean
 }) {
   const [index, setIndex] = useState<number | null>(null)
 
@@ -61,6 +64,7 @@ export function ImageLightbox({
             src={src}
             alt={alt}
             blur={blur}
+            className={fill ? 'h-full w-full' : undefined}
             imgClassName={imgClassName}
             position={position}
             srcSet={srcSet}

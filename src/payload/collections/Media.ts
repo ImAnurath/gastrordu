@@ -25,7 +25,8 @@ export const Media: CollectionConfig = {
     imageSizes: [
       { name: 'thumbnail', width: 400, formatOptions: { format: 'webp' } },
       { name: 'card', width: 800, formatOptions: { format: 'webp' } },
-      { name: 'hero', width: 1920, formatOptions: { format: 'webp' } },
+      // Smaller photos get a WebP at their own size, so a heavy PNG is never sent to visitors as it is.
+      { name: 'hero', width: 1920, withoutEnlargement: true, formatOptions: { format: 'webp' } },
     ],
     adminThumbnail: 'thumbnail',
   },

@@ -23,7 +23,7 @@ export const mediaSrcSet = (m: MediaRef): string | undefined => {
     if (url && typeof width === 'number' && width > 0 && !found.some((f) => f.width === width)) found.push({ url, width })
   }
   for (const key of ['thumbnail', 'card', 'hero'] as const) add(m.sizes?.[key]?.url, m.sizes?.[key]?.width)
-  // Payload never enlarges, so a small original has no hero; it stands in for it.
+  // Photos uploaded before `hero` was made for small originals too have none: the original stands in.
   if (!m.sizes?.hero?.url) add(m.url, m.width)
   if (found.length < 2) return undefined
   return found
@@ -32,11 +32,18 @@ export const mediaSrcSet = (m: MediaRef): string | undefined => {
     .join(', ')
 }
 
-/** The original's size, for width/height attributes (no layout jump before the photo loads). */
+/**
+ * The original's size, for width/height attributes (no layout jump before the photo loads).
+ * Payload stores a phone photo's size as the camera wrote it, but turns the resized copies upright:
+ * when a copy is tall and the original wide (or the other way round), the sides are swapped.
+ */
 export const mediaDims = (m: MediaRef): { width: number; height: number } | undefined => {
   if (!isMedia(m)) return undefined
   const { width, height } = m
-  return typeof width === 'number' && typeof height === 'number' && width > 0 && height > 0 ? { width, height } : undefined
+  if (typeof width !== 'number' || typeof height !== 'number' || width <= 0 || height <= 0) return undefined
+  const copy = m.sizes?.card?.width ? m.sizes.card : m.sizes?.thumbnail
+  const turned = !!copy?.width && !!copy.height && (copy.width - copy.height) * (width - height) < 0
+  return turned ? { width: height, height: width } : { width, height }
 }
 
 export const mediaAlt = (m: MediaRef): string => (isMedia(m) ? (m.alt ?? '') : '')
