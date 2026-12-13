@@ -65,7 +65,8 @@ export function Header({ siteName, logoUrl, menu, topBar }: HeaderProps) {
 
   return (
     <>
-    <div ref={barRef} className="fixed top-0 left-0 right-0 z-[80]">
+    {/* Named so the bar stays put (and above the page) while the page fades during a transition */}
+    <div ref={barRef} className="fixed top-0 left-0 right-0 z-[80]" style={{ viewTransitionName: 'site-header' }}>
       {showTopBar && (
         <div className="bg-navy text-[#E9EEF4] font-heading text-[12.5px] tracking-[0.04em]">
           <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-[26px] gap-y-[10px] px-7 py-[9px]">

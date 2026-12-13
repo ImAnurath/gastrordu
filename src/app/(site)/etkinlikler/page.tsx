@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { EventsListView } from '@/blocks/eventsList/View'
 import { PageHeader } from '@/components/PageHeader'
+import { PageTransition } from '@/components/PageTransition'
 import { listEvents } from '@/lib/cms'
 
 export const metadata: Metadata = {
@@ -15,10 +16,10 @@ export default async function EventsArchive() {
   const now = new Date()
   const [upcoming, past] = await Promise.all([listEvents({ mode: 'upcoming', now }), listEvents({ mode: 'past', now })])
   return (
-    <>
+    <PageTransition>
       <PageHeader title="Etkinlikler" crumbs={[{ label: 'Etkinlikler' }]} />
       {/* upcoming soonest first, then the archive newest first */}
-      <EventsListView mode="all" events={[...upcoming, ...past]} now={now} />
-    </>
+      <EventsListView mode="all" morph events={[...upcoming, ...past]} now={now} />
+    </PageTransition>
   )
 }

@@ -14,6 +14,7 @@ export function PageHeader({
   crumbs = [],
   image,
   actions,
+  imageTransitionName,
 }: {
   title: string
   subtitle?: string | null
@@ -23,6 +24,8 @@ export function PageHeader({
   image?: Media | number | null
   /** Shown under the meta line, e.g. share buttons. */
   actions?: ReactNode
+  /** Shared with the list card's cover so the photo moves between the two pages. */
+  imageTransitionName?: string
 }) {
   const facts = meta.filter((m): m is string => !!m)
   const src = mediaUrl(image, 'hero')
@@ -68,6 +71,7 @@ export function PageHeader({
               blur={mediaBlur(image)}
               triggerClassName="group relative block w-full max-w-[420px] cursor-zoom-in overflow-hidden rounded-[18px] bg-[#E7E1D2] shadow-[0_30px_60px_-30px_rgba(0,0,0,.6)]"
               imgClassName="h-auto w-full transition duration-300 group-hover:scale-[1.02]"
+              transitionName={imageTransitionName}
             />
           </div>
         )}

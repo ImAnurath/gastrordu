@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import type { Event, News, Page } from '@/payload-types'
 import { heroFull, image } from '@/blocks/__tests__/fixtures'
@@ -28,6 +28,7 @@ vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
   notFound: nav.notFound,
   permanentRedirect: nav.permanentRedirect,
+  useSearchParams: () => new URLSearchParams(),
 }))
 
 const headers = vi.hoisted(() => ({ draftMode: vi.fn(async () => ({ isEnabled: false })) }))
@@ -250,5 +251,78 @@ describe('old slug URLs (redirects collection)', () => {
     cms.findRedirect.mockResolvedValue('/yeni-adres')
     await expect(page(params('eski'))).rejects.toThrow('NEXT_NOT_FOUND')
     expect(cms.findRedirect).not.toHaveBeenCalled()
+  })
+})
+
+describe('page transitions', () => {
+  const seen: Record<string, unknown>[] = []
+  const event = {
+    id: 5,
+    title: 'Şenlik',
+    slug: 'senlik',
+    startDate: '2026-07-30T09:00:00.000Z',
+    endDate: '2026-07-31T09:00:00.000Z',
+    coverImage: image(4),
+    layout: [],
+  } as unknown as Event
+  const item = { id: 3, title: 'Haber', slug: 'haber', date: '2026-07-13T09:00:00.000Z', coverImage: image(2) } as unknown as News
+
+  beforeEach(() => {
+    seen.length = 0
+    vi.resetModules()
+    vi.doMock('react', async (importOriginal) => ({
+      ...(await importOriginal<typeof import('react')>()),
+      ViewTransition: ({ children, ...props }: { children: React.ReactNode }) => {
+        seen.push(props)
+        return children
+      },
+    }))
+  })
+  afterEach(() => vi.doUnmock('react'))
+
+  it('every page fades as one piece', async () => {
+    cms.getPageBySlug.mockResolvedValue(null)
+    cms.listEvents.mockResolvedValue([])
+    cms.listNews.mockResolvedValue([])
+    cms.getEventBySlug.mockResolvedValue(event)
+    cms.getNewsBySlug.mockResolvedValue(item)
+    cms.getGalleryImages.mockResolvedValue([])
+    const pages = [
+      (await import('../page')).default(),
+      (await import('../etkinlikler/page')).default(),
+      (await import('../haberler/page')).default(),
+      (await import('../etkinlikler/[slug]/page')).default(params('senlik')),
+      (await import('../haberler/[slug]/page')).default(params('haber')),
+      (await import('../arama/page')).default(),
+    ]
+    for (const page of pages) {
+      seen.length = 0
+      const { unmount } = render(await page)
+      expect(seen[0]).toEqual({ enter: 'page-enter', exit: 'page-exit', default: 'none' })
+      unmount()
+    }
+  })
+
+  it('a list cover and its detail page share a name', async () => {
+    cms.listEvents.mockResolvedValueOnce([event]).mockResolvedValueOnce([])
+    cms.listNews.mockResolvedValue([item])
+    for (const [page, name] of [
+      [(await import('../etkinlikler/page')).default, 'event-cover-5'],
+      [(await import('../haberler/page')).default, 'news-cover-3'],
+    ] as const) {
+      seen.length = 0
+      render(await page())
+      expect(seen.filter((p) => p.name)).toEqual([{ name, share: 'cover-morph', default: 'none' }])
+    }
+    cms.getEventBySlug.mockResolvedValue(event)
+    cms.getNewsBySlug.mockResolvedValue(item)
+    for (const [page, name] of [
+      [(await import('../etkinlikler/[slug]/page')).default(params('senlik')), 'event-cover-5'],
+      [(await import('../haberler/[slug]/page')).default(params('haber')), 'news-cover-3'],
+    ] as const) {
+      seen.length = 0
+      render(await page)
+      expect(seen.filter((p) => p.name)).toEqual([{ name, share: 'cover-morph', default: 'none' }])
+    }
   })
 })

@@ -2,6 +2,7 @@ import Link from 'next/link'
 import type { News } from '@/payload-types'
 import { formatDateTR } from '@/lib/format'
 import { BlurImage } from '@/components/BlurImage'
+import { CoverTransition } from '@/components/PageTransition'
 import { mediaAlt, mediaBlur, mediaPosition, mediaUrl } from '@/lib/media'
 
 /** `limit` 0/empty = all. Cards without a cover simply omit the image. */
@@ -10,11 +11,14 @@ export function NewsListView({
   news,
   limit,
   showMoreLink,
+  morph = false,
 }: {
   title?: string | null
   news: News[]
   limit?: number | null
   showMoreLink?: boolean | null
+  /** Name the covers so they move to the article. Only the archive: on block pages one item can be listed twice. */
+  morph?: boolean
 }) {
   const items = limit && limit > 0 ? news.slice(0, limit) : news
   if (items.length === 0) return null
@@ -33,14 +37,16 @@ export function NewsListView({
               className="overflow-hidden rounded-2xl border border-[#E4DDC9] bg-[#FCFBF6] transition hover:-translate-y-[3px] hover:shadow-[0_18px_34px_-22px_rgba(22,38,63,.45)]"
             >
               {src && (
-                <BlurImage
-                  src={src}
-                  alt={mediaAlt(n.coverImage)}
-                  blur={mediaBlur(n.coverImage)}
-                  position={mediaPosition(n.coverImage)}
-                  className="aspect-[16/10] w-full"
-                  imgClassName="h-full w-full object-cover"
-                />
+                <CoverTransition name={morph ? `news-cover-${n.id}` : undefined}>
+                  <BlurImage
+                    src={src}
+                    alt={mediaAlt(n.coverImage)}
+                    blur={mediaBlur(n.coverImage)}
+                    position={mediaPosition(n.coverImage)}
+                    className="aspect-[16/10] w-full"
+                    imgClassName="h-full w-full object-cover"
+                  />
+                </CoverTransition>
               )}
               <div className="px-[26px] py-[24px]">
                 <div className="mb-2 font-heading text-[13px] font-bold uppercase tracking-[0.1em] text-blue-deep">

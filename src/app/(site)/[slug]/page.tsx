@@ -3,6 +3,7 @@ import { notFound, permanentRedirect } from 'next/navigation'
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { PageHeader } from '@/components/PageHeader'
 import { findRedirect, getGalleryImages, getPageBySlug, listAllSlugs } from '@/lib/cms'
+import { PageTransition } from '@/components/PageTransition'
 import { docPath } from '@/lib/preview'
 import { ogImagePath } from '@/lib/og'
 import { isDraftRequest, metadataFor } from '@/lib/route-helpers'
@@ -52,11 +53,11 @@ export default async function CmsPage({ params }: Props) {
   const galleryImages = await getGalleryImages(blocks)
 
   return (
-    <>
+    <PageTransition>
       {!startsWithHero && (
         <PageHeader title={page.title} subtitle={page.subtitle} image={page.headerImage} crumbs={[{ label: page.title }]} />
       )}
       <RenderBlocks blocks={blocks} galleryImages={galleryImages} />
-    </>
+    </PageTransition>
   )
 }

@@ -11,6 +11,7 @@ import { formatDateTR } from '@/lib/format'
 import { mediaAlt, mediaBlur, mediaUrl } from '@/lib/media'
 import { docPath } from '@/lib/preview'
 import { ogImagePath } from '@/lib/og'
+import { PageTransition } from '@/components/PageTransition'
 import { isDraftRequest, metadataFor } from '@/lib/route-helpers'
 import { siteUrl } from '@/lib/site-url'
 import type { LinkValue } from '@/payload/fields/link'
@@ -57,7 +58,7 @@ export default async function NewsArticle({ params }: Props) {
   const related = typeof item.relatedEvent === 'object' && item.relatedEvent?.slug ? item.relatedEvent : null
 
   return (
-    <>
+    <PageTransition>
       <PageHeader
         title={item.title}
         meta={[formatDateTR(item.date)]}
@@ -95,12 +96,13 @@ export default async function NewsArticle({ params }: Props) {
               src={mediaUrl(item.coverImage) ?? cover}
               alt={mediaAlt(item.coverImage)}
               blur={mediaBlur(item.coverImage)}
+              transitionName={`news-cover-${item.id}`}
               triggerClassName="group relative block w-full max-w-[440px] cursor-zoom-in overflow-hidden rounded-[18px] shadow-[0_30px_60px_-30px_rgba(22,38,63,.4)]"
               imgClassName="h-auto w-full transition duration-300 group-hover:scale-[1.02]"
             />
           </div>
         )}
       </section>
-    </>
+    </PageTransition>
   )
 }

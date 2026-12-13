@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { getGalleryImages, getPageBySlug } from '@/lib/cms'
+import { PageTransition } from '@/components/PageTransition'
 import { ogImagePath } from '@/lib/og'
 import { isDraftRequest, metadataFor } from '@/lib/route-helpers'
 
@@ -23,15 +24,21 @@ export default async function Home() {
 
   if (!page) {
     return (
-      <section className="mx-auto max-w-[1440px] px-7 py-[clamp(72px,10vw,140px)] text-center">
-        <h1 className="m-0 font-heading text-[clamp(30px,4vw,46px)] font-extrabold text-navy">Sitemiz hazırlanıyor</h1>
-        <p className="mx-auto mt-4 max-w-[560px] font-body text-lg text-[#5A6B7E]">
-          Ana sayfa içeriği yakında burada olacak. Lütfen kısa bir süre sonra tekrar ziyaret edin.
-        </p>
-      </section>
+      <PageTransition>
+        <section className="mx-auto max-w-[1440px] px-7 py-[clamp(72px,10vw,140px)] text-center">
+          <h1 className="m-0 font-heading text-[clamp(30px,4vw,46px)] font-extrabold text-navy">Sitemiz hazırlanıyor</h1>
+          <p className="mx-auto mt-4 max-w-[560px] font-body text-lg text-[#5A6B7E]">
+            Ana sayfa içeriği yakında burada olacak. Lütfen kısa bir süre sonra tekrar ziyaret edin.
+          </p>
+        </section>
+      </PageTransition>
     )
   }
 
   const galleryImages = await getGalleryImages(page.layout)
-  return <RenderBlocks blocks={page.layout} galleryImages={galleryImages} />
+  return (
+    <PageTransition>
+      <RenderBlocks blocks={page.layout} galleryImages={galleryImages} />
+    </PageTransition>
+  )
 }

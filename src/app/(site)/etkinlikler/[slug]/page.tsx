@@ -7,6 +7,7 @@ import { ShareButtons } from '@/components/ShareButtons'
 import { findRedirect, getEventBySlug, getGalleryImages, listAllSlugs } from '@/lib/cms'
 import { formatDateRangeTR } from '@/lib/format'
 import { ogImagePath } from '@/lib/og'
+import { PageTransition } from '@/components/PageTransition'
 import { docPath } from '@/lib/preview'
 import { isDraftRequest, metadataFor } from '@/lib/route-helpers'
 import { siteUrl } from '@/lib/site-url'
@@ -50,7 +51,7 @@ export default async function EventPage({ params }: Props) {
   const showProgram = !!event.program?.length && !anchorTaken
 
   return (
-    <>
+    <PageTransition>
       <PageHeader
         title={event.title}
         subtitle={event.motto}
@@ -59,6 +60,7 @@ export default async function EventPage({ params }: Props) {
           event.venue && `📍 ${event.venue}`,
         ]}
         image={event.coverImage}
+        imageTransitionName={`event-cover-${event.id}`}
         actions={<ShareButtons url={`${siteUrl()}${docPath('events', event.slug)}`} title={event.title} />}
         crumbs={[{ label: 'Etkinlikler', href: '/etkinlikler' }]}
       />
@@ -73,6 +75,6 @@ export default async function EventPage({ params }: Props) {
         </section>
       )}
       <RenderBlocks blocks={blocks.slice(1)} galleryImages={galleryImages} currentEvent={event} />
-    </>
+    </PageTransition>
   )
 }

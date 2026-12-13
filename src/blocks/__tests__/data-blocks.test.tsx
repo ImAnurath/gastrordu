@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest'
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import type { Announcement, Document, Event, GiProduct, News, SiteSetting } from '@/payload-types'
 import { EventsListView } from '../eventsList/View'
@@ -321,5 +321,46 @@ describe('contactMap', () => {
   it('omits an unsafe web link', () => {
     render(<ContactMapView showContact contact={{ ...contact, web: 'javascript:alert(1)' }} />)
     expect(document.querySelector('a[href^="javascript"]')).toBeNull()
+  })
+})
+
+describe('cover photo morph names', () => {
+  const names: string[] = []
+  const now = new Date('2026-06-10T12:00:00+03:00')
+  const event = ev(7, 'Şenlik', '2026-07-30T12:00:00.000Z', '2026-07-31T12:00:00.000Z', { coverImage: image(1) })
+  const item = { id: 4, slug: 'h', title: 'Haber', date: '2026-07-11T12:00:00.000Z', coverImage: image(2) } as News
+  let Events: typeof EventsListView
+  let NewsList: typeof NewsListView
+
+  beforeEach(async () => {
+    names.length = 0
+    vi.resetModules()
+    vi.doMock('react', async (importOriginal) => ({
+      ...(await importOriginal<typeof import('react')>()),
+      ViewTransition: ({ children, name }: { children: React.ReactNode; name?: string }) => {
+        if (name) names.push(name)
+        return children
+      },
+    }))
+    Events = (await import('../eventsList/View')).EventsListView
+    NewsList = (await import('../newsList/View')).NewsListView
+  })
+  afterEach(() => vi.doUnmock('react'))
+
+  it('block pages name nothing, so the same event listed twice is safe', () => {
+    render(<Events mode="upcoming" events={[event, event]} now={now} />)
+    render(<NewsList news={[item, item]} />)
+    expect(names).toEqual([])
+  })
+
+  it('the archives name each cover like its detail page does', () => {
+    render(<Events mode="all" morph events={[event]} now={now} />)
+    render(<NewsList morph news={[item]} />)
+    expect(names).toEqual(['event-cover-7', 'news-cover-4'])
+  })
+
+  it('a card without a cover names nothing', () => {
+    render(<Events mode="upcoming" morph events={[ev(8, 'Kapaksız', '2026-07-30T12:00:00.000Z', '2026-07-31T12:00:00.000Z')]} now={now} />)
+    expect(names).toEqual([])
   })
 })
