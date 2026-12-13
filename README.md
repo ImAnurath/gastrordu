@@ -107,6 +107,13 @@ The public site installs a Serwist service worker (`src/app/sw.ts`, served at `/
 
 **At go-live:** add a CORS rule on the R2 bucket allowing `GET` from the site's domain (otherwise R2 photos still show but aren't saved for offline), and check the worker on the first Vercel preview.
 
+## Search, focal point, deadline label
+
+- **Search** (`/arama`): the browser downloads one list of published events and news (`/arama-indeks.json`, built by `src/lib/search.ts`) and filters it on the device, so it also works offline from a saved page. Turkish letters and accents are ignored. The list is rebuilt whenever content is published, changed or unpublished.
+- **Focal point:** set in the media screen ("Kırp" / odak noktası). Every cropped photo on the site keeps that point in view.
+- **Deadline label:** an announcement with a deadline and no label of its own shows "Son gün …", "Yarın son gün" or "Bugün son gün" (Istanbul time). Text typed by an editor always wins.
+- **Page transitions** use React's `ViewTransition` (`src/components/PageTransition.tsx`) and are off for visitors who prefer reduced motion.
+
 ## Launch open items
 
 - Real **logo** and brand assets
