@@ -45,7 +45,8 @@ export function SearchView() {
   }, [addressQ])
 
   const fetchIndex = useCallback(() => {
-    fetch('/arama-indeks.json')
+    // The answer may be kept for long (stale-while-revalidate): ask the server whether it is still current.
+    fetch('/arama-indeks.json', { cache: 'no-cache' })
       .then((res) => {
         if (!res.ok) throw new Error(String(res.status))
         return res.json() as Promise<{ entries: SearchEntry[] }>

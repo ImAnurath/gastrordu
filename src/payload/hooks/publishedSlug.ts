@@ -19,7 +19,7 @@ export const isSlugCollection = (collection: string): collection is SlugCollecti
  * publish it is also the newest published entry and is skipped here. A draft save writes
  * a draft `latest` row, so the newest published entry is the previous publish.
  * Caveat: `maxPerDoc` prunes old versions, so after 50+ draft saves the previous publish
- * may be gone (returns null: no redirect, no old-path revalidation).
+ * may be gone (returns null: no redirect).
  */
 export const lastPublishedSlug = async (
   payload: Payload,

@@ -128,6 +128,11 @@ describe('SearchView', () => {
     expect(await screen.findByRole('link', { name: /Fındık hasadı/ })).toBeInTheDocument()
   })
 
+  it('asks the server again instead of using a copy the browser kept', async () => {
+    render(<SearchView />)
+    await waitFor(() => expect(fetch).toHaveBeenCalledWith('/arama-indeks.json', { cache: 'no-cache' }))
+  })
+
   it('does not lose letters or a trailing space when the address catches up late', async () => {
     const { rerender } = render(<SearchView />)
     await waitFor(() => expect(fetch).toHaveBeenCalled())

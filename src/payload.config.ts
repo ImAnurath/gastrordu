@@ -20,10 +20,8 @@ import { Media } from './payload/collections/Media'
 import { Users } from './payload/collections/Users'
 import { requireEnv, shouldPushSchema } from './payload/env'
 import { trOverrides } from './payload/i18n'
+import { publicFileURL } from './payload/publicFileURL'
 import { MAX_BYTES } from './payload/validation/uploads'
-
-const generateFileURL = ({ filename, prefix }: { filename: string; prefix?: string }) =>
-  `${process.env.R2_PUBLIC_URL}/${prefix ? `${prefix}/` : ''}${filename}`
 
 const isProd = process.env.NODE_ENV === 'production'
 
@@ -72,8 +70,8 @@ export default buildConfig({
       enabled: Boolean(process.env.R2_BUCKET),
       clientUploads: true,
       collections: {
-        media: { disablePayloadAccessControl: true, generateFileURL },
-        documents: { disablePayloadAccessControl: true, generateFileURL },
+        media: { disablePayloadAccessControl: true, generateFileURL: publicFileURL },
+        documents: { disablePayloadAccessControl: true, generateFileURL: publicFileURL },
       },
       bucket: process.env.R2_BUCKET ?? '',
       config: {

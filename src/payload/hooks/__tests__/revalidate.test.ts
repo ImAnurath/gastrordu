@@ -1,21 +1,33 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { revalidatePath, findVersions } = vi.hoisted(() => ({ revalidatePath: vi.fn(), findVersions: vi.fn() }))
+const { revalidatePath, findOne } = vi.hoisted(() => ({ revalidatePath: vi.fn(), findOne: vi.fn() }))
 vi.mock('next/cache', () => ({ revalidatePath }))
 
 import { pathsFor, revalidateCollection, revalidateGlobal } from '../revalidate'
 
 type AnyArgs = Record<string, unknown>
-const req = { payload: { findVersions } }
+const req = { payload: { db: { findOne } } }
 const callChange = (collection: string, args: AnyArgs) =>
   (revalidateCollection(collection).afterChange as unknown as (a: AnyArgs) => Promise<unknown>)({
     context: {},
     req,
     ...args,
   })
-/** The last published version before the one just written (`latest: true`). */
-const lastPublished = (slug: string) =>
-  findVersions.mockResolvedValue({ docs: [{ latest: false, version: { slug, _status: 'published' } }] })
+type Row = { id: number; slug?: string; _status: 'draft' | 'published' }
+/** The public rows by id; a draft saved next to a live document leaves its row alone. */
+const rows = new Map<number, Row>()
+/** One write through both hooks, as Payload runs them. `previousDoc` is the latest version, maybe a draft. */
+const write = async (
+  collection: string,
+  { doc, previousDoc, draft = false, context = {} }: { doc: Row; previousDoc?: Row; draft?: boolean; context?: AnyArgs },
+) => {
+  const hooks = revalidateCollection(collection)
+  const before = hooks.beforeChange as unknown as (a: AnyArgs) => Promise<unknown>
+  const args = { collection: { slug: collection }, context, req, operation: previousDoc ? 'update' : 'create' }
+  await before({ ...args, data: doc, originalDoc: previousDoc })
+  if (!draft) rows.set(doc.id, doc)
+  await callChange(collection, { ...args, doc, previousDoc })
+}
 const callDelete = (collection: string, args: AnyArgs) =>
   (revalidateCollection(collection).afterDelete as unknown as (a: AnyArgs) => unknown)({ context: {}, ...args })
 
@@ -44,8 +56,9 @@ describe('pathsFor', () => {
 describe('revalidateCollection', () => {
   beforeEach(() => {
     revalidatePath.mockReset()
-    findVersions.mockReset()
-    findVersions.mockResolvedValue({ docs: [] })
+    rows.clear()
+    findOne.mockReset()
+    findOne.mockImplementation(async ({ where }: { where: { id: { equals: number } } }) => rows.get(where.id.equals) ?? null)
   })
 
   it('revalidates the literal paths of a published page', async () => {
@@ -71,29 +84,68 @@ describe('revalidateCollection', () => {
   })
 
   it('also revalidates the last published slug (and every page, for links) when the slug changed', async () => {
-    lastPublished('eski')
-    await callChange('pages', { doc: { id: 1, slug: 'yeni', _status: 'published' }, previousDoc: { slug: 'eski', _status: 'published' } })
-    expect(findVersions).toHaveBeenCalledWith(expect.objectContaining({ collection: 'pages', req }))
+    rows.set(1, { id: 1, slug: 'eski', _status: 'published' })
+    await write('pages', { doc: { id: 1, slug: 'yeni', _status: 'published' }, previousDoc: { id: 1, slug: 'eski', _status: 'published' } })
+    expect(findOne).toHaveBeenCalledWith(expect.objectContaining({ collection: 'pages', req }))
     expect(revalidatePath).toHaveBeenCalledWith('/yeni')
     expect(revalidatePath).toHaveBeenCalledWith('/eski')
     expect(revalidatePath).toHaveBeenCalledWith('/', 'layout')
   })
 
   // previousDoc is the latest version, which may be a draft with the new slug already.
-  it('compares against the last published slug, not a draft previousDoc', async () => {
-    lastPublished('eski')
-    await callChange('events', { doc: { id: 1, slug: 'yeni', _status: 'published' }, previousDoc: { slug: 'yeni', _status: 'draft' } })
+  it('compares against the live slug, not a draft previousDoc', async () => {
+    rows.set(1, { id: 1, slug: 'eski', _status: 'published' })
+    await write('events', { doc: { id: 1, slug: 'yeni', _status: 'published' }, previousDoc: { id: 1, slug: 'yeni', _status: 'draft' } })
     expect(revalidatePath).toHaveBeenCalledWith('/etkinlikler/eski')
   })
 
-  it('non-slug collections never look up versions', async () => {
-    await callChange('media', { doc: { id: 1 }, previousDoc: {} })
-    expect(findVersions).not.toHaveBeenCalled()
+  it('skips draft saves of a never-published doc', async () => {
+    const taslak: Row = { id: 1, slug: 'taslak', _status: 'draft' }
+    await write('pages', { doc: taslak })
+    await write('pages', { doc: taslak, previousDoc: taslak, draft: true })
+    expect(revalidatePath).not.toHaveBeenCalled()
   })
 
-  it('skips draft saves of a never-published doc', async () => {
-    await callChange('pages', { doc: { slug: 'taslak', _status: 'draft' }, previousDoc: { slug: 'taslak', _status: 'draft' } })
-    expect(revalidatePath).not.toHaveBeenCalled()
+  it.each(['pages', 'events', 'news', 'announcements', 'gi-products'])('%s: unpublishing a live doc refreshes the site', async (c) => {
+    const live: Row = { id: 1, slug: 'x', _status: 'published' }
+    rows.set(1, live)
+    await write(c, { doc: { ...live, _status: 'draft' }, previousDoc: live })
+    expect(revalidatePath).toHaveBeenCalledWith('/', 'layout')
+  })
+
+  // previousDoc is the saved draft here, so it says nothing about the live page.
+  it.each(['pages', 'events', 'news', 'announcements', 'gi-products'])('%s: live, then a draft, then unpublish refreshes the site', async (c) => {
+    const live: Row = { id: 1, slug: 'x', _status: 'published' }
+    const draft: Row = { ...live, _status: 'draft' }
+    rows.set(1, live)
+    await write(c, { doc: draft, previousDoc: live, draft: true })
+    expect(revalidatePath).not.toHaveBeenCalled() // the live page did not change
+    await write(c, { doc: draft, previousDoc: draft })
+    expect(revalidatePath).toHaveBeenCalledWith('/', 'layout')
+  })
+
+  it('unpublishing after a draft changed the slug refreshes the address that was live', async () => {
+    const draft: Row = { id: 1, slug: 'yeni', _status: 'draft' }
+    rows.set(1, { id: 1, slug: 'eski', _status: 'published' })
+    await write('news', { doc: draft, previousDoc: draft })
+    expect(revalidatePath).toHaveBeenCalledWith('/haberler/eski')
+    expect(revalidatePath).toHaveBeenCalledWith('/arama-indeks.json')
+    expect(revalidatePath).toHaveBeenCalledWith('/sitemap.xml')
+  })
+
+  // Payload runs a bulk update side by side, with one context for every document.
+  it('bulk unpublish: each document is judged on its own', async () => {
+    const context = {}
+    const one: Row = { id: 1, slug: 'yayinda', _status: 'draft' }
+    const two: Row = { id: 2, slug: 'hic-yayinlanmadi', _status: 'draft' }
+    rows.set(1, { ...one, _status: 'published' })
+    rows.set(2, two)
+    await Promise.all([
+      write('news', { doc: one, previousDoc: one, context }),
+      write('news', { doc: two, previousDoc: two, context }),
+    ])
+    expect(revalidatePath).toHaveBeenCalledWith('/haberler/yayinda')
+    expect(revalidatePath).not.toHaveBeenCalledWith('/haberler/hic-yayinlanmadi')
   })
 
   it('skips everything when context.disableRevalidate is set (seed)', async () => {
@@ -126,7 +178,9 @@ describe('revalidateCollection', () => {
   })
 
   it('unpublishing a news item revalidates the search index', async () => {
-    await callChange('news', { doc: { slug: 'x', _status: 'draft' }, previousDoc: { slug: 'x', _status: 'published' } })
+    const live: Row = { id: 1, slug: 'x', _status: 'published' }
+    rows.set(1, live)
+    await write('news', { doc: { ...live, _status: 'draft' }, previousDoc: live })
     expect(revalidatePath).toHaveBeenCalledWith('/arama-indeks.json')
   })
 

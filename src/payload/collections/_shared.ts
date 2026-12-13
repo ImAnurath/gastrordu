@@ -21,7 +21,7 @@ export const contentVersions: CollectionConfig['versions'] = { drafts: true, max
 export const contentHooks = (collection: string): CollectionConfig['hooks'] => {
   const revalidate = revalidateCollection(collection)
   return {
-    beforeChange: [setUpdatedBy],
+    beforeChange: [setUpdatedBy, revalidate.beforeChange],
     afterChange: [revalidate.afterChange, ...(isSlugCollection(collection) ? [slugRedirects(collection)] : [])],
     afterDelete: [revalidate.afterDelete],
   }

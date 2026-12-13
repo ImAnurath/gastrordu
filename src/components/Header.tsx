@@ -22,6 +22,14 @@ export function Header({ siteName, logoUrl, menu, topBar }: HeaderProps) {
   const [brand1, brand2] = brandLines(siteName)
   const showTopBar = !!topBar && (!!topBar.text || topBar.socials.length > 0)
   const [menuOpen, setMenuOpen] = useState(false)
+  const closeMenu = () => setMenuOpen(false)
+
+  // The header outlives a navigation: an open menu would cover the new page.
+  const [menuPath, setMenuPath] = useState(pathname)
+  if (menuPath !== pathname) {
+    setMenuPath(pathname)
+    setMenuOpen(false)
+  }
 
   // Scroll state
   const [scrolled, setScrolled] = useState(false)
@@ -72,7 +80,7 @@ export function Header({ siteName, logoUrl, menu, topBar }: HeaderProps) {
         }}
       >
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-7 py-[13px] min-[400px]:gap-5 max-[359px]:px-4">
-          <Link href="/" className="flex items-center gap-[13px] no-underline">
+          <Link href="/" onClick={closeMenu} className="flex items-center gap-[13px] no-underline">
             {logoUrl && (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={logoUrl} alt={`${siteName} logosu`} width={44} height={44} className="h-11 w-11 flex-none object-contain" />
@@ -107,6 +115,7 @@ export function Header({ siteName, logoUrl, menu, topBar }: HeaderProps) {
           <div className="flex items-center gap-2">
             <Link
               href="/arama"
+              onClick={closeMenu}
               aria-label="Sitede ara"
               aria-current={isActive(pathname, '/arama') ? 'page' : undefined}
               className={`flex h-11 w-11 items-center justify-center rounded-xl no-underline ${
@@ -155,7 +164,7 @@ export function Header({ siteName, logoUrl, menu, topBar }: HeaderProps) {
                 key={it.href}
                 href={it.href}
                 aria-current={on ? 'page' : undefined}
-                onClick={() => setMenuOpen(false)}
+                onClick={closeMenu}
                 className={`border-b border-[#E4DDC9] py-3 no-underline ${
                   on ? 'font-bold text-coral-deep' : 'font-semibold text-[#2E4159]'
                 }`}

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { createEvent, fireEvent, render, screen } from '@testing-library/react'
 
 const nav = vi.hoisted(() => ({ usePathname: vi.fn(() => '/') }))
 vi.mock('next/navigation', () => nav)
@@ -86,5 +86,40 @@ describe('Header', () => {
     const menuNav = Array.from(container.querySelectorAll('nav')).find((n) => n.className.includes('lg:hidden'))!
     expect(menuNav.className).toContain('absolute')
     expect(menuNav.className).toContain('top-full')
+  })
+
+  describe('open phone menu', () => {
+    const toggle = () => screen.getByRole('button', { name: 'Menü' })
+    const openMenu = () => {
+      fireEvent.click(toggle())
+      expect(toggle()).toHaveAttribute('aria-expanded', 'true')
+    }
+    /** jsdom cannot follow links. */
+    const tap = (el: HTMLElement) => {
+      const click = createEvent.click(el)
+      click.preventDefault()
+      fireEvent(el, click)
+    }
+
+    it.each([
+      ['the magnifier', 'Sitede ara'],
+      ['the logo', /Ordu Gastronomi Festivali logosu/],
+    ])('closes on %s, also when that page is already open', (_, name) => {
+      render(<Header {...base} />)
+      openMenu()
+      tap(screen.getByRole('link', { name }))
+      expect(toggle()).toHaveAttribute('aria-expanded', 'false')
+    })
+
+    it('closes when the path changes, and stays closed on the way back', () => {
+      const { rerender } = render(<Header {...base} />)
+      openMenu()
+      nav.usePathname.mockReturnValue('/haberler')
+      rerender(<Header {...base} />)
+      expect(toggle()).toHaveAttribute('aria-expanded', 'false')
+      nav.usePathname.mockReturnValue('/')
+      rerender(<Header {...base} />)
+      expect(toggle()).toHaveAttribute('aria-expanded', 'false')
+    })
   })
 })

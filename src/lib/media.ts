@@ -12,6 +12,9 @@ export const mediaUrl = (m: MediaRef, size?: MediaSize): string | null => {
   return sized || m.url || null
 }
 
+/** A space or a comma ends a URL inside `srcset`. Nothing else is touched, so an encoded URL stays as it is. */
+const srcSetURL = (url: string) => url.replace(/[\s,]/g, (ch) => encodeURIComponent(ch))
+
 /** `srcset` from the stored sizes and their real widths; undefined when there is nothing to choose between. */
 export const mediaSrcSet = (m: MediaRef): string | undefined => {
   if (!isMedia(m)) return undefined
@@ -25,7 +28,7 @@ export const mediaSrcSet = (m: MediaRef): string | undefined => {
   if (found.length < 2) return undefined
   return found
     .sort((a, b) => a.width - b.width)
-    .map((f) => `${f.url} ${f.width}w`)
+    .map((f) => `${srcSetURL(f.url)} ${f.width}w`)
     .join(', ')
 }
 

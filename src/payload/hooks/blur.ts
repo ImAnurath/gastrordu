@@ -1,5 +1,6 @@
 import sharp from 'sharp'
 import type { CollectionBeforeChangeHook } from 'payload'
+import { publicFileURL } from '../publicFileURL'
 
 /** 16 px wide, WebP q40: a few hundred bytes, stored inline as a data URL. */
 export async function makeBlurDataURL(input: Buffer): Promise<string> {
@@ -9,9 +10,8 @@ export async function makeBlurDataURL(input: Buffer): Promise<string> {
 
 /** Bytes of an image that was uploaded straight to R2 (client uploads): fetched from its public URL. */
 export async function fetchPublicFile(filename: string): Promise<Buffer | null> {
-  const base = process.env.R2_PUBLIC_URL
-  if (!base) return null
-  const res = await fetch(`${base}/${filename}`, { signal: AbortSignal.timeout(5000) })
+  if (!process.env.R2_PUBLIC_URL) return null
+  const res = await fetch(publicFileURL({ filename }), { signal: AbortSignal.timeout(5000) })
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   return Buffer.from(await res.arrayBuffer())
 }

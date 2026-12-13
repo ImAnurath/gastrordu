@@ -76,6 +76,20 @@ describe('mediaSrcSet', () => {
   })
 })
 
+describe('mediaSrcSet with awkward file names', () => {
+  const two = (a: string, b: string) => mediaSrcSet(photo({ sizes: { thumbnail: size(a, 400), hero: size(b, 1920) } }))
+
+  it('encodes spaces and commas, which would split the list', () => {
+    expect(two('https://r2.example/Ordu, Altınordu sahili-400.webp', '/WhatsApp Image 2026-07-01-1920.webp')).toBe(
+      'https://r2.example/Ordu%2C%20Altınordu%20sahili-400.webp 400w, /WhatsApp%20Image%202026-07-01-1920.webp 1920w',
+    )
+  })
+
+  it('does not encode an encoded URL again', () => {
+    expect(two('/Ordu%2C%20%C5%9Eenlik%20%231%20%2550-400.webp', '/b.webp')).toBe('/Ordu%2C%20%C5%9Eenlik%20%231%20%2550-400.webp 400w, /b.webp 1920w')
+  })
+})
+
 describe('mediaDims', () => {
   it('is the original size', () => {
     expect(mediaDims(photo())).toEqual({ width: 4000, height: 3000 })
