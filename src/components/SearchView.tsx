@@ -47,12 +47,15 @@ export function SearchView() {
   }, [addressQ])
 
   const fetchIndex = useCallback(() => {
-    // The answer may be kept for long (stale-while-revalidate): ask the server whether it is still current.
-    fetch('/arama-indeks.json', { cache: 'no-cache' })
-      .then((res) => {
-        if (!res.ok) throw new Error(String(res.status))
-        return res.json() as Promise<{ entries: SearchEntry[] }>
-      })
+    const read = async (cache: RequestCache) => {
+      const res = await fetch('/arama-indeks.json', { cache })
+      if (!res.ok) throw new Error(String(res.status))
+      return (await res.json()) as { entries: SearchEntry[] }
+    }
+    // The browser may keep the answer for long (stale-while-revalidate), so ask the server whether
+    // it is still current. Without a connection the kept copy is better than no search.
+    read('no-cache')
+      .catch(() => read('force-cache'))
       .then((data) => setLoad({ state: 'ready', entries: data.entries.map(foldEntry) }))
       .catch(() => setLoad({ state: 'error' }))
   }, [])

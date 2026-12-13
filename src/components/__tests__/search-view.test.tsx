@@ -79,13 +79,13 @@ describe('SearchView', () => {
 
   it('shows an error and fetches again on "Tekrar dene"', async () => {
     nav.q = 'pide'
-    const fetchMock = vi.fn().mockRejectedValueOnce(new Error('offline')).mockImplementation(okFetch())
+    const fetchMock = vi.fn().mockRejectedValueOnce(new Error('offline')).mockRejectedValueOnce(new Error('nothing kept')).mockImplementation(okFetch())
     vi.stubGlobal('fetch', fetchMock)
     render(<SearchView />)
     expect(await screen.findByText('Arama şu an çalışmıyor. İnternet bağlantınızı kontrol edip tekrar deneyin.')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Tekrar dene' }))
     expect(await screen.findByRole('link', { name: /Pide Yarışması/ })).toBeInTheDocument()
-    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(fetchMock).toHaveBeenCalledTimes(3)
   })
 
   it('treats a non-ok answer as a failure', async () => {
@@ -126,6 +126,18 @@ describe('SearchView', () => {
     rerender(<SearchView />)
     expect(box()).toHaveValue('findik')
     expect(await screen.findByRole('link', { name: /Fındık hasadı/ })).toBeInTheDocument()
+  })
+
+  it('uses the copy the browser kept when the server cannot be reached', async () => {
+    nav.q = 'pide'
+    const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => {
+      if (init?.cache !== 'force-cache') throw new TypeError('Failed to fetch')
+      return { ok: true, json: async () => ({ entries }) } as unknown as Response
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    render(<SearchView />)
+    expect(await screen.findByRole('link', { name: /Pide Yarışması/ })).toBeInTheDocument()
+    expect(fetchMock.mock.calls.map(([, init]) => init?.cache)).toEqual(['no-cache', 'force-cache'])
   })
 
   it('asks the server again instead of using a copy the browser kept', async () => {
