@@ -52,7 +52,7 @@ export function PageHeader({
           </nav>
           <h1 className="m-0 max-w-[900px] font-heading text-[clamp(34px,5vw,62px)] font-black leading-[1.02] text-cream">{title}</h1>
           {subtitle && (
-            <p className="mb-0 mt-5 max-w-[820px] font-script text-[clamp(24px,3.4vw,38px)] leading-tight text-blue">{subtitle}</p>
+            <p className="mb-0 mt-5 max-w-[820px] font-script text-[clamp(24px,3.4vw,38px)] font-semibold leading-tight text-blue">{subtitle}</p>
           )}
           {facts.length > 0 && (
             <div className="mt-6 flex flex-wrap gap-x-8 gap-y-2 font-heading text-[15px] font-semibold text-[#B8C2D4]">

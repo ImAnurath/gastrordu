@@ -86,7 +86,7 @@ export function Header({ siteName, logoUrl, menu, topBar }: HeaderProps) {
           </Link>
 
           {/* Desktop nav */}
-          <nav className="hidden items-center gap-[26px] font-heading text-[14.5px] font-semibold lg:flex">
+          <nav className="hidden items-center gap-[26px] font-heading text-[14.5px] font-semibold lg:ml-auto lg:flex">
             {menu.map((it) => {
               const on = isActive(pathname, it.href)
               return (

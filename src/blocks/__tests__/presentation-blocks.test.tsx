@@ -60,6 +60,18 @@ describe('hero', () => {
     expect(screen.getByRole('link', { name: 'Programı İncele' })).toHaveAttribute('href', 'https://example.com')
   })
 
+  it('tells the title its longest word, so the size can fit the column', () => {
+    const longest = (title: string) => {
+      const { container, unmount } = render(<HeroBlockComponent block={{ ...fx.heroFull, title } as BlockOf<'hero'>} />)
+      const value = container.querySelector('h1')?.style.getPropertyValue('--longest-word')
+      unmount()
+      return value
+    }
+    expect(longest('ORDU GASTRONOMİ')).toBe('10')
+    expect(longest('ORDU\nFINDIK ŞENLİĞİ\nHASAT')).toBe('7')
+    expect(longest('')).toBe('1')
+  })
+
   it('hero without image renders text-only', () => {
     const { container } = render(<HeroBlockComponent block={fx.heroNoImage} />)
     expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument()

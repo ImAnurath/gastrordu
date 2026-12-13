@@ -5,6 +5,7 @@ import { CmsLink } from '../CmsLink'
 
 export function ImageTextBlockComponent({ block }: { block: BlockOf<'imageText'> }) {
   const src = mediaUrl(block.image, 'card')
+  const srcSet = mediaSrcSet(block.image)
   const sand = block.background === 'sand'
   return (
     <div className={sand ? 'border-y border-[#DED6C0] bg-[#ECE6D6]' : 'bg-cream'}>
@@ -34,8 +35,8 @@ export function ImageTextBlockComponent({ block }: { block: BlockOf<'imageText'>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={src}
-                srcSet={mediaSrcSet(block.image)}
-                sizes="(min-width: 1440px) 640px, (min-width: 890px) 45vw, 92vw"
+                srcSet={srcSet}
+                sizes={srcSet ? '(min-width: 1440px) 640px, (min-width: 890px) 45vw, 92vw' : undefined}
                 {...mediaDims(block.image)}
                 alt={mediaAlt(block.image)}
                 loading="lazy"

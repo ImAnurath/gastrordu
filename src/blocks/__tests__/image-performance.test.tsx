@@ -95,6 +95,26 @@ describe('below the first screen', () => {
     const { container } = render(<CardGridBlockComponent block={{ ...fx.cardsImage, cards: [{ id: 'c', title: 'T', image: bare }] } as unknown as BlockOf<'cardGrid'>} />)
     const img = imgs(container)[0]
     expect(img).not.toHaveAttribute('srcset')
+    expect(img).not.toHaveAttribute('sizes')
     expect(img.outerHTML).not.toMatch(/null|undefined/)
+  })
+
+  it('image + text with no sizes has no sizes hint either', () => {
+    const bare = { id: 9, alt: 'x', url: '/media/bare.jpg', createdAt: '', updatedAt: '' }
+    const img = imgs(render(<ImageTextBlockComponent block={{ ...fx.imageTextNullImage, image: bare } as unknown as BlockOf<'imageText'>} />).container)[0]
+    expect(img).not.toHaveAttribute('srcset')
+    expect(img).not.toHaveAttribute('sizes')
+  })
+
+  it('the focal point survives next to a srcset', () => {
+    const at = { ...image(6), focalX: 30, focalY: 70 } as ReturnType<typeof image>
+    const cards = render(<CardGridBlockComponent block={{ ...fx.cardsImage, cards: [{ id: 'c', title: 'T', image: at }] } as unknown as BlockOf<'cardGrid'>} />)
+    const text = render(<ImageTextBlockComponent block={{ ...fx.imageTextNullImage, image: at } as BlockOf<'imageText'>} />)
+    const list = render(<NewsListView news={[{ ...news(7), coverImage: at } as News]} />)
+    for (const r of [cards, text, list]) {
+      const img = imgs(r.container)[0]
+      expect(img.getAttribute('srcset')).toContain('400w')
+      expect(img.style.objectPosition).toBe('30% 70%')
+    }
   })
 })

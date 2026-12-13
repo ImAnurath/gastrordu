@@ -5,7 +5,7 @@
 :root { color-scheme: light; }
 html { scroll-behavior: smooth; scroll-padding-top: 120px; }
 /* The sticky header is taller on narrow screens (the address wraps): keep anchored headings below it. */
-@media (max-width: 1023px) { html { scroll-padding-top: 150px; } }
+@media (max-width: 1023px) { html { scroll-padding-top: 170px; } }
 @media (max-width: 640px) { html { scroll-padding-top: 190px; } }
 body { margin: 0; background: #F4F0E5; color: #16263F; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 ::selection { background: #E9694E; color: #F4F0E5; }
