@@ -8,6 +8,13 @@ import { foldEntry, highlight, isSearchable, queryWords, searchFolded, snippet, 
 type Load = { state: 'loading' } | { state: 'error' } | { state: 'ready'; entries: FoldedEntry[] }
 
 const MAX_SHOWN = 50
+/**
+ * Safari throws after 100 address changes in 30 seconds, and Next repeats each of ours: one write
+ * a second at most stays below that however long the visitor types.
+ */
+const ADDRESS_DELAY = 1000
+/** On a weak signal, how long to wait for the server before using the kept list (as the worker does for pages). */
+const FRESH_TIMEOUT = 3000
 
 const KIND_LABEL = { event: 'Etkinlik', news: 'Haber' } as const
 
@@ -36,25 +43,33 @@ export function SearchView() {
   // The address text we last wrote ourselves; a different one means a link or Back changed it.
   const written = useRef(value.trim())
   const addressQ = params.get('q') ?? ''
+  const addressTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+
+  // A late write would put /arama?q=… on the page the visitor went to.
+  useEffect(() => () => clearTimeout(addressTimer.current), [])
 
   useEffect(() => {
     // useSearchParams lags behind fast typing: only a value that matches the real address and
     // is not ours is a navigation, and only then does the box follow it.
     const now = new URLSearchParams(window.location.search).get('q') ?? ''
     if (addressQ !== now || addressQ === written.current) return
+    clearTimeout(addressTimer.current)
     written.current = addressQ
     setValue(addressQ)
   }, [addressQ])
 
   const fetchIndex = useCallback(() => {
-    const read = async (cache: RequestCache) => {
-      const res = await fetch('/arama-indeks.json', { cache })
+    const read = async (cache: RequestCache, signal?: AbortSignal) => {
+      const res = await fetch('/arama-indeks.json', { cache, signal })
       if (!res.ok) throw new Error(String(res.status))
       return (await res.json()) as { entries: SearchEntry[] }
     }
     // The browser may keep the answer for long (stale-while-revalidate), so ask the server whether
-    // it is still current. Without a connection the kept copy is better than no search.
-    read('no-cache')
+    // it is still current. Without an answer the kept copy is better than no search.
+    const fresh = new AbortController()
+    const timer = setTimeout(() => fresh.abort(), FRESH_TIMEOUT)
+    read('no-cache', fresh.signal)
+      .finally(() => clearTimeout(timer))
       .catch(() => read('force-cache'))
       .then((data) => setLoad({ state: 'ready', entries: data.entries.map(foldEntry) }))
       .catch(() => setLoad({ state: 'error' }))
@@ -72,11 +87,22 @@ export function SearchView() {
     fetchIndex()
   }
 
+  const writeAddress = (text: string) => {
+    clearTimeout(addressTimer.current)
+    const q = text.trim()
+    if (q === written.current) return
+    written.current = q
+    try {
+      window.history.replaceState(null, '', q ? `/arama?q=${encodeURIComponent(q)}` : '/arama')
+    } catch {
+      // The browser refused: searching matters more than a shareable address.
+    }
+  }
+
   const onChange = (next: string) => {
     setValue(next)
-    const q = next.trim()
-    written.current = q
-    window.history.replaceState(null, '', q ? `/arama?q=${encodeURIComponent(q)}` : '/arama')
+    clearTimeout(addressTimer.current)
+    addressTimer.current = setTimeout(() => writeAddress(next), ADDRESS_DELAY)
   }
 
   const query = value.trim()
@@ -101,7 +127,13 @@ export function SearchView() {
 
   return (
     <div>
-      <form role="search" onSubmit={(e) => e.preventDefault()}>
+      <form
+        role="search"
+        onSubmit={(e) => {
+          e.preventDefault()
+          writeAddress(value)
+        }}
+      >
         <label htmlFor="site-search" className="mb-3 block font-heading text-lg font-bold text-navy">
           Haberlerde ve etkinliklerde arayın
         </label>
@@ -169,6 +201,7 @@ export function SearchView() {
               <li key={r.href}>
                 <Link
                   href={r.href}
+                  onClick={() => writeAddress(value)} // Back must find this search again
                   className="block rounded-2xl bg-white px-6 py-5 text-navy no-underline shadow-sm [overflow-wrap:anywhere] transition-transform hover:-translate-y-0.5"
                 >
                   <span className="flex flex-wrap items-center gap-3 font-heading text-sm font-semibold text-[#556578]">

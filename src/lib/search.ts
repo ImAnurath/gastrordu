@@ -33,6 +33,17 @@ const isWordChar = (ch: string | undefined) => !!ch && !NOT_WORD.test(ch)
 export const queryWords = (q: string): string[] =>
   foldTR(q.normalize('NFC')).split(NOT_WORD).filter(Boolean).slice(0, 8)
 
+/**
+ * A folded word and, for four letters or more, its softened form: a final k or p becomes ğ or b
+ * before a vowel, so "şenlik" must also find "şenliği" and "kebap" must find "kebabı".
+ */
+const wordForms = (word: string): string[] => {
+  if (word.length < 4) return [word]
+  if (word.endsWith('k')) return [word, `${word.slice(0, -1)}g`]
+  if (word.endsWith('p')) return [word, `${word.slice(0, -1)}b`]
+  return [word]
+}
+
 const lettersIn = (s: string) => (s.match(/[\p{L}\p{N}]/gu) ?? []).length
 
 /** A query is searched only with at least two letters or digits; the page and the search share this rule. */
@@ -68,7 +79,7 @@ export const searchFolded = (entries: FoldedEntry[], q: string): FoldedEntry[] =
     const { title, summary, text } = folded
     let score = 0
     for (const word of words) {
-      const s = wordScore(word, title, summary, text)
+      const s = Math.max(...wordForms(word).map((form) => wordScore(form, title, summary, text)))
       if (s === 0) {
         score = 0
         break
@@ -88,7 +99,7 @@ export const highlight = (s: string, words: string[]): { text: string; hit: bool
   if (!s) return []
   const folded = foldTR(s)
   const ranges: [number, number][] = []
-  for (const word of words) {
+  for (const word of words.flatMap(wordForms)) {
     if (!word) continue
     for (let at = folded.indexOf(word); at !== -1; at = folded.indexOf(word, at + 1)) ranges.push([at, at + word.length])
   }
@@ -114,9 +125,10 @@ const SNIPPET_LENGTH = 140
 
 /** What to show under a result: the summary, or the body text around the first hit. */
 export const snippet = ({ entry, summary, text }: FoldedEntry, words: string[]): string => {
-  const inSummary = words.some((w) => summary.includes(w))
+  const forms = words.flatMap(wordForms)
+  const inSummary = forms.some((w) => summary.includes(w))
   if (inSummary) return entry.summary
-  const hits = words.map((w) => text.indexOf(w)).filter((i) => i !== -1)
+  const hits = forms.map((w) => text.indexOf(w)).filter((i) => i !== -1)
   if (hits.length === 0) return entry.summary
   const hit = Math.min(...hits)
   let start = Math.max(0, hit - Math.floor(SNIPPET_LENGTH / 3))

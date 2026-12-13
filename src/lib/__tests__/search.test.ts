@@ -89,6 +89,30 @@ describe('searchEntries', () => {
   })
 })
 
+// şenlik → şenliği, kebap → kebabı: the last letter softens before a vowel.
+describe('softened word endings', () => {
+  it('finds şenliği, fındığı and kebabı from their dictionary form', () => {
+    expect(titles(searchEntries(E, 'şenlik'))).toEqual(['Ordu Fındık Hasat Şenliği'])
+    expect(titles(searchEntries(E, 'fındık senlik'))).toEqual(['Ordu Fındık Hasat Şenliği'])
+    expect(titles(searchEntries([entry({ title: 'Ordu kebabı' })], 'kebap'))).toEqual(['Ordu kebabı'])
+  })
+
+  it('leaves short words alone', () => {
+    expect(searchEntries([entry({ title: 'Kabak tatlısı' })], 'kap')).toEqual([])
+    expect(searchEntries([entry({ title: 'Çoğu zaman' })], 'çok')).toEqual([])
+  })
+
+  it('marks the softened word and shows the text around it', () => {
+    expect(highlight('Hasat Şenliği', ['senlik'])).toEqual([
+      { text: 'Hasat ', hit: false },
+      { text: 'Şenliğ', hit: true },
+      { text: 'i', hit: false },
+    ])
+    const e = foldEntry(entry({ title: 'x', summary: 'Özet', text: 'Hasat şenliği başlıyor' }))
+    expect(snippet(e, ['senlik'])).toBe('Hasat şenliği başlıyor')
+  })
+})
+
 describe('searchFolded', () => {
   it('finds the same entries in the same order as searchEntries', () => {
     const folded = E.map(foldEntry)

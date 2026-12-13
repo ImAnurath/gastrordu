@@ -45,11 +45,12 @@ describe('SearchView', () => {
     expect(await screen.findByRole('link', { name: /Fındık hasadı/ })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /Pide Yarışması/ })).toBeNull()
     expect(screen.getByRole('status')).toHaveTextContent('1 sonuç bulundu')
-    expect(window.location.pathname + window.location.search).toBe('/arama?q=findik')
+    const address = () => window.location.pathname + window.location.search
+    await waitFor(() => expect(address()).toBe('/arama?q=findik'), { timeout: 2000 })
     expect(replace).toHaveBeenCalled()
     expect(push).not.toHaveBeenCalled()
     fireEvent.change(box(), { target: { value: '' } })
-    expect(window.location.pathname + window.location.search).toBe('/arama')
+    await waitFor(() => expect(address()).toBe('/arama'), { timeout: 2000 })
     push.mockRestore()
     replace.mockRestore()
   })
@@ -142,7 +143,84 @@ describe('SearchView', () => {
 
   it('asks the server again instead of using a copy the browser kept', async () => {
     render(<SearchView />)
-    await waitFor(() => expect(fetch).toHaveBeenCalledWith('/arama-indeks.json', { cache: 'no-cache' }))
+    await waitFor(() => expect(fetch).toHaveBeenCalledWith('/arama-indeks.json', expect.objectContaining({ cache: 'no-cache' })))
+  })
+
+  // Safari throws after 100 address changes in 30 s, and Next repeats each one: 2 per write.
+  it('keeps slow, long typing far below the number of address changes Safari allows', async () => {
+    vi.useFakeTimers()
+    const replace = vi.spyOn(window.history, 'replaceState')
+    try {
+      render(<SearchView />)
+      for (let i = 1; i <= 75; i++) {
+        fireEvent.change(box(), { target: { value: 'a'.repeat(i) } })
+        act(() => void vi.advanceTimersByTime(400))
+      }
+      expect(replace.mock.calls.length).toBeLessThanOrEqual(30)
+      act(() => void vi.advanceTimersByTime(2000))
+      expect(window.location.search).toBe(`?q=${'a'.repeat(75)}`)
+    } finally {
+      replace.mockRestore()
+      vi.useRealTimers()
+    }
+  })
+
+  it('keeps working when the browser refuses to change the address', async () => {
+    const replace = vi.spyOn(window.history, 'replaceState').mockImplementation(() => {
+      throw new DOMException('too many calls', 'SecurityError')
+    })
+    try {
+      render(<SearchView />)
+      await userEvent.type(box(), 'findik')
+      fireEvent.submit(screen.getByRole('search'))
+      expect(replace).toHaveBeenCalled()
+      expect(await screen.findByRole('link', { name: /Fındık hasadı/ })).toBeInTheDocument()
+    } finally {
+      replace.mockRestore()
+    }
+  })
+
+  it('writes the address before a result is opened, so Back finds the search again', async () => {
+    render(<SearchView />)
+    await userEvent.type(box(), 'findik')
+    const link = await screen.findByRole('link', { name: /Fındık hasadı/ })
+    link.addEventListener('click', (e) => e.preventDefault())
+    fireEvent.click(link)
+    expect(window.location.search).toBe('?q=findik')
+  })
+
+  it('does not write the address once the visitor has left the page', async () => {
+    vi.useFakeTimers()
+    try {
+      const { unmount } = render(<SearchView />)
+      fireEvent.change(box(), { target: { value: 'findik' } })
+      unmount()
+      window.history.replaceState(null, '', '/haberler')
+      vi.advanceTimersByTime(5000)
+      expect(window.location.pathname + window.location.search).toBe('/haberler')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('uses the kept copy after 3 seconds without an answer (weak signal)', async () => {
+    vi.useFakeTimers()
+    try {
+      nav.q = 'pide'
+      const fetchMock = vi.fn((_url: string, init?: RequestInit) =>
+        init?.cache === 'force-cache'
+          ? Promise.resolve({ ok: true, json: async () => ({ entries }) } as unknown as Response)
+          : new Promise<Response>((_, reject) => init?.signal?.addEventListener('abort', () => reject(new DOMException('', 'AbortError')))),
+      )
+      vi.stubGlobal('fetch', fetchMock)
+      render(<SearchView />)
+      await act(() => vi.advanceTimersByTimeAsync(2900))
+      expect(screen.getByRole('status')).toHaveTextContent('Aranıyor…')
+      await act(() => vi.advanceTimersByTimeAsync(200))
+      expect(screen.getByRole('link', { name: /Pide Yarışması/ })).toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   const pides = (n: number): SearchEntry[] =>
