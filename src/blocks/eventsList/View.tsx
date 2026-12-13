@@ -4,14 +4,14 @@ import { isPastEvent } from '@/lib/events'
 import { formatDateRangeTR } from '@/lib/format'
 import { BlurImage } from '@/components/BlurImage'
 import { CoverTransition } from '@/components/PageTransition'
-import { mediaAlt, mediaBlur, mediaPosition, mediaUrl } from '@/lib/media'
+import { mediaAlt, mediaBlur, mediaDims, mediaPosition, mediaSrcSet, mediaUrl } from '@/lib/media'
 
 export type EventsMode = 'upcoming' | 'past' | 'featured' | 'all'
 
 const CARD =
   'overflow-hidden rounded-2xl border border-[#E4DDC9] bg-[#FCFBF6] transition hover:-translate-y-[5px] hover:shadow-[0_18px_34px_-22px_rgba(22,38,63,.45)]'
 
-function EventCard({ event, morph }: { event: Event; morph: boolean }) {
+function EventCard({ event, morph, priority }: { event: Event; morph: boolean; priority: boolean }) {
   const src = mediaUrl(event.coverImage, 'card')
   return (
     <article className={CARD}>
@@ -22,6 +22,10 @@ function EventCard({ event, morph }: { event: Event; morph: boolean }) {
             alt={mediaAlt(event.coverImage)}
             blur={mediaBlur(event.coverImage)}
             position={mediaPosition(event.coverImage)}
+            srcSet={mediaSrcSet(event.coverImage)}
+            sizes="(min-width: 1440px) 340px, (min-width: 640px) 45vw, 92vw"
+            {...mediaDims(event.coverImage)}
+            priority={priority}
             className="aspect-[4/3] w-full"
             imgClassName="h-full w-full object-cover"
           />
@@ -46,22 +50,22 @@ function EventCard({ event, morph }: { event: Event; morph: boolean }) {
   )
 }
 
-function Grid({ events, morph }: { events: Event[]; morph: boolean }) {
+function Grid({ events, morph, priorityId }: { events: Event[]; morph: boolean; priorityId?: number }) {
   return (
     <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-[22px]">
       {events.map((e) => (
-        <EventCard key={e.id} event={e} morph={morph} />
+        <EventCard key={e.id} event={e} morph={morph} priority={e.id === priorityId} />
       ))}
     </div>
   )
 }
 
-function Group({ label, events, morph }: { label: string; events: Event[]; morph: boolean }) {
+function Group({ label, events, morph, priorityId }: { label: string; events: Event[]; morph: boolean; priorityId?: number }) {
   if (events.length === 0) return null
   return (
     <section aria-label={label} className="mb-[38px]">
       <h3 className="mb-[18px] mt-0 font-heading text-[clamp(22px,2.6vw,28px)] font-extrabold text-navy">{label}</h3>
-      <Grid events={events} morph={morph} />
+      <Grid events={events} morph={morph} priorityId={priorityId} />
     </section>
   )
 }
@@ -73,6 +77,7 @@ export function EventsListView({
   events,
   now = new Date(),
   morph = false,
+  priorityFirst = false,
 }: {
   title?: string | null
   mode: EventsMode
@@ -80,9 +85,14 @@ export function EventsListView({
   now?: Date
   /** Name the covers so they move to the detail page. Only the archive: on block pages one event can be listed twice. */
   morph?: boolean
+  /** The first card is the first thing visitors see: load its photo ahead of the rest. Only the archive. */
+  priorityFirst?: boolean
 }) {
   const upcoming = events.filter((e) => !isPastEvent(e, now))
   const past = events.filter((e) => isPastEvent(e, now))
+  // In `all` mode the first card on the page is the first upcoming one.
+  const first = mode === 'all' ? [...upcoming, ...past][0] : events[0]
+  const priorityId = priorityFirst ? first?.id : undefined
 
   return (
     <div className="mx-auto max-w-[1440px] px-7 py-[clamp(56px,7vw,96px)]">
@@ -93,11 +103,11 @@ export function EventsListView({
         <p className="m-0 font-body text-lg text-[#5A6B7E]">Yakında yeni etkinlikler eklenecek.</p>
       ) : mode === 'all' ? (
         <>
-          <Group label="Yaklaşan etkinlikler" events={upcoming} morph={morph} />
-          <Group label="Geçmiş etkinlikler" events={past} morph={morph} />
+          <Group label="Yaklaşan etkinlikler" events={upcoming} morph={morph} priorityId={priorityId} />
+          <Group label="Geçmiş etkinlikler" events={past} morph={morph} priorityId={priorityId} />
         </>
       ) : (
-        <Grid events={events} morph={morph} />
+        <Grid events={events} morph={morph} priorityId={priorityId} />
       )}
     </div>
   )

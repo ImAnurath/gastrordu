@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Media } from '@/payload-types'
-import { mediaPosition } from '../media'
+import { mediaDims, mediaSrcSet, mediaPosition } from '../media'
 
 const m = (focalX: number | null | undefined, focalY: number | null | undefined) => ({ id: 1, focalX, focalY }) as Media
 
@@ -27,5 +27,64 @@ describe('mediaPosition', () => {
     expect(mediaPosition('7')).toBeUndefined()
     expect(mediaPosition(null)).toBeUndefined()
     expect(mediaPosition(undefined)).toBeUndefined()
+  })
+})
+
+const size = (url: string | null, width: number | null) => ({ url, width })
+const photo = (extra: Partial<Media> = {}) =>
+  ({
+    id: 1,
+    url: '/api/media/file/a.jpg',
+    width: 4000,
+    height: 3000,
+    sizes: {
+      thumbnail: size('/api/media/file/a-400.webp', 400),
+      card: size('/api/media/file/a-800.webp', 800),
+      hero: size('/api/media/file/a-1920.webp', 1920),
+    },
+    ...extra,
+  }) as Media
+
+describe('mediaSrcSet', () => {
+  it('lists the stored sizes with their real widths', () => {
+    expect(mediaSrcSet(photo())).toBe('/api/media/file/a-400.webp 400w, /api/media/file/a-800.webp 800w, /api/media/file/a-1920.webp 1920w')
+  })
+
+  it('skips missing sizes and adds the original when there is no hero', () => {
+    const small = photo({ width: 700, sizes: { thumbnail: size('/t.webp', 400) } })
+    expect(mediaSrcSet(small)).toBe('/t.webp 400w, /api/media/file/a.jpg 700w')
+  })
+
+  it('does not add the original next to a hero, or when its width is unknown', () => {
+    expect(mediaSrcSet(photo())).not.toContain('a.jpg')
+    expect(mediaSrcSet(photo({ width: null, sizes: { thumbnail: size('/t.webp', 400) } }))).toBeUndefined()
+  })
+
+  it('ignores null urls and widths, and never prints null or undefined', () => {
+    const odd = photo({ sizes: { thumbnail: size(null, 400), card: size('/c.webp', null), hero: size('/h.webp', 1920) } })
+    expect(mediaSrcSet(odd)).toBeUndefined()
+    const some = photo({ sizes: { thumbnail: size('/t.webp', 400), card: size(null, 800), hero: size('/h.webp', 1920) } })
+    expect(mediaSrcSet(some)).toBe('/t.webp 400w, /h.webp 1920w')
+    expect(mediaSrcSet(some)).not.toMatch(/null|undefined/)
+  })
+
+  it('is undefined with fewer than two candidates, for ids and for missing media', () => {
+    expect(mediaSrcSet(photo({ sizes: { card: size('/c.webp', 800) } }))).toBe('/c.webp 800w, /api/media/file/a.jpg 4000w')
+    expect(mediaSrcSet(photo({ sizes: undefined, width: null }))).toBeUndefined()
+    expect(mediaSrcSet(7)).toBeUndefined()
+    expect(mediaSrcSet(null)).toBeUndefined()
+  })
+})
+
+describe('mediaDims', () => {
+  it('is the original size', () => {
+    expect(mediaDims(photo())).toEqual({ width: 4000, height: 3000 })
+  })
+
+  it('is undefined when the size is unknown, or for ids and missing media', () => {
+    expect(mediaDims(photo({ height: null }))).toBeUndefined()
+    expect(mediaDims(photo({ width: 0 }))).toBeUndefined()
+    expect(mediaDims(7)).toBeUndefined()
+    expect(mediaDims(undefined)).toBeUndefined()
   })
 })

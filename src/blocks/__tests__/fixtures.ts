@@ -9,7 +9,11 @@ export const image = (id: number, alt = `Görsel ${id}`): Media =>
     mimeType: 'image/jpeg',
     width: 1000,
     height: 600,
-    sizes: { card: { url: `/media/img-${id}-card.webp` }, hero: { url: `/media/img-${id}-hero.webp` } },
+    sizes: {
+      thumbnail: { url: `/media/img-${id}-thumb.webp`, width: 400 },
+      card: { url: `/media/img-${id}-card.webp`, width: 800 },
+      hero: { url: `/media/img-${id}-hero.webp`, width: 1000 },
+    },
     createdAt: '',
     updatedAt: '',
   }) as Media

@@ -1,4 +1,6 @@
-import { mediaAlt, mediaPosition, mediaUrl } from '@/lib/media'
+import { mediaAlt, mediaDims, mediaPosition, mediaSrcSet, mediaUrl } from '@/lib/media'
+
+const IMAGE_SIZES = '(min-width: 1440px) 270px, (min-width: 820px) 28vw, (min-width: 560px) 45vw, 92vw'
 import type { BlockOf } from '../types'
 import { CmsLink, hasLink } from '../CmsLink'
 
@@ -40,6 +42,9 @@ export function CardGridBlockComponent({ block }: { block: BlockOf<'cardGrid'> }
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={src}
+                    srcSet={mediaSrcSet(c.image)}
+                    sizes={IMAGE_SIZES}
+                    {...mediaDims(c.image)}
                     alt={mediaAlt(c.image)}
                     loading="lazy"
                     style={{ objectPosition: mediaPosition(c.image) }}

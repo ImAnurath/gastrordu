@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import type { HeaderData, NavLink } from '@/lib/site'
@@ -43,30 +43,10 @@ export function Header({ siteName, logoUrl, menu, topBar }: HeaderProps) {
     return () => { window.removeEventListener('scroll', onScroll); cancelAnimationFrame(raf) }
   }, [])
 
-  // Spacer height — measured from topbar + header only (excludes open mobile dropdown)
-  const barRef = useRef<HTMLDivElement>(null)
-  const [barH, setBarH] = useState(114)
-
-  useEffect(() => {
-    const measure = () => {
-      if (!barRef.current) return
-      const topbar = barRef.current.firstElementChild as HTMLElement | null
-      const header = barRef.current.querySelector('header') as HTMLElement | null
-      let hh = 0
-      if (topbar) hh += topbar.getBoundingClientRect().height
-      if (header && header !== topbar) hh += header.getBoundingClientRect().height
-      const val = hh || 114
-      setBarH(val)
-    }
-    measure()
-    window.addEventListener('resize', measure)
-    return () => window.removeEventListener('resize', measure)
-  }, [])
-
   return (
-    <>
-    {/* Named so the bar stays put (and above the page) while the page fades during a transition */}
-    <div ref={barRef} className="fixed top-0 left-0 right-0 z-[80]" style={{ viewTransitionName: 'site-header' }}>
+    // Sticky, so the bar takes its own room in the flow (no spacer, no jump).
+    // Named so it stays put (and above the page) while the page fades during a transition.
+    <div className="sticky top-0 z-[80]" style={{ viewTransitionName: 'site-header' }}>
       {showTopBar && (
         <div className="bg-navy text-[#E9EEF4] font-heading text-[12.5px] tracking-[0.04em]">
           <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-[26px] gap-y-[10px] px-7 py-[9px]">
@@ -167,7 +147,7 @@ export function Header({ siteName, logoUrl, menu, topBar }: HeaderProps) {
 
       {/* Mobile dropdown */}
       {menuOpen && (
-        <nav className="flex flex-col gap-1 border-b border-[#DED6C0] bg-cream px-7 pb-[18px] pt-[10px] font-heading text-base font-semibold shadow-[0_18px_30px_-20px_rgba(22,38,63,.5)] lg:hidden">
+        <nav className="absolute inset-x-0 top-full flex flex-col gap-1 border-b border-[#DED6C0] bg-cream px-7 pb-[18px] pt-[10px] font-heading text-base font-semibold shadow-[0_18px_30px_-20px_rgba(22,38,63,.5)] lg:hidden">
           {menu.map((it) => {
             const on = isActive(pathname, it.href)
             return (
@@ -187,8 +167,5 @@ export function Header({ siteName, logoUrl, menu, topBar }: HeaderProps) {
         </nav>
       )}
     </div>
-    {/* Spacer — keeps content from hiding under the fixed bar */}
-    <div style={{ height: barH }} aria-hidden="true" />
-    </>
   )
 }

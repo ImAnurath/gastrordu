@@ -18,7 +18,7 @@ export default async function NewsList() {
     <PageTransition>
       <PageHeader title="Haberler" subtitle={null} crumbs={[{ label: 'Haberler' }]} />
       {news.length > 0 ? (
-        <NewsListView news={news} morph />
+        <NewsListView news={news} morph priorityFirst />
       ) : (
         <p className="mx-auto max-w-[1440px] px-7 py-[clamp(56px,7vw,96px)] font-body text-lg text-[#5A6B7E]">
           Henüz haber yayınlanmadı.

@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function GlobalNotFound() {
   return (
-    <html lang="tr" className={fontVariables}>
+    <html lang="tr" className={fontVariables} data-scroll-behavior="smooth">
       <body className="font-body bg-cream text-navy">
         <main>
           <NotFound />

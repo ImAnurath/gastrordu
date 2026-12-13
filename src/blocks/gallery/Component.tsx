@@ -1,5 +1,5 @@
 import { Gallery, type GalleryEntry } from '@/components/Gallery'
-import { mediaAlt, mediaPosition, mediaUrl } from '@/lib/media'
+import { mediaAlt, mediaDims, mediaPosition, mediaSrcSet, mediaUrl } from '@/lib/media'
 import type { Media } from '@/payload-types'
 import type { BlockOf } from '../types'
 
@@ -16,6 +16,8 @@ export function GalleryBlockComponent({ block, images }: { block: BlockOf<'galle
     items.push({
       id: String(m.id),
       image: src,
+      srcSet: mediaSrcSet(m),
+      ...mediaDims(m),
       full: mediaUrl(m, 'hero') ?? src,
       caption: m.caption || mediaAlt(m),
       category: m.category ?? undefined,

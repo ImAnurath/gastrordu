@@ -17,6 +17,12 @@ export function ImageLightbox({
   blur,
   position,
   transitionName,
+  full,
+  srcSet,
+  sizes,
+  width,
+  height,
+  priority,
 }: {
   src: string
   alt: string
@@ -27,6 +33,14 @@ export function ImageLightbox({
   position?: string
   /** View-transition name for the photo frame (the button), shared with a list card. */
   transitionName?: string
+  /** The image shown in the dialog (larger than `src`); defaults to `src`. */
+  full?: string
+  srcSet?: string
+  sizes?: string
+  width?: number
+  height?: number
+  /** The photo on the first screen: load it now. Otherwise it is lazy. */
+  priority?: boolean
 }) {
   const [index, setIndex] = useState<number | null>(null)
 
@@ -43,10 +57,21 @@ export function ImageLightbox({
           aria-label={alt ? `${alt} — büyütmek için tıklayın` : 'Görseli büyüt'}
           className={triggerClassName}
         >
-          <BlurImage src={src} alt={alt} blur={blur} loading="eager" imgClassName={imgClassName} position={position} />
+          <BlurImage
+            src={src}
+            alt={alt}
+            blur={blur}
+            imgClassName={imgClassName}
+            position={position}
+            srcSet={srcSet}
+            sizes={sizes}
+            width={width}
+            height={height}
+            priority={priority}
+          />
         </button>
       </CoverTransition>
-      <Lightbox items={[{ src, alt }]} index={index} onClose={() => setIndex(null)} onIndexChange={setIndex} />
+      <Lightbox items={[{ src: full ?? src, alt }]} index={index} onClose={() => setIndex(null)} onIndexChange={setIndex} />
     </>
   )
 }

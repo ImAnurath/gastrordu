@@ -8,7 +8,7 @@ import { RichText } from '@/components/RichText'
 import { ShareButtons } from '@/components/ShareButtons'
 import { findRedirect, getNewsBySlug, listAllSlugs } from '@/lib/cms'
 import { formatDateTR } from '@/lib/format'
-import { mediaAlt, mediaBlur, mediaUrl } from '@/lib/media'
+import { mediaAlt, mediaBlur, mediaDims, mediaSrcSet, mediaUrl } from '@/lib/media'
 import { docPath } from '@/lib/preview'
 import { ogImagePath } from '@/lib/og'
 import { PageTransition } from '@/components/PageTransition'
@@ -93,7 +93,11 @@ export default async function NewsArticle({ params }: Props) {
         {cover && (
           <div className="flex-[1_1_320px]">
             <ImageLightbox
-              src={mediaUrl(item.coverImage) ?? cover}
+              src={cover}
+              full={mediaUrl(item.coverImage, 'hero') ?? cover}
+              srcSet={mediaSrcSet(item.coverImage)}
+              sizes="(min-width: 520px) 440px, 92vw"
+              {...mediaDims(item.coverImage)}
               alt={mediaAlt(item.coverImage)}
               blur={mediaBlur(item.coverImage)}
               transitionName={`news-cover-${item.id}`}

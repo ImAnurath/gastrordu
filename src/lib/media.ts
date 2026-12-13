@@ -12,6 +12,30 @@ export const mediaUrl = (m: MediaRef, size?: MediaSize): string | null => {
   return sized || m.url || null
 }
 
+/** `srcset` from the stored sizes and their real widths; undefined when there is nothing to choose between. */
+export const mediaSrcSet = (m: MediaRef): string | undefined => {
+  if (!isMedia(m)) return undefined
+  const found: { url: string; width: number }[] = []
+  const add = (url: string | null | undefined, width: number | null | undefined) => {
+    if (url && typeof width === 'number' && width > 0 && !found.some((f) => f.width === width)) found.push({ url, width })
+  }
+  for (const key of ['thumbnail', 'card', 'hero'] as const) add(m.sizes?.[key]?.url, m.sizes?.[key]?.width)
+  // Payload never enlarges, so a small original has no hero; it stands in for it.
+  if (!m.sizes?.hero?.url) add(m.url, m.width)
+  if (found.length < 2) return undefined
+  return found
+    .sort((a, b) => a.width - b.width)
+    .map((f) => `${f.url} ${f.width}w`)
+    .join(', ')
+}
+
+/** The original's size, for width/height attributes (no layout jump before the photo loads). */
+export const mediaDims = (m: MediaRef): { width: number; height: number } | undefined => {
+  if (!isMedia(m)) return undefined
+  const { width, height } = m
+  return typeof width === 'number' && typeof height === 'number' && width > 0 && height > 0 ? { width, height } : undefined
+}
+
 export const mediaAlt = (m: MediaRef): string => (isMedia(m) ? (m.alt ?? '') : '')
 
 export const mediaBlur = (m: MediaRef): string | undefined => (isMedia(m) ? (m.blurDataURL ?? undefined) : undefined)

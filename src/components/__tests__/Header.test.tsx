@@ -69,4 +69,22 @@ describe('Header', () => {
     render(<Header {...base} />)
     expect(screen.getByRole('link', { name: 'Sitede ara' })).toHaveAttribute('aria-current', 'page')
   })
+
+  it('sticks to the top of the page and leaves no measured spacer behind', () => {
+    const { container } = render(<Header {...base} />)
+    const bar = container.firstElementChild as HTMLElement
+    expect(bar.className).toContain('sticky')
+    expect(bar.className).not.toContain('fixed')
+    expect(container.children).toHaveLength(1)
+    expect(container.querySelector('[style*="height"]')).toBeNull()
+  })
+
+  it('floats the phone menu over the page, under the bar', async () => {
+    const { default: userEvent } = await import('@testing-library/user-event')
+    const { container } = render(<Header {...base} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Menü' }))
+    const menuNav = Array.from(container.querySelectorAll('nav')).find((n) => n.className.includes('lg:hidden'))!
+    expect(menuNav.className).toContain('absolute')
+    expect(menuNav.className).toContain('top-full')
+  })
 })

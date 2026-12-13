@@ -54,3 +54,28 @@ describe('BlurImage real blur', () => {
     expect(renderToStaticMarkup(<BlurImage src="/a.jpg" alt="A" />)).not.toContain('before:')
   })
 })
+
+describe('BlurImage sizing and priority', () => {
+  it('passes srcset, sizes and the intrinsic size to the image', () => {
+    const { container } = render(<BlurImage src="/a.webp" alt="A" srcSet="/t.webp 400w, /a.webp 800w" sizes="92vw" width={4000} height={3000} />)
+    const img = container.querySelector('img')!
+    expect(img).toHaveAttribute('srcset', '/t.webp 400w, /a.webp 800w')
+    expect(img).toHaveAttribute('sizes', '92vw')
+    expect(img).toHaveAttribute('width', '4000')
+    expect(img).toHaveAttribute('height', '3000')
+  })
+
+  it('writes no empty attributes when they are not given', () => {
+    const html = renderToStaticMarkup(<BlurImage src="/a.webp" alt="A" />)
+    expect(html).not.toMatch(/srcset|sizes=|width=|height=|null|undefined/i)
+  })
+
+  it('is lazy by default and eager with high fetch priority when it is the priority image', () => {
+    const lazy = render(<BlurImage src="/a.jpg" alt="A" />).container.querySelector('img')!
+    expect(lazy).toHaveAttribute('loading', 'lazy')
+    expect(lazy).not.toHaveAttribute('fetchpriority')
+    const first = render(<BlurImage src="/a.jpg" alt="A" priority />).container.querySelector('img')!
+    expect(first).toHaveAttribute('loading', 'eager')
+    expect(first).toHaveAttribute('fetchpriority', 'high')
+  })
+})

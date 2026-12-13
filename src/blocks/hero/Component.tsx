@@ -1,5 +1,5 @@
 import { ImageLightbox } from '@/components/ImageLightbox'
-import { isVideoMedia, mediaAlt, mediaPosition, mediaUrl } from '@/lib/media'
+import { isVideoMedia, mediaAlt, mediaDims, mediaPosition, mediaSrcSet, mediaUrl } from '@/lib/media'
 import type { BlockOf } from '../types'
 import { CmsLink } from '../CmsLink'
 
@@ -17,6 +17,8 @@ export function HeroBlockComponent({ block }: { block: BlockOf<'hero'> }) {
   const background = block.variant === 'background'
   const isVideo = isVideoMedia(block.media)
   const src = mediaUrl(block.media, 'hero')
+  const srcSet = mediaSrcSet(block.media)
+  const dims = mediaDims(block.media)
   const alt = mediaAlt(block.media)
   const position = mediaPosition(block.media)
   const badge = block.badge
@@ -82,7 +84,17 @@ export function HeroBlockComponent({ block }: { block: BlockOf<'hero'> }) {
         )}
         {src && !isVideo && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={src} alt={alt} style={position ? { objectPosition: position } : undefined} className="absolute inset-0 -z-10 h-full w-full object-cover opacity-50" />
+          <img
+            src={src}
+            srcSet={srcSet}
+            sizes={srcSet ? '100vw' : undefined}
+            {...dims}
+            loading="eager"
+            fetchPriority="high"
+            alt={alt}
+            style={position ? { objectPosition: position } : undefined}
+            className="absolute inset-0 -z-10 h-full w-full object-cover opacity-50"
+          />
         )}
         <div className="relative mx-auto flex max-w-[1440px] flex-wrap items-center gap-12 px-7 py-[clamp(64px,10vw,140px)]">
           {text}
@@ -103,7 +115,12 @@ export function HeroBlockComponent({ block }: { block: BlockOf<'hero'> }) {
             )}
             {src && !isVideo && (
               <ImageLightbox
-                src={src}
+                src={mediaUrl(block.media, 'card') ?? src}
+                full={src}
+                srcSet={srcSet}
+                sizes="(min-width: 640px) 520px, 92vw"
+                {...dims}
+                priority
                 alt={alt}
                 position={position}
                 triggerClassName="group relative block aspect-[1000/606] w-full cursor-zoom-in overflow-hidden rounded-[18px] shadow-[0_30px_60px_-30px_rgba(22,38,63,.4)]"

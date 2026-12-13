@@ -56,7 +56,7 @@ describe('hero', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/ORDU\s*GASTRONOMİ/)
     expect(screen.getByText('Festivali')).toBeInTheDocument()
     for (const t of ['30–31', 'TEMMUZ', '2026']) expect(screen.getByText(t)).toBeInTheDocument()
-    expect(container.querySelector('img')).toHaveAttribute('src', '/media/img-1-hero.webp')
+    expect(container.querySelector('img')).toHaveAttribute('src', '/media/img-1-card.webp')
     expect(screen.getByRole('link', { name: 'Programı İncele' })).toHaveAttribute('href', 'https://example.com')
   })
 

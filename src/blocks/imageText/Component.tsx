@@ -1,5 +1,5 @@
 import { RichText } from '@/components/RichText'
-import { mediaAlt, mediaPosition, mediaUrl } from '@/lib/media'
+import { mediaAlt, mediaDims, mediaPosition, mediaSrcSet, mediaUrl } from '@/lib/media'
 import type { BlockOf } from '../types'
 import { CmsLink } from '../CmsLink'
 
@@ -34,6 +34,9 @@ export function ImageTextBlockComponent({ block }: { block: BlockOf<'imageText'>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={src}
+                srcSet={mediaSrcSet(block.image)}
+                sizes="(min-width: 1440px) 640px, (min-width: 890px) 45vw, 92vw"
+                {...mediaDims(block.image)}
                 alt={mediaAlt(block.image)}
                 loading="lazy"
                 style={{ objectPosition: mediaPosition(block.image) }}

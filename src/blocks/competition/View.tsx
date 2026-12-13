@@ -1,7 +1,7 @@
 import type { Document } from '@/payload-types'
 import { DeadlineText } from '@/components/DeadlineText'
 import { ImageLightbox } from '@/components/ImageLightbox'
-import { mediaAlt, mediaPosition, mediaUrl } from '@/lib/media'
+import { mediaAlt, mediaDims, mediaPosition, mediaSrcSet, mediaUrl } from '@/lib/media'
 import { isSafeUrl } from '@/payload/validation/url'
 import type { BlockOf } from '../types'
 
@@ -68,7 +68,11 @@ export function CompetitionView({ block }: { block: BlockOf<'competition'> }) {
           {poster && (
             <div className="flex-[1_1_340px]">
               <ImageLightbox
-                src={mediaUrl(block.poster) ?? poster}
+                src={mediaUrl(block.poster, 'card') ?? poster}
+                full={poster}
+                srcSet={mediaSrcSet(block.poster)}
+                sizes="(min-width: 520px) 460px, 92vw"
+                {...mediaDims(block.poster)}
                 alt={mediaAlt(block.poster)}
                 position={mediaPosition(block.poster)}
                 triggerClassName="group relative block w-full max-w-[460px] cursor-zoom-in overflow-hidden rounded-[18px] shadow-[0_30px_60px_-30px_rgba(22,38,63,.4)]"

@@ -38,7 +38,7 @@ function PreviewBanner() {
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const [{ header, footer }, draft] = await Promise.all([getSiteSettings().then(toShell), draftMode()])
   return (
-    <html lang="tr" className={fontVariables}>
+    <html lang="tr" className={fontVariables} data-scroll-behavior="smooth">
       <body className="font-body bg-cream text-navy">
         <OfflineBanner />
         <Header {...header} />

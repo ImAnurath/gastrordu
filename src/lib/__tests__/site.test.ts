@@ -44,6 +44,9 @@ describe('toShell', () => {
       contact: { address: 'Tayfun Gürsoy Parkı, Altınordu / Ordu', phone: '0452 223 12 12', email: 'a@b.tr' },
     } as unknown as SiteSetting)
     expect(shell.header.logoUrl).toBe('/media/logo.png')
+    expect(toShell({ logo: { id: 1, url: '/media/logo.png', sizes: { thumbnail: { url: '/media/logo-400.webp', width: 400 } } } } as unknown as SiteSetting).header.logoUrl).toBe(
+      '/media/logo-400.webp',
+    )
     expect(shell.header.topBar.socials).toEqual([{ label: 'Instagram', href: 'https://instagram.com/x' }])
     expect(shell.header.topBar.text).toBe('Tayfun Gürsoy Parkı, Altınordu / Ordu')
     expect(shell.footer.contact.email).toBe('a@b.tr')

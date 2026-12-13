@@ -17,6 +17,11 @@ export function BlurImage({
   imgClassName,
   loading = 'lazy',
   position,
+  srcSet,
+  sizes,
+  width,
+  height,
+  priority,
 }: {
   src: string
   alt: string
@@ -26,6 +31,14 @@ export function BlurImage({
   loading?: 'lazy' | 'eager'
   /** CSS object-position (the editor's focal point) for the photo and its blur. */
   position?: string
+  srcSet?: string
+  /** What the layout needs, so the browser picks the smallest copy from `srcSet`. */
+  sizes?: string
+  /** The original's size: reserves the space before the photo loads. */
+  width?: number
+  height?: number
+  /** The photo on the first screen (likely the LCP): load it now, ahead of the rest. */
+  priority?: boolean
 }) {
   return (
     <span
@@ -36,7 +49,12 @@ export function BlurImage({
       <img
         src={src}
         alt={alt}
-        loading={loading}
+        srcSet={srcSet}
+        sizes={srcSet ? sizes : undefined}
+        width={width}
+        height={height}
+        loading={priority ? 'eager' : loading}
+        fetchPriority={priority ? 'high' : undefined}
         style={position ? { objectPosition: position } : undefined}
         className={blur ? `relative ${imgClassName ?? ''}` : imgClassName}
       />

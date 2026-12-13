@@ -11,6 +11,7 @@ describe('global-not-found (unmatched URLs, e.g. /a/b/c)', () => {
     const { default: GlobalNotFound, metadata } = await import('../global-not-found')
     const html = renderToStaticMarkup(<GlobalNotFound />)
     expect(html).toMatch(/^<html lang="tr"[^>]*class="[^"]*font-archivo/)
+    expect(html).toContain('data-scroll-behavior="smooth"')
     expect(html).toContain('<body')
     expect(html).toContain('Aradığınız sayfa bulunamadı')
     expect(html).toContain('href="/"')

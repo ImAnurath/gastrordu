@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { Lightbox } from '../Lightbox'
@@ -189,5 +189,31 @@ describe('gallery and lightbox names (label in name)', () => {
   it('the lightbox dialog has a name even when the image has no alt text', () => {
     render(<Lightbox items={[{ src: '/1.jpg', alt: '' }]} index={0} onClose={() => {}} onIndexChange={() => {}} />)
     expect(screen.getByRole('dialog', { name: 'Görsel' })).toBeInTheDocument()
+  })
+})
+
+describe('ImageLightbox sizes', () => {
+  it('shows the small photo on the page and the full one in the dialog', async () => {
+    render(<ImageLightbox src="/card.webp" full="/hero.webp" srcSet="/t.webp 400w, /card.webp 800w" sizes="92vw" alt="Afiş" />)
+    const thumb = screen.getByRole('img', { name: 'Afiş' })
+    expect(thumb).toHaveAttribute('src', '/card.webp')
+    expect(thumb).toHaveAttribute('srcset', '/t.webp 400w, /card.webp 800w')
+    await userEvent.click(screen.getByRole('button', { name: /büyütmek/ }))
+    const shown = within(screen.getByRole('dialog')).getByRole('img', { name: 'Afiş' })
+    expect(shown).toHaveAttribute('src', '/hero.webp')
+    expect(shown).not.toHaveAttribute('srcset')
+  })
+
+  it('shows src in the dialog when there is no full image', async () => {
+    render(<ImageLightbox src="/card.webp" alt="Afiş" />)
+    await userEvent.click(screen.getByRole('button', { name: /büyütmek/ }))
+    expect(within(screen.getByRole('dialog')).getByRole('img', { name: 'Afiş' })).toHaveAttribute('src', '/card.webp')
+  })
+
+  it('is lazy unless it is the priority image', () => {
+    expect(render(<ImageLightbox src="/a.webp" alt="A" />).container.querySelector('img')).toHaveAttribute('loading', 'lazy')
+    const first = render(<ImageLightbox src="/a.webp" alt="B" priority />).container.querySelector('img')!
+    expect(first).toHaveAttribute('loading', 'eager')
+    expect(first).toHaveAttribute('fetchpriority', 'high')
   })
 })

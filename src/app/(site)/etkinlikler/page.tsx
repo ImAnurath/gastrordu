@@ -19,7 +19,7 @@ export default async function EventsArchive() {
     <PageTransition>
       <PageHeader title="Etkinlikler" crumbs={[{ label: 'Etkinlikler' }]} />
       {/* upcoming soonest first, then the archive newest first */}
-      <EventsListView mode="all" morph events={[...upcoming, ...past]} now={now} />
+      <EventsListView mode="all" morph priorityFirst events={[...upcoming, ...past]} now={now} />
     </PageTransition>
   )
 }

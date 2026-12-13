@@ -11,7 +11,7 @@ import './globals.css'
  */
 export default function GlobalError({ error, retry }: { error: unknown; retry: () => void }) {
   return (
-    <html lang="tr" className={fontVariables}>
+    <html lang="tr" className={fontVariables} data-scroll-behavior="smooth">
       <body className="font-body bg-cream text-navy">
         <title>Bir sorun oluştu</title>
         <main>

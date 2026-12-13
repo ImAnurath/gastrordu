@@ -55,7 +55,7 @@ export const toShell = (s: SiteSetting): { header: HeaderData; footer: FooterDat
   return {
     header: {
       siteName,
-      logoUrl: mediaUrl(s.logo),
+      logoUrl: mediaUrl(s.logo, 'thumbnail'),
       menu: toNavLinks(s.menu as { link?: LinkValue | null }[] | null),
       topBar: { text: address, socials },
     },

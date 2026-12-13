@@ -15,7 +15,8 @@ export default function SearchPage() {
       <PageHeader title="Arama" subtitle={null} crumbs={[{ label: 'Arama' }]} />
       <section className="mx-auto max-w-[900px] px-7 py-[clamp(40px,6vw,80px)]">
         {/* useSearchParams: the page stays static, only this part waits for the browser */}
-        <Suspense fallback={null}>
+        {/* Same height as the form it waits for (label, field, status line), so the footer does not jump */}
+        <Suspense fallback={<div className="h-[148px]" aria-hidden="true" />}>
           <SearchView />
         </Suspense>
       </section>

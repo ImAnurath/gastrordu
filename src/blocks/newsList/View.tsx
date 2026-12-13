@@ -3,7 +3,7 @@ import type { News } from '@/payload-types'
 import { formatDateTR } from '@/lib/format'
 import { BlurImage } from '@/components/BlurImage'
 import { CoverTransition } from '@/components/PageTransition'
-import { mediaAlt, mediaBlur, mediaPosition, mediaUrl } from '@/lib/media'
+import { mediaAlt, mediaBlur, mediaDims, mediaPosition, mediaSrcSet, mediaUrl } from '@/lib/media'
 
 /** `limit` 0/empty = all. Cards without a cover simply omit the image. */
 export function NewsListView({
@@ -12,6 +12,7 @@ export function NewsListView({
   limit,
   showMoreLink,
   morph = false,
+  priorityFirst = false,
 }: {
   title?: string | null
   news: News[]
@@ -19,6 +20,8 @@ export function NewsListView({
   showMoreLink?: boolean | null
   /** Name the covers so they move to the article. Only the archive: on block pages one item can be listed twice. */
   morph?: boolean
+  /** The first card is the first thing visitors see: load its photo ahead of the rest. Only the archive. */
+  priorityFirst?: boolean
 }) {
   const items = limit && limit > 0 ? news.slice(0, limit) : news
   if (items.length === 0) return null
@@ -29,7 +32,7 @@ export function NewsListView({
         <h2 className="mb-[34px] mt-0 font-heading text-[clamp(30px,4vw,46px)] font-extrabold leading-[1.05] text-navy">{title}</h2>
       )}
       <div className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-[22px]">
-        {items.map((n) => {
+        {items.map((n, i) => {
           const src = mediaUrl(n.coverImage, 'card')
           return (
             <article
@@ -43,6 +46,10 @@ export function NewsListView({
                     alt={mediaAlt(n.coverImage)}
                     blur={mediaBlur(n.coverImage)}
                     position={mediaPosition(n.coverImage)}
+                    srcSet={mediaSrcSet(n.coverImage)}
+                    sizes="(min-width: 1440px) 340px, (min-width: 680px) 45vw, 92vw"
+                    {...mediaDims(n.coverImage)}
+                    priority={priorityFirst && i === 0}
                     className="aspect-[16/10] w-full"
                     imgClassName="h-full w-full object-cover"
                   />
