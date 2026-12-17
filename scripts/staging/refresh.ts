@@ -9,28 +9,33 @@
  */
 import fs from 'node:fs'
 import { spawnSync } from 'node:child_process'
+import { DeleteObjectsCommand } from '@aws-sdk/client-s3'
 import {
-  DeleteObjectsCommand,
-  GetObjectCommand,
-  PutObjectCommand,
-  S3Client,
-} from '@aws-sdk/client-s3'
-import { checkRefreshTargets, listAllObjects, parseEnvFile, planSync, type RefreshEnv } from './refresh-lib'
+  checkNeonBranch,
+  checkRefreshTargets,
+  copyObject,
+  listAllObjects,
+  makeS3,
+  parseEnvFile,
+  planSync,
+  type NeonBranchInfo,
+} from './refresh-lib'
 
 const LIVE_FILE = '.env.golive.local'
 const STAGING_FILE = '.env.staging.local'
 const NEON_BRANCH = 'staging'
+const NEON_PARENT = 'production'
 const COPY_CONCURRENCY = 4
 
 const readEnv = (file: string) => (fs.existsSync(file) ? parseEnvFile(fs.readFileSync(file, 'utf8')) : {})
 
-const s3For = (env: RefreshEnv) =>
-  new S3Client({
-    region: 'auto',
-    endpoint: env.R2_ENDPOINT,
-    forcePathStyle: true,
-    credentials: { accessKeyId: env.R2_ACCESS_KEY_ID, secretAccessKey: env.R2_SECRET_ACCESS_KEY },
-  })
+/** Neon CLI call with an explicit project (never the .neon link or NEON_PROJECT_ID of the shell). */
+const neon = (projectId: string, args: string[]) => {
+  // One command string: args are constants and projectId is checked to be [a-z0-9-] in refresh-lib.
+  const r = spawnSync(['neon', ...args, '--project-id', projectId].join(' '), { encoding: 'utf8', shell: true })
+  if (r.status !== 0) throw new Error(`neon ${args[0]} ${args[1] ?? ''} failed: ${(r.stderr || '').trim().slice(0, 300)}`)
+  return r.stdout.trim()
+}
 
 const currentGitBranch = () =>
   spawnSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { encoding: 'utf8' }).stdout.trim()
@@ -42,9 +47,29 @@ if (!check.ok) {
   process.exit(1)
 }
 const { live, staging } = check
-const liveS3 = s3For(live)
-const stagingS3 = s3For(staging)
+const liveS3 = makeS3(live)
+const stagingS3 = makeS3(staging)
 const confirmed = process.argv.includes('--yes')
+
+// Is the branch the CLI would reset really our staging database?
+const projectId = staging.NEON_PROJECT_ID
+let neonProblems: string[]
+try {
+  neonProblems = checkNeonBranch({
+    projectId,
+    stagingBranch: JSON.parse(neon(projectId, ['branches', 'get', NEON_BRANCH, '-o', 'json'])) as NeonBranchInfo,
+    productionBranch: JSON.parse(neon(projectId, ['branches', 'get', NEON_PARENT, '-o', 'json'])) as NeonBranchInfo,
+    branchConnectionString: neon(projectId, ['connection-string', NEON_BRANCH]),
+    stagingDatabaseUrl: staging.DATABASE_URL,
+  })
+} catch (err) {
+  neonProblems = [(err as Error).message]
+}
+if (neonProblems.length) {
+  console.error('Refresh refused (Neon):')
+  for (const p of neonProblems) console.error(`  - ${p}`)
+  process.exit(1)
+}
 
 const [liveObjects, stagingObjects] = await Promise.all([
   listAllObjects(liveS3, live.R2_BUCKET),
@@ -54,7 +79,8 @@ const plan = planSync(liveObjects, stagingObjects)
 const onStagingBranch = currentGitBranch() === 'staging'
 
 console.log('Refresh staging from live:')
-console.log(`  - Neon branch "${NEON_BRANCH}": reset from its parent (all staging data replaced by live)`)
+console.log(`  - Neon project ${projectId}, branch "${NEON_BRANCH}": reset from "${NEON_PARENT}" (all staging data replaced by live)`)
+console.log(`  - Buckets: ${live.R2_BUCKET} (read only) -> ${staging.R2_BUCKET}`)
 console.log(`  - Migrations on staging: ${onStagingBranch ? 'run from this checkout' : 'no (not on the staging branch; redeploy staging instead)'}`)
 console.log(`  - Photos: ${plan.copy.length} to copy, ${plan.remove.length} to remove from staging, ${plan.same} unchanged`)
 
@@ -64,7 +90,10 @@ if (!confirmed) {
 }
 
 // 1. Database
-const reset = spawnSync('neon', ['branches', 'reset', NEON_BRANCH, '--parent'], { stdio: 'inherit', shell: true })
+const reset = spawnSync(['neon', 'branches', 'reset', NEON_BRANCH, '--parent', '--project-id', projectId].join(' '), {
+  stdio: 'inherit',
+  shell: true,
+})
 if (reset.status !== 0) {
   console.error('Neon reset failed; nothing else was changed.')
   process.exit(1)
@@ -72,7 +101,7 @@ if (reset.status !== 0) {
 
 // 2. Migrations (only with the staging branch's own code)
 if (onStagingBranch) {
-  const migrate = spawnSync('npm', ['run', 'payload', 'migrate'], {
+  const migrate = spawnSync('npm run payload migrate', {
     stdio: 'inherit',
     shell: true,
     env: {
@@ -105,17 +134,7 @@ await Promise.all(
   Array.from({ length: COPY_CONCURRENCY }, async () => {
     for (let key = queue.shift(); key !== undefined; key = queue.shift()) {
       try {
-        const obj = await liveS3.send(new GetObjectCommand({ Bucket: live.R2_BUCKET, Key: key }))
-        await stagingS3.send(
-          new PutObjectCommand({
-            Bucket: staging.R2_BUCKET,
-            Key: key,
-            Body: obj.Body,
-            ContentLength: obj.ContentLength,
-            ContentType: obj.ContentType,
-            CacheControl: obj.CacheControl,
-          }),
-        )
+        await copyObject(liveS3, stagingS3, live.R2_BUCKET, staging.R2_BUCKET, key)
         copied++
       } catch (err) {
         failed.push(`${key} (copy: ${(err as Error).name})`)

@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
+  checkNeonBranch,
   checkRefreshTargets,
+  copyObject,
   dbHost,
+  makeS3,
   listAllObjects,
   parseEnvFile,
   planSync,
@@ -29,6 +32,7 @@ const staging = {
   R2_ACCESS_KEY_ID: 'stage-key-id',
   R2_SECRET_ACCESS_KEY: 'stage-key-secret',
   R2_PUBLIC_URL: 'https://media-staging.gastroordu.com.tr',
+  NEON_PROJECT_ID: 'frosty-breeze-71251487',
 }
 
 const problemsFor = (stagingOverride: Record<string, string>) => {
@@ -134,5 +138,99 @@ describe('listAllObjects', () => {
     const second = calls[1] as { input: { ContinuationToken?: string; Bucket: string } }
     expect(second.input.ContinuationToken).toBe('tok')
     expect(second.input.Bucket).toBe('bucket')
+  })
+})
+
+describe('checkRefreshTargets (Neon project)', () => {
+  it('requires NEON_PROJECT_ID in the staging file', () => {
+    const partial: Record<string, string> = { ...staging }
+    delete partial.NEON_PROJECT_ID
+    const r = checkRefreshTargets(live, partial)
+    expect(r.ok ? [] : r.problems).toEqual(['Staging file is missing NEON_PROJECT_ID.'])
+  })
+})
+
+describe('checkNeonBranch', () => {
+  const good = {
+    projectId: 'frosty-breeze-71251487',
+    stagingBranch: { id: 'br-stage', name: 'staging', parent_id: 'br-prod', project_id: 'frosty-breeze-71251487', default: false },
+    productionBranch: { id: 'br-prod', name: 'production', project_id: 'frosty-breeze-71251487', default: true },
+    branchConnectionString: 'postgresql://u:x@ep-stage-222.c-10.eu-central-1.aws.neon.tech/neondb',
+    stagingDatabaseUrl: staging.DATABASE_URL,
+  }
+
+  it('accepts the staging branch of the right project whose database is the staging file one', () => {
+    expect(checkNeonBranch(good)).toEqual([])
+  })
+
+  it('refuses a branch from another project', () => {
+    expect(checkNeonBranch({ ...good, stagingBranch: { ...good.stagingBranch, project_id: 'other-project' } })).toHaveLength(1)
+  })
+
+  it('refuses when staging is not a child of production', () => {
+    expect(checkNeonBranch({ ...good, stagingBranch: { ...good.stagingBranch, parent_id: 'br-other' } })).toHaveLength(1)
+  })
+
+  it('refuses when production is not the default branch', () => {
+    expect(checkNeonBranch({ ...good, productionBranch: { ...good.productionBranch, default: false } })).toHaveLength(1)
+  })
+
+  it('refuses the default branch as the reset target', () => {
+    expect(checkNeonBranch({ ...good, stagingBranch: { ...good.stagingBranch, default: true } }).length).toBeGreaterThanOrEqual(1)
+  })
+
+  it('refuses when the branch database is not the one in the staging file', () => {
+    expect(
+      checkNeonBranch({ ...good, branchConnectionString: 'postgresql://u:x@ep-else-333.c-10.eu-central-1.aws.neon.tech/neondb' }),
+    ).toHaveLength(1)
+  })
+})
+
+describe('copyObject', () => {
+  it('reads the whole object into memory before uploading it', async () => {
+    const bytes = new Uint8Array([1, 2, 3])
+    const puts: { input: Record<string, unknown> }[] = []
+    const src = {
+      send: async () => ({
+        Body: { transformToByteArray: async () => bytes },
+        ContentType: 'image/webp',
+        CacheControl: 'public, max-age=31536000',
+      }),
+    }
+    const dst = {
+      send: async (cmd: unknown) => {
+        puts.push(cmd as { input: Record<string, unknown> })
+        return {}
+      },
+    }
+    await copyObject(src, dst, 'live-b', 'stage-b', 'a b,c.webp')
+    expect(puts).toHaveLength(1)
+    expect(puts[0].input).toMatchObject({
+      Bucket: 'stage-b',
+      Key: 'a b,c.webp',
+      Body: bytes,
+      ContentType: 'image/webp',
+      CacheControl: 'public, max-age=31536000',
+    })
+  })
+
+  it('fails loudly when the source has no body', async () => {
+    const src = { send: async () => ({}) }
+    const dst = { send: async () => ({}) }
+    await expect(copyObject(src, dst, 'live-b', 'stage-b', 'k')).rejects.toThrow(/no body/i)
+  })
+})
+
+describe('makeS3', () => {
+  it('only adds checksums when the operation requires them (R2 compatibility)', async () => {
+    const s3 = makeS3(staging as never)
+    expect(await s3.config.requestChecksumCalculation()).toBe('WHEN_REQUIRED')
+    expect(await s3.config.responseChecksumValidation()).toBe('WHEN_REQUIRED')
+  })
+})
+
+describe('checkRefreshTargets (project id format)', () => {
+  it('refuses a NEON_PROJECT_ID that is not a plain Neon id', () => {
+    expect(problemsFor({ NEON_PROJECT_ID: 'x && echo hi' })).toEqual(['Staging NEON_PROJECT_ID is not a valid Neon project id.'])
   })
 })

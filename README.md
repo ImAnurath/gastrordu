@@ -100,7 +100,7 @@ Schema in production is never pushed automatically: `push` is disabled when `NOD
 | R2 bucket / photo address | `gastrordu-media` / `media.gastroordu.com.tr` | `gastrordu-media-staging` / `media-staging.gastroordu.com.tr` |
 | Local key file (ignored by git) | `.env.golive.local` | `.env.staging.local` |
 
-Staging has its own `PAYLOAD_SECRET`, R2 token (scoped to the staging bucket) and CORS rule (origin `https://staging.gastroordu.com.tr`). Never point staging at the live bucket: deleting a photo on staging would delete it from the live site.
+`.env.staging.local` holds the same keys as the live file plus `DATABASE_URL_UNPOOLED` and `NEON_PROJECT_ID`. Staging has its own `PAYLOAD_SECRET`, R2 token (scoped to the staging bucket) and CORS rule (origin `https://staging.gastroordu.com.tr`). Never point staging at the live bucket: deleting a photo on staging would delete it from the live site.
 
 **Releasing a change:** merge it into `staging` and push; the staging build runs the migrations on the staging database first. Check it on staging. Then fast-forward `master` to `staging` and push; that is the live release.
 
@@ -111,7 +111,7 @@ npm run staging:refresh            # dry run: shows what would change
 npm run staging:refresh -- --yes   # does it
 ```
 
-It reads `.env.golive.local` and `.env.staging.local` and refuses to run if any staging value points at live (database host, bucket, photo address, site address or secret). It resets the Neon `staging` branch from `production` with the Neon CLI (needs `neon login` and the project linked in `.neon`), runs `payload migrate` on staging when the checkout is on the `staging` branch (otherwise redeploy staging in Vercel), and mirrors the live bucket into the staging bucket. The live bucket is only read. Live accounts are copied too, so the same logins work on staging.
+It reads `.env.golive.local` and `.env.staging.local` and refuses to run if any staging value points at live (database host, bucket, photo address, site address or secret). It checks with the Neon CLI (needs `neon login`) that branch `staging` of project `NEON_PROJECT_ID` is a child of the default `production` branch and is the database in the staging file, then resets it from `production`, runs `payload migrate` on staging when the checkout is on the `staging` branch (otherwise redeploy staging in Vercel), and mirrors the live bucket into the staging bucket. The live bucket is only read. Live accounts are copied too, so the same logins work on staging.
 
 ### Notes
 
