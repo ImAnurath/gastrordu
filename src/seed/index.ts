@@ -20,7 +20,9 @@ type Json = Record<string, unknown>
 
 const EVENT_SLUG = '2026-gastro-ordu-festivali'
 const EVENT_PATH = `/etkinlikler/${EVENT_SLUG}`
-const NO_REVALIDATE = { disableRevalidate: true }
+// A new object per call: Payload keeps it as req.context and the R2 storage plugin stores the
+// uploaded file in it, so a shared object made every photo after the first skip its upload.
+const noRevalidate = () => ({ disableRevalidate: true })
 
 const MONTHS: Record<string, number> = {
   Ocak: 1, Şubat: 2, Mart: 3, Nisan: 4, Mayıs: 5, Haziran: 6,
@@ -135,7 +137,7 @@ export async function seed(payload: Payload, opts: SeedOptions = {}): Promise<Se
       depth: 0,
       pagination: false,
       draft: true,
-      context: NO_REVALIDATE,
+      context: noRevalidate(),
     })
     return res.docs[0]?.id ?? null
   }
@@ -156,7 +158,7 @@ export async function seed(payload: Payload, opts: SeedOptions = {}): Promise<Se
       collection,
       data: data as never,
       ...(file ?? {}),
-      context: NO_REVALIDATE,
+      context: noRevalidate(),
     })
     bump('created', collection)
     return doc.id
@@ -446,7 +448,7 @@ export async function seed(payload: Payload, opts: SeedOptions = {}): Promise<Se
     await payload.updateGlobal({
       slug: 'site-settings',
       draft: false,
-      context: NO_REVALIDATE,
+      context: noRevalidate(),
       data: {
         siteName: 'GastroOrdu',
         logo: logoId,
