@@ -71,22 +71,56 @@
   }
 }
 
-// Brand: site navy (#16263F) and coral-deep (#C9553C), light theme only.
-// White text on navy is ~15:1; coral-deep on white is 4.3:1, so it is used for accents
-// (focus ring, underline, hover border), never for body-size text.
+// GastroOrdu admin theme (light theme only): the public site's palette.
+// Cream page, navy sidebar, white fields and cards. Coral marks actions and page parts
+// (blocks), blue marks repeating rows and info, green/amber/blue pills mark status.
+// Every text/background pair below is checked for 4.5:1 contrast in
+// src/payload/components/__tests__/admin-theme.test.ts.
 [data-theme='light'] {
   --gastro-navy: #16263f;
+  --gastro-navy-hover: #24395a;
+  --gastro-cream: #f4f0e5;
+  --gastro-cream-soft: #fbf8f1;
   --gastro-coral: #e9694e;
-  --gastro-coral-deep: #c9553c;
+  --gastro-coral-deep: #af432b;
+  --gastro-coral-hover: #8f3421;
+  --gastro-blue: #48b4d6;
+  --gastro-blue-deep: #1e5f7a;
+  --gastro-muted: #5c6b7e;
+  --gastro-nav-text: #f4f0e5;
+  --gastro-nav-label: #8fd0e6;
+  --gastro-published-bg: #e3f3e8;
+  --gastro-published-text: #1e6b3a;
+  --gastro-draft-bg: #fff1d6;
+  --gastro-draft-text: #7a4f00;
+  --gastro-changed-bg: #e1f2f8;
+  --gastro-changed-text: #1e5f7a;
+
+  --theme-bg: var(--gastro-cream);
   --theme-elevation-800: var(--gastro-navy);
   --theme-elevation-1000: var(--gastro-navy);
   --accent-focus: var(--gastro-coral-deep);
 
+  background: var(--gastro-cream);
+
+  // Buttons: the main action (Yayınla, Kaydet) is coral; secondary ones are navy outlines.
   .btn--style-primary {
-    --bg-color: var(--gastro-navy);
+    --bg-color: var(--gastro-coral-deep);
     --color: #fff;
-    --hover-bg: #24395a;
+    --hover-bg: var(--gastro-coral-hover);
     --hover-color: #fff;
+
+    &.btn--disabled {
+      --bg-color: #e2b3a7;
+      --hover-bg: #e2b3a7;
+    }
+  }
+
+  .btn--style-secondary:not(.btn--disabled) {
+    --color: var(--gastro-navy);
+    --box-shadow: inset 0 0 0 1px var(--gastro-navy);
+    --hover-color: var(--gastro-coral-deep);
+    --hover-box-shadow: inset 0 0 0 1px var(--gastro-coral-deep);
   }
 
   a:not([class]),
@@ -97,6 +131,209 @@
 
   :focus-visible {
     outline-color: var(--gastro-coral-deep);
+  }
+
+  // Sidebar: navy like the site's top bar, the open page marked in coral.
+  .nav {
+    background: var(--gastro-navy);
+    color: var(--gastro-nav-text);
+  }
+
+  .nav__link,
+  .nav__link-label,
+  .nav__log-out,
+  .nav svg {
+    color: var(--gastro-nav-text);
+  }
+
+  .nav__link {
+    border-radius: var(--style-radius-s);
+    margin-left: calc(var(--base) * -0.4);
+    padding-left: calc(var(--base) * 0.4);
+
+    &:hover {
+      background: rgb(255 255 255 / 8%);
+    }
+
+    &:has(.nav__link-indicator) {
+      background: rgb(255 255 255 / 12%);
+      box-shadow: inset 3px 0 0 var(--gastro-coral);
+      font-weight: 600;
+    }
+  }
+
+  .nav__link-indicator {
+    background: var(--gastro-coral);
+  }
+
+  .nav-group__label,
+  .nav-group__toggle {
+    color: var(--gastro-nav-label);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  // The open/close button sits on the navy sidebar while the menu is open.
+  .nav-toggler--is-open .hamburger {
+    background: rgb(255 255 255 / 10%);
+    color: var(--gastro-nav-text);
+
+    &:hover {
+      background: rgb(255 255 255 / 18%);
+    }
+  }
+
+  // Fields: white on the cream page; the one being edited gets a coral ring.
+  .field-type input:focus,
+  .field-type textarea:focus,
+  .rs__control--is-focused {
+    border-color: var(--gastro-coral-deep);
+    box-shadow: 0 0 0 3px rgb(233 105 78 / 18%);
+  }
+
+  .required {
+    color: var(--gastro-coral-deep);
+  }
+
+  .field-description {
+    color: var(--gastro-muted);
+  }
+
+  // Page parts (blocks) get a coral edge, repeating rows (arrays) a blue one, so it is
+  // clear where one part ends and the next begins.
+  .blocks-field__header,
+  .array-field__header {
+    padding-bottom: calc(var(--base) * 0.4);
+    margin-bottom: calc(var(--base) * 0.6);
+    border-bottom: 2px solid rgb(233 105 78 / 35%);
+  }
+
+  .blocks-field__row,
+  .array-field__row {
+    background: #fff;
+  }
+
+  .blocks-field__row {
+    border-left: 4px solid var(--gastro-coral);
+  }
+
+  .array-field__row {
+    border-left: 4px solid var(--gastro-blue);
+  }
+
+  .blocks-field__row > .collapsible__toggle-wrap,
+  .array-field__row > .collapsible__toggle-wrap {
+    background: var(--gastro-cream-soft);
+  }
+
+  .collapsible__content {
+    background: #fff;
+  }
+
+  .dropzone {
+    border-color: var(--gastro-blue);
+    background: var(--gastro-cream-soft);
+  }
+
+  // Lists: tinted header row, hover tint, and status as a coloured pill.
+  table thead th {
+    background: var(--gastro-cream-soft);
+    color: var(--gastro-navy);
+  }
+
+  table tbody tr:hover td {
+    background: rgb(72 180 214 / 8%);
+  }
+
+  .cell-_status [class^='selected--'],
+  .status__value {
+    display: inline-block;
+    padding: 1px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.7;
+  }
+
+  .cell-_status .selected--published {
+    background: var(--gastro-published-bg);
+    color: var(--gastro-published-text);
+  }
+
+  .cell-_status .selected--draft {
+    background: var(--gastro-draft-bg);
+    color: var(--gastro-draft-text);
+  }
+
+  .cell-_status .selected--changed {
+    background: var(--gastro-changed-bg);
+    color: var(--gastro-changed-text);
+  }
+
+  // The edit page's status carries no per-status class, so it gets one neutral brand pill.
+  .status__value {
+    background: var(--gastro-changed-bg);
+    color: var(--gastro-changed-text);
+  }
+
+  // Dashboard: white cards on cream, each with its own colour on top (an inset shadow,
+  // so the hover border change cannot hide it).
+  .gastro-dashboard__shortcut,
+  .gastro-card {
+    --gastro-top: var(--gastro-coral);
+
+    background: #fff;
+    box-shadow: inset 0 4px 0 var(--gastro-top);
+  }
+
+  .gastro-dashboard__shortcut {
+    padding-top: calc(var(--base) + 4px);
+    transition:
+      transform 0.15s ease,
+      box-shadow 0.15s ease;
+
+    &:hover,
+    &:focus-visible {
+      transform: translateY(-2px);
+      background: #fff;
+      border-color: var(--theme-elevation-150);
+      box-shadow:
+        inset 0 4px 0 var(--gastro-top),
+        0 10px 24px -14px rgb(22 38 63 / 45%);
+    }
+  }
+
+  .gastro-dashboard__shortcuts > li:nth-child(2) .gastro-dashboard__shortcut,
+  .gastro-dashboard__cards > :nth-child(1) {
+    --gastro-top: var(--gastro-blue);
+  }
+
+  .gastro-dashboard__shortcuts > li:nth-child(3) .gastro-dashboard__shortcut,
+  .gastro-dashboard__cards > :nth-child(3) {
+    --gastro-top: var(--gastro-blue-deep);
+  }
+
+  .gastro-dashboard__shortcuts > li:nth-child(4) .gastro-dashboard__shortcut,
+  .gastro-dashboard__cards > :nth-child(4) {
+    --gastro-top: var(--gastro-navy);
+  }
+
+  .gastro-dashboard__help {
+    background: var(--gastro-changed-bg);
+    border-left: 4px solid var(--gastro-blue-deep);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gastro-dashboard__shortcut {
+      transition: none;
+
+      &:hover,
+      &:focus-visible {
+        transform: none;
+      }
+    }
   }
 }
 
