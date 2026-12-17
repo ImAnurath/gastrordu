@@ -1,0 +1,6 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm run ci",
+  "ignoreCommand": "node scripts/vercel-should-build.mjs",
+  "regions": ["fra1"]
+}
