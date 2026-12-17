@@ -10,7 +10,7 @@ export function ImageTextBlockComponent({ block }: { block: BlockOf<'imageText'>
   return (
     <div className={sand ? 'border-y border-[#DED6C0] bg-[#ECE6D6]' : 'bg-cream'}>
       <div
-        className={`mx-auto flex max-w-[1440px] flex-wrap items-center gap-[54px] px-7 py-[clamp(56px,7vw,96px)] ${
+        className={`mx-auto flex max-w-site flex-wrap items-center gap-[54px] px-7 py-[clamp(56px,7vw,96px)] ${
           block.imagePosition === 'left' ? 'flex-row-reverse' : ''
         }`}
       >

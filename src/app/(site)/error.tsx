@@ -17,7 +17,7 @@ export default function SiteError({ error, retry }: { error: unknown; retry: () 
   const digest = error instanceof Error ? (error as Error & { digest?: string }).digest : undefined
 
   return (
-    <section className="mx-auto max-w-[1440px] px-7 py-[clamp(72px,10vw,140px)] text-center">
+    <section className="mx-auto max-w-site px-7 py-[clamp(72px,10vw,140px)] text-center">
       <h1 className="m-0 font-heading text-[clamp(28px,3.6vw,42px)] font-extrabold text-navy">Bir sorun oluştu</h1>
       <p className="mx-auto mt-4 max-w-[560px] font-body text-lg text-[#556578]">
         Sayfa şu anda yüklenemedi. Lütfen tekrar deneyin; sorun sürerse biraz sonra yeniden ziyaret edin.

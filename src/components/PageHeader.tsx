@@ -31,7 +31,7 @@ export function PageHeader({
   const src = mediaUrl(image, 'hero')
   return (
     <section className="bg-navy text-[#EDE7D6]">
-      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-[54px] gap-y-8 px-7 py-[clamp(44px,5vw,68px)]">
+      <div className="mx-auto flex max-w-site flex-wrap items-center gap-x-[54px] gap-y-8 px-7 py-[clamp(44px,5vw,68px)]">
         <div className="min-w-0 flex-[1_1_440px]">
           <nav aria-label="Konum" className="mb-[14px] font-heading text-[13px] font-semibold tracking-[0.14em] text-blue">
             <Link href="/" className="text-blue no-underline">

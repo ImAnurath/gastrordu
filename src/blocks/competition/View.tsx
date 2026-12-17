@@ -44,7 +44,7 @@ export function CompetitionView({ block }: { block: BlockOf<'competition'> }) {
     <div>
       {/* HEADER */}
       <div className="bg-navy text-[#EDE7D6]">
-        <div className="mx-auto max-w-[1440px] px-7 py-[clamp(44px,5vw,68px)]">
+        <div className="mx-auto max-w-site px-7 py-[clamp(44px,5vw,68px)]">
           <h2 className="mb-[14px] mt-0 font-heading text-[clamp(38px,5.5vw,66px)] font-black leading-none text-cream">{block.title}</h2>
           {block.motto && (
             <p className="m-0 max-w-[720px] font-script text-[clamp(24px,3.4vw,38px)] font-semibold leading-tight text-blue">{block.motto}</p>
@@ -64,7 +64,7 @@ export function CompetitionView({ block }: { block: BlockOf<'competition'> }) {
 
       {/* POSTER + APPLICATION */}
       {(poster || hasApplication || downloads.length > 0) && (
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-start gap-[54px] px-7 py-[clamp(56px,7vw,90px)]">
+        <div className="mx-auto flex max-w-site flex-wrap items-start gap-[54px] px-7 py-[clamp(56px,7vw,90px)]">
           {poster && (
             <div className="flex-[1_1_340px]">
               <ImageLightbox
@@ -146,7 +146,7 @@ export function CompetitionView({ block }: { block: BlockOf<'competition'> }) {
       {/* CATEGORIES + PRIZES */}
       {(categories.length > 0 || prizes.length > 0) && (
         <div className="border-y border-[#DED6C0] bg-[#ECE6D6]">
-          <div className="mx-auto flex max-w-[1440px] flex-wrap gap-[54px] px-7 py-[clamp(56px,7vw,90px)]">
+          <div className="mx-auto flex max-w-site flex-wrap gap-[54px] px-7 py-[clamp(56px,7vw,90px)]">
             {categories.length > 0 && (
               <div className="flex-[1_1_400px]">
                 <div className={`${EYEBROW} text-blue-deep`}>KATEGORİLER</div>
@@ -182,7 +182,7 @@ export function CompetitionView({ block }: { block: BlockOf<'competition'> }) {
 
       {/* RULES */}
       {rules.length > 0 && (
-        <div className="mx-auto max-w-[1440px] px-7 py-[clamp(56px,7vw,90px)]">
+        <div className="mx-auto max-w-site px-7 py-[clamp(56px,7vw,90px)]">
           <div className={`${EYEBROW} text-blue-deep`}>KATILIM KURALLARI</div>
           <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(320px,100%),1fr))] gap-[14px] p-0">
             {rules.map((r, i) => (

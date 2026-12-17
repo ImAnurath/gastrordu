@@ -67,7 +67,7 @@ export default async function NewsArticle({ params }: Props) {
         actions={<ShareButtons url={`${siteUrl()}${docPath('news', item.slug)}`} title={item.title} />}
       />
 
-      <section className="mx-auto flex max-w-[1440px] flex-wrap items-start gap-[54px] px-7 py-[clamp(56px,7vw,90px)]">
+      <section className="mx-auto flex max-w-site flex-wrap items-start gap-[54px] px-7 py-[clamp(56px,7vw,90px)]">
         <div className="max-w-[760px] flex-[1_1_440px]">
           {item.summary && !item.body && <p className="mt-0 font-body text-lg leading-relaxed text-[#3C4A5C]">{item.summary}</p>}
           <RichText data={item.body} />

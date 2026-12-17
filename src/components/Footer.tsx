@@ -30,7 +30,7 @@ export function Footer({ siteName, about, quickLinks, socials, contact, sponsors
   const hasContact = !!(contact.address || contact.phone || contact.email || contact.web)
   return (
     <footer className="bg-navy text-[#C3CCDB]">
-      <div className="mx-auto max-w-[1440px] px-7 pb-7 pt-[60px]">
+      <div className="mx-auto max-w-site px-7 pb-7 pt-[60px]">
         <div className="flex flex-wrap justify-between gap-10">
           {/* Brand + description + socials */}
           <div className="max-w-[420px] flex-[1_1_320px]">

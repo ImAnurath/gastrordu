@@ -10,7 +10,7 @@ export function DocumentListView({ title, documents }: { title?: string | null; 
   if (docs.length === 0) return null
 
   return (
-    <div className="mx-auto max-w-[1440px] px-7 py-[clamp(56px,7vw,96px)]">
+    <div className="mx-auto max-w-site px-7 py-[clamp(56px,7vw,96px)]">
       {title && (
         <h2 className="mb-[34px] mt-0 font-heading text-[clamp(30px,4vw,46px)] font-extrabold leading-[1.05] text-navy">{title}</h2>
       )}

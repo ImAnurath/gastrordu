@@ -13,7 +13,7 @@ export function CardGridBlockComponent({ block }: { block: BlockOf<'cardGrid'> }
   if (cards.length === 0 && !block.title) return null
 
   return (
-    <div className="mx-auto max-w-[1440px] px-7 py-[clamp(56px,7vw,96px)]">
+    <div className="mx-auto max-w-site px-7 py-[clamp(56px,7vw,96px)]">
       {(block.eyebrow || block.title || block.intro) && (
         <div className="mx-auto mb-[50px] max-w-[680px] text-center">
           {block.eyebrow && (

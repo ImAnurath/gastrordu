@@ -20,7 +20,7 @@ export function CollageStrip({
       style={{ background: 'radial-gradient(120% 140% at 50% -20%, #1E3A52 0%, #16263F 46%, #101B2E 100%)' }}
     >
       {/* Title */}
-      <div className="mx-auto mb-8 flex max-w-[1440px] items-center gap-4 px-7">
+      <div className="mx-auto mb-8 flex max-w-site items-center gap-4 px-7">
         <span className="h-px flex-1 bg-[rgba(244,240,229,.26)]" />
         <h2 className="font-heading text-[clamp(22px,3vw,32px)] font-extrabold text-coral">
           {title}

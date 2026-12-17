@@ -57,7 +57,7 @@ export function Header({ siteName, logoUrl, menu, topBar }: HeaderProps) {
     <header className="sticky top-0 z-[80]" style={{ viewTransitionName: 'site-header' }}>
       {showTopBar && (
         <div className="bg-navy text-[#E9EEF4] font-heading text-[12.5px] tracking-[0.04em]">
-          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-[26px] gap-y-[10px] px-7 py-[9px]">
+          <div className="mx-auto flex max-w-site flex-wrap items-center justify-between gap-x-[26px] gap-y-[10px] px-7 py-[9px]">
             <div className="flex flex-wrap items-center gap-x-[22px] gap-y-2">
               {topBar?.text && <span className="uppercase">{topBar.text}</span>}
             </div>
@@ -79,7 +79,7 @@ export function Header({ siteName, logoUrl, menu, topBar }: HeaderProps) {
           transition: 'box-shadow .3s ease',
         }}
       >
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-7 py-[13px] min-[400px]:gap-5 max-[359px]:px-4">
+        <div className="mx-auto flex max-w-site items-center justify-between gap-2 px-7 py-[13px] min-[400px]:gap-5 max-[359px]:px-4">
           <Link href="/" onClick={closeMenu} className="flex items-center gap-[13px] no-underline">
             {logoUrl && (
               // eslint-disable-next-line @next/next/no-img-element

@@ -38,7 +38,7 @@ export function NotFoundView({
 }) {
   const copy = COPY[section]
   return (
-    <section className="mx-auto max-w-[1440px] px-7 py-[clamp(72px,10vw,140px)] text-center">
+    <section className="mx-auto max-w-site px-7 py-[clamp(72px,10vw,140px)] text-center">
       <div className="font-heading text-[clamp(64px,10vw,120px)] font-black leading-none text-coral-deep">404</div>
       <h1 className="mb-0 mt-4 font-heading text-[clamp(28px,3.6vw,42px)] font-extrabold text-navy">{copy.title}</h1>
       <p className="mx-auto mt-4 max-w-[560px] font-body text-lg text-[#556578]">{copy.text}</p>

@@ -15,6 +15,10 @@ const config: Config = {
         'blue-deep': '#1E5F7A',
         'text-muted': '#A6AEC0',
       },
+      maxWidth: {
+        // Section content cap: wide screens use the side space, screens up to 1440px are unchanged.
+        site: '1760px',
+      },
       fontFamily: {
         heading: ['var(--font-archivo)', 'sans-serif'],
         script: ['var(--font-dancing)', 'cursive'],

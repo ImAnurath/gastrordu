@@ -102,7 +102,7 @@ export function HeroBlockComponent({ block }: { block: BlockOf<'hero'> }) {
             className="absolute inset-0 -z-10 h-full w-full object-cover opacity-50"
           />
         )}
-        <div className="relative mx-auto flex max-w-[1440px] flex-wrap items-center gap-12 px-7 py-[clamp(64px,10vw,140px)]">
+        <div className="relative mx-auto flex max-w-site flex-wrap items-center gap-12 px-7 py-[clamp(64px,10vw,140px)]">
           {text}
           {badgeEl && <div className="relative h-[158px] w-[158px] flex-none">{badgeEl}</div>}
         </div>
@@ -112,10 +112,10 @@ export function HeroBlockComponent({ block }: { block: BlockOf<'hero'> }) {
 
   return (
     <div className="relative bg-cream">
-      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-12 px-7 py-[clamp(40px,7vw,84px)]">
+      <div className="mx-auto flex max-w-site flex-wrap items-center justify-between gap-12 px-7 py-[clamp(40px,7vw,84px)]">
         {text}
         {(src || hasBadge) && (
-          <div className={`relative max-w-[520px] flex-[1_1_380px] ${ANIM.side}`}>
+          <div className={`relative max-w-[520px] flex-[1_1_380px] min-[1441px]:max-w-[760px] ${ANIM.side}`}>
             {src && isVideo && (
               <video src={src} controls muted playsInline className="aspect-[1000/606] w-full rounded-[18px] object-cover shadow-[0_30px_60px_-30px_rgba(22,38,63,.4)]" />
             )}
@@ -124,7 +124,7 @@ export function HeroBlockComponent({ block }: { block: BlockOf<'hero'> }) {
                 src={mediaUrl(block.media, 'card') ?? src}
                 full={src}
                 srcSet={srcSet}
-                sizes="(min-width: 640px) 520px, 92vw"
+                sizes="(min-width: 1441px) 760px, (min-width: 640px) 520px, 92vw"
                 {...dims}
                 priority
                 fill
