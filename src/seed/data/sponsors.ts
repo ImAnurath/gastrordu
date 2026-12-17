@@ -8,5 +8,5 @@ export const sponsors: SponsorTier[] = [
   { tier: 'Konaklama Sponsoru', names: ['Fatsa Belediyesi'] },
   { tier: 'Sponsorlar', names: ['Atabeyoğlu Çiftliği', 'Neli Pide', 'Çotanak Yağları'] },
   { tier: 'Koordinasyon', names: ['Ordu İl Kültür ve Turizm Müdürlüğü'] },
-  { tier: 'Organizasyon', names: ['MA MAJOR Organizasyon – Akif Budak'] },
+  { tier: 'Organizasyon', names: ['MA MAJOR Organizasyon: Akif Budak'] },
 ]

@@ -125,7 +125,7 @@ describe('Gallery trigger', () => {
         ]}
       />,
     )
-    const tile = screen.getByRole('button', { name: 'İki — büyütmek için tıklayın' })
+    const tile = screen.getByRole('button', { name: 'İki (büyütmek için tıklayın)' })
     await user.click(tile)
     expect(screen.getByText('2 / 2')).toBeInTheDocument()
     expect(screen.getByRole('dialog').querySelector('img')).toHaveAttribute('src', '/h2.jpg')
@@ -138,7 +138,7 @@ describe('Gallery trigger', () => {
 describe('trigger focus (Safari does not focus clicked buttons)', () => {
   it('Gallery returns focus to the tile even when the click did not focus it', () => {
     render(<Gallery items={[{ id: 1, image: '/c1.jpg', caption: 'Bir' }]} />)
-    const tile = screen.getByRole('button', { name: 'Bir — büyütmek için tıklayın' })
+    const tile = screen.getByRole('button', { name: 'Bir (büyütmek için tıklayın)' })
     fireEvent.click(tile)
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(document.activeElement).toBe(tile)
@@ -146,7 +146,7 @@ describe('trigger focus (Safari does not focus clicked buttons)', () => {
 
   it('ImageLightbox returns focus to its trigger', () => {
     render(<ImageLightbox src="/a.jpg" alt="Afiş" />)
-    const trigger = screen.getByRole('button', { name: 'Afiş — büyütmek için tıklayın' })
+    const trigger = screen.getByRole('button', { name: 'Afiş (büyütmek için tıklayın)' })
     fireEvent.click(trigger)
     fireEvent.click(screen.getByLabelText('Kapat'))
     expect(document.activeElement).toBe(trigger)
@@ -162,7 +162,7 @@ describe('ImageLightbox', () => {
   it('opens and closes a single image, without counter or arrows', async () => {
     const user = userEvent.setup()
     render(<ImageLightbox src="/a.jpg" alt="Afiş" />)
-    await user.click(screen.getByRole('button', { name: 'Afiş — büyütmek için tıklayın' }))
+    await user.click(screen.getByRole('button', { name: 'Afiş (büyütmek için tıklayın)' }))
     expect(screen.getByRole('dialog')).toBeInTheDocument()
     expect(screen.queryByLabelText('Sonraki')).toBeNull()
     await user.click(screen.getByLabelText('Kapat'))
@@ -178,7 +178,7 @@ describe('ImageLightbox', () => {
 describe('gallery and lightbox names (label in name)', () => {
   it('a tile name starts with its visible chip text', () => {
     render(<Gallery items={[{ id: 1, image: '/c1.jpg', caption: 'Pide', category: 'event' }]} />)
-    expect(screen.getByRole('button', { name: 'Etkinlik: Pide — büyütmek için tıklayın' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Etkinlik: Pide (büyütmek için tıklayın)' })).toBeInTheDocument()
   })
 
   it('a tile with a chip but no caption still names the chip', () => {

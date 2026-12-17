@@ -17,9 +17,9 @@ export const news: NewsItem[] = [
       {
         type: 'list',
         items: [
-          'Kortej yürüyüşü toplanma: 30 Temmuz 2026, saat 11.00 — Fidangör Sırrı Paşa Caddesi (19 Eylül Ortaokulu Önü)',
+          'Kortej yürüyüşü toplanma: 30 Temmuz 2026, saat 11.00, Fidangör Sırrı Paşa Caddesi (19 Eylül Ortaokulu Önü)',
           'Yürüyüş güzergâhı: Fidangör Sırrı Paşa Caddesi\'nden Köprübaşı Ceren Özdemir Meydanı\'na',
-          'Festival alanı açılışı: 30 Temmuz 2026, saat 13.00 — Tayfun Gürsoy Parkı Etkinlik Alanı',
+          'Festival alanı açılışı: 30 Temmuz 2026, saat 13.00, Tayfun Gürsoy Parkı Etkinlik Alanı',
         ],
       },
       { type: 'p', text: 'Tüm halkımız davetlidir.' },
@@ -44,7 +44,7 @@ export const news: NewsItem[] = [
         items: [
           "Kategoriler: Ordu'ya Özgü Ana Yemek (Et, Tavuk ve Balık), Ordu Ot Yemekleri, Ordu Hamur İşleri / Tatlı",
           'Ödüller (her kategoride): Çeyrek Altın, Gram Altın, 3000 TL',
-          'Başvuru: 13 – 24 Temmuz 2026, Ordu İl Kültür ve Turizm Müdürlüğü',
+          'Başvuru: 13–24 Temmuz 2026, Ordu İl Kültür ve Turizm Müdürlüğü',
           'Katılım ücretsizdir; hazırlanan yemekte en az bir coğrafi işaretli ürün kullanılması zorunludur.',
         ],
       },

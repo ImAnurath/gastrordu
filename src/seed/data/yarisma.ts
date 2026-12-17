@@ -18,7 +18,7 @@ export const yarisma: YarismaInfo = {
     { rank: 'Üçüncülük', prize: '3000 TL' },
   ],
   application: {
-    dateLabel: '13 – 24 Temmuz 2026',
+    dateLabel: '13–24 Temmuz 2026',
     deadlineLabel: '24 Temmuz 2026',
     deadline: '2026-07-24T23:59:59+03:00',
     place: 'Ordu İl Kültür ve Turizm Müdürlüğü',

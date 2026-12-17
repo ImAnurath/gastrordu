@@ -9,7 +9,7 @@ export const gallery: GalleryItem[] = [
   { id: 'food-grand-spread', image: '/images/food-grand-spread.jpeg', caption: 'Geniş yöresel büfe ve baklava tepsileri', category: 'food', tag: 'Büfe' },
   { id: 'food-buffet-spread-01', image: '/images/food-buffet-spread-01.jpeg', caption: 'Dolma, kuzu, içli köfte ve pilav', category: 'food', tag: 'Yöresel' },
   { id: 'food-buffet-spread-02', image: '/images/food-buffet-spread-02.jpeg', caption: 'İçli köfte, kuzu, pilav ve sarma', category: 'food', tag: 'Yöresel' },
-  { id: 'food-ordu-kazi-02', image: '/images/food-ordu-kazi-02.jpeg', caption: 'Sırganlı göstil — Ordu kazı', category: 'food', tag: 'Fırın' },
+  { id: 'food-ordu-kazi-02', image: '/images/food-ordu-kazi-02.jpeg', caption: 'Sırganlı göstil, Ordu kazı', category: 'food', tag: 'Fırın' },
   { id: 'food-ordu-kazi', image: '/images/food-ordu-kazi.jpeg', caption: 'Ordu kazı (fırın kaz)', category: 'food', tag: 'Fırın' },
   { id: 'food-hamsi-tava-02', image: '/images/food-hamsi-tava-02.jpeg', caption: 'Ordu hamsi tava ve mezeler', category: 'food', tag: 'Deniz' },
   { id: 'food-icli-tava-hamsi', image: '/images/food-icli-tava-hamsi.jpeg', caption: 'İçli tava hamsi', category: 'food', tag: 'Deniz' },
