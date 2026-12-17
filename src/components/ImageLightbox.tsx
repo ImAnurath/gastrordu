@@ -57,7 +57,7 @@ export function ImageLightbox({
             e.currentTarget.focus()
             setIndex(0)
           }}
-          aria-label={alt ? `${alt} — büyütmek için tıklayın` : 'Görseli büyüt'}
+          aria-label={alt ? `${alt} (büyütmek için tıklayın)` : 'Görseli büyüt'}
           className={triggerClassName}
         >
           <BlurImage
