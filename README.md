@@ -73,9 +73,9 @@ CI (`.github/workflows/ci.yml`) runs lint, typecheck, both test suites, migratio
 
 3. **Vercel project:** import the repo, then set
    - Node.js version: **24.x** (also pinned in `package.json` `engines`)
-   - Build command: **`npm run ci`**. It runs `payload migrate` (applies committed migrations in `src/migrations`) and then `next build`, so a failed migration fails the deploy before anything goes live.
+   - Build command, region and which branches build come from `vercel.json`: **`npm run ci`** (runs `payload migrate`, applying the committed migrations in `src/migrations`, then `next build`, so a failed migration fails the deploy before anything goes live), region `fra1` (next to the Neon database), and only `master` and `staging` build (`scripts/vercel-should-build.mjs`; every other branch, and any deploy without a git branch, is skipped).
    - Environment variables: everything in the table above except `DATABASE_URL_TEST`. `NEXT_PUBLIC_SERVER_URL` is required at build time (the production build fails without it).
-   - **Scope `DATABASE_URL`, `PAYLOAD_SECRET` and the R2 variables to *Production* only.** The build command runs migrations, so a Preview build that receives the production `DATABASE_URL` would migrate the production database from an unreviewed branch. Either disable Preview deployments for the project, or give Preview its own `DATABASE_URL` pointing at a separate Neon branch database (plus its own `PAYLOAD_SECRET`).
+   - **Scope the live variables to *Production* only** and the staging ones to the `staging` environment only (see Staging below). The build command runs migrations, so a build that receives the wrong `DATABASE_URL` migrates the wrong database.
 4. **Deploy**, then open `/admin` **immediately**. On an empty database it shows the "create first user" screen, which is open to anyone until the first account exists, and that account becomes the Süper Yönetici. Create it before attaching the public domain if you can (use the `*.vercel.app` URL), then confirm in `/admin/collections/users` that exactly one user exists.
    - No email adapter is configured, so "Şifremi unuttum" sends nothing. A forgotten editor password is reset by the Süper Yönetici in `/admin` (edit the user and set a new password).
 5. **Seed once (optional):** to load the initial content into the production database, first make sure the migrations have been applied (a successful deploy, or `npm run ci`), because the seed never creates the schema in production. Then run from a trusted machine with production `DATABASE_URL`, `PAYLOAD_SECRET`, `NEXT_PUBLIC_SERVER_URL` and R2 variables in the environment (works in PowerShell, cmd and bash):
@@ -87,6 +87,31 @@ CI (`.github/workflows/ci.yml`) runs lint, typecheck, both test suites, migratio
    `NODE_ENV=production` is mandatory: the seed refuses `SEED_ALLOW_PRODUCTION` without it, because outside production Payload would auto-push the schema and record a `dev` entry in `payload_migrations`, after which every later `payload migrate` (and so every deploy) breaks. Do not run it again later; it is meant for an empty database.
 
 Schema in production is never pushed automatically: `push` is disabled when `NODE_ENV=production`, and migrations run only from the build step. Migrations are deliberately not run at server start (`prodMigrations`), to avoid cold-start cost and concurrent runs across serverless instances.
+
+### Staging
+
+`https://staging.gastroordu.com.tr` is a full second copy of the site for testing changes before they go live. It is for the developers only: Vercel Deployment Protection (Standard) asks for a Vercel login.
+
+| | Live | Staging |
+|---|---|---|
+| Git branch | `master` | `staging` |
+| Vercel environment | Production | custom environment `staging` (tracks branch `staging`) |
+| Neon branch | `production` | `staging` (child of `production`, exempt from expiry in `neon.ts`) |
+| R2 bucket / photo address | `gastrordu-media` / `media.gastroordu.com.tr` | `gastrordu-media-staging` / `media-staging.gastroordu.com.tr` |
+| Local key file (ignored by git) | `.env.golive.local` | `.env.staging.local` |
+
+Staging has its own `PAYLOAD_SECRET`, R2 token (scoped to the staging bucket) and CORS rule (origin `https://staging.gastroordu.com.tr`). Never point staging at the live bucket: deleting a photo on staging would delete it from the live site.
+
+**Releasing a change:** merge it into `staging` and push; the staging build runs the migrations on the staging database first. Check it on staging. Then fast-forward `master` to `staging` and push; that is the live release.
+
+**Refreshing staging from live** (database and photos; editors keep working on live, staging content is throwaway):
+
+```bash
+npm run staging:refresh            # dry run: shows what would change
+npm run staging:refresh -- --yes   # does it
+```
+
+It reads `.env.golive.local` and `.env.staging.local` and refuses to run if any staging value points at live (database host, bucket, photo address, site address or secret). It resets the Neon `staging` branch from `production` with the Neon CLI (needs `neon login` and the project linked in `.neon`), runs `payload migrate` on staging when the checkout is on the `staging` branch (otherwise redeploy staging in Vercel), and mirrors the live bucket into the staging bucket. The live bucket is only read. Live accounts are copied too, so the same logins work on staging.
 
 ### Notes
 

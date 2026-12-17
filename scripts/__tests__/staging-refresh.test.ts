@@ -86,7 +86,8 @@ describe('checkRefreshTargets', () => {
   })
 
   it('names missing keys without printing any value', () => {
-    const { R2_SECRET_ACCESS_KEY: _omit, ...partial } = staging
+    const partial: Record<string, string> = { ...staging }
+    delete partial.R2_SECRET_ACCESS_KEY
     const r = checkRefreshTargets(live, partial)
     expect(r.ok).toBe(false)
     const text = r.ok ? '' : r.problems.join('\n')

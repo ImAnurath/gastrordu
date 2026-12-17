@@ -19,7 +19,8 @@
     "generate:importmap": "npm run payload generate:importmap",
     "thumbnails": "node scripts/block-thumbnails.mjs",
     "seed": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/run.ts",
-    "ci": "npm run payload migrate && next build"
+    "ci": "npm run payload migrate && next build",
+    "staging:refresh": "tsx scripts/staging/refresh.ts"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.95.0",
